@@ -1,47 +1,64 @@
 package main
 
 import (
+	"flag"
 	"log"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 
-	"inicio-hilo-servidor/internal/middleware"
-	"inicio-hilo-servidor/internal/respuesta"
+	"sistema-barberia/internal/middleware"
+	"sistema-barberia/internal/turnos"
 )
 
 func main() {
+	reset := flag.Bool(
+		"reset",
+		false,
+		"borra las tablas y arranca con la base vacía",
+	)
+
+	flag.Parse()
+
+	dsn := "host=localhost port=5432 user=postgres password=postgres dbname=barberia"
+
+	db, err := gorm.Open(postgres.Open(dsn))
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if *reset {
+		db.Migrator().DropTable(
+			&turnos.Turno{},
+			&turnos.Profesional{},
+		)
+	}
+
+	err = db.Debug().AutoMigrate(
+		&turnos.Profesional{},
+		&turnos.Turno{},
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	turnos.Sembrar(db)
+
 	r := chi.NewRouter()
 
-	// Registro afuera, Recuperacion adentro: así el 500 de un pánico
-	// queda escrito en el log.
+	// Middleware de la semana 2
 	r.Use(middleware.Registro)
 	r.Use(middleware.Recuperacion)
 
-	// 404 y 405 también responden con la envoltura del curso.
-	r.NotFound(func(w http.ResponseWriter, req *http.Request) {
-		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "Esa ruta no existe")
-	})
-	r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) {
-		respuesta.Error(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "Ese método no está permitido en esta ruta")
-	})
+	(&turnos.Manejador{DB: db}).Rutas(r)
 
-	// Ruta de prueba: borrar cuando agreguen las suyas.
-	r.Get("/salud", func(w http.ResponseWriter, req *http.Request) {
-		respuesta.Exito(w, http.StatusOK, map[string]string{"estado": "vivo"})
-	})
+	log.Println("Servidor ejecutándose en http://localhost:8083")
 
-	// Ruta de comprobación: al pedirla, el servidor debe responder 500 con
-	// la envoltura Y la línea debe aparecer en el log. Si responde 500 pero
-	// no queda en el log, el orden de los middleware está invertido.
-	// Pueden borrarla cuando lo hayan comprobado.
-	r.Get("/explotar", func(w http.ResponseWriter, req *http.Request) {
-		panic("prueba del middleware de recuperación")
-	})
-
-	// AQUÍ van las rutas de su negocio. En la semana 3:
-	//   (&reservas.Manejador{DB: db}).Rutas(r)
-
-	log.Println("Servidor en http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", r))
+	log.Fatal(
+		http.ListenAndServe(":8083", r),
+	)
 }

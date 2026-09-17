@@ -44,14 +44,14 @@ middleware está invertido.
 
 ## Lo primero que tienen que cambiar: el nombre del módulo
 
-El proyecto se llama `inicio-hilo-servidor`. Ese nombre aparece en cuatro
+El proyecto se llama `sistema-barberia`. Ese nombre aparece en cuatro
 lugares: la primera línea de `go.mod` y tres `import`.
 
 **No los editen uno por uno.** Usen el reemplazo global del editor —en VS Code,
 `Ctrl+Shift+H` (en Mac `Cmd+Shift+H`)— y reemplacen en toda la carpeta:
 
 ```
-buscar:     inicio-hilo-servidor
+buscar:     sistema-barberia
 reemplazar: github.com/uleam-web-2026-2/servA-perez-lopez
 ```
 
@@ -63,8 +63,8 @@ Después, `go mod tidy` y `go run .` para comprobar que sigue arrancando.
 Si prefieren la terminal, en macOS o Linux con Git Bash:
 
 ```bash
-grep -rl inicio-hilo-servidor --include=*.go --include=go.mod . \
-  | xargs sed -i 's|inicio-hilo-servidor|SU/NOMBRE/DE/MODULO|g'
+grep -rl sistema-barberia --include=*.go --include=go.mod . \
+  | xargs sed -i 's|sistema-barberia|SU/NOMBRE/DE/MODULO|g'
 ```
 
 ## De aquí en adelante

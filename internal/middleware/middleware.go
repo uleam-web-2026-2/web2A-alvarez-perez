@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	"inicio-hilo-servidor/internal/respuesta"
+	"sistema-barberia/internal/respuesta"
 )
 
 // grabador envuelve al ResponseWriter para quedarse con el código de

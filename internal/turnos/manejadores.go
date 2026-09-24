@@ -69,26 +69,12 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Regla extra:
-	// el profesional debe existir.
-	var profesional Profesional
-
-	if err := m.DB.First(&profesional, t.ProfesionalID).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			respuesta.Error(
-				w,
-				http.StatusUnprocessableEntity,
-				"profesional_invalido",
-				"El profesional no existe",
-			)
-			return
-		}
-
+	if t.ProfesionalID == 0 {
 		respuesta.Error(
 			w,
-			http.StatusInternalServerError,
-			"error_base",
-			"No se pudo verificar el profesional",
+			http.StatusUnprocessableEntity,
+			"profesional_obligatorio",
+			"El profesional es obligatorio",
 		)
 		return
 	}
@@ -109,6 +95,28 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 			http.StatusUnprocessableEntity,
 			"servicio_obligatorio",
 			"El servicio es obligatorio",
+		)
+		return
+	}
+
+	var profesional Profesional
+
+	if err := m.DB.First(&profesional, t.ProfesionalID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			respuesta.Error(
+				w,
+				http.StatusUnprocessableEntity,
+				"profesional_invalido",
+				"El profesional no existe",
+			)
+			return
+		}
+
+		respuesta.Error(
+			w,
+			http.StatusInternalServerError,
+			"error_base",
+			"No se pudo verificar el profesional",
 		)
 		return
 	}

@@ -9,6 +9,7 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
+	"sistema-barberia/internal/config"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/turnos"
 )
@@ -22,9 +23,12 @@ func main() {
 
 	flag.Parse()
 
-	dsn := "host=localhost port=5432 user=postgres password=postgres dbname=barberia"
+	cfg, err := config.Cargar()
+	if err != nil {
+		log.Fatal("configuración: ", err)
+	}
 
-	db, err := gorm.Open(postgres.Open(dsn))
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL))
 
 	if err != nil {
 		log.Fatal(err)
@@ -56,9 +60,14 @@ func main() {
 
 	(&turnos.Manejador{DB: db}).Rutas(r)
 
-	log.Println("Servidor ejecutándose en http://localhost:8083")
+	servidor := &http.Server{
+		Addr:         ":" + cfg.Puerto,
+		Handler:      r,
+		ReadTimeout:  cfg.TiempoEspera,
+		WriteTimeout: cfg.TiempoEspera,
+	}
 
-	log.Fatal(
-		http.ListenAndServe(":8083", r),
-	)
+	log.Println("Servidor ejecutándose en http://localhost:" + cfg.Puerto)
+
+	log.Fatal(servidor.ListenAndServe())
 }

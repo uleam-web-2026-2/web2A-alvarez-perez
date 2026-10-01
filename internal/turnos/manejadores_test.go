@@ -28,7 +28,7 @@ func TestCrear(t *testing.T) {
 		},
 		{
 			nombre: "estado inválido",
-			cuerpo: `{"cliente":"Ana","servicio":"Corte","estado":"urgente","ProfesionalID":1}`,
+			cuerpo: `{"cliente":"Ana","servicio":"Corte","estado":"urgente","profesional_id":1}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 		{
@@ -38,12 +38,12 @@ func TestCrear(t *testing.T) {
 		},
 		{
 			nombre: "cliente obligatorio",
-			cuerpo: `{"cliente":"","servicio":"Corte","estado":"solicitado","ProfesionalID":1}`,
+			cuerpo: `{"cliente":"","servicio":"Corte","estado":"solicitado","profesional_id":1}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 		{
 			nombre: "servicio obligatorio",
-			cuerpo: `{"cliente":"Ana","servicio":"","estado":"solicitado","ProfesionalID":1}`,
+			cuerpo: `{"cliente":"Ana","servicio":"","estado":"solicitado","profesional_id":1}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 	}

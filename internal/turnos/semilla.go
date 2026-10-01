@@ -1,59 +1,47 @@
 package turnos
 
 import (
-	"time"
-
 	"gorm.io/gorm"
+	"time"
 )
 
-func Sembrar(db *gorm.DB) {
-	var total int64
-
-	db.Model(&Profesional{}).Count(&total)
-
-	if total > 0 {
-		return
-	}
-
-	profesionales := []Profesional{
-		{
-			Nombre:         "Carlos",
-			Especialidades: "Fade, Barba, Corte fade bajo con degradado tijera arriba",
-			Horario:        "14:00 - 16:00",
-		},
-		{
-			Nombre:         "Miguel",
-			Especialidades: "Corte moderno, Diseño",
-			Horario:        "16:00 - 18:00",
-		},
-		{
-			Nombre:         "Andrés",
-			Especialidades: "Barba, Corte infantil",
-			Horario:        "10:00 - 12:00",
-		},
-	}
-
-	db.Create(&profesionales)
-
-	var carlos Profesional
-	db.First(&carlos, "nombre = ?", "Carlos")
-
-	turnos := []Turno{
-		{
-			ProfesionalID: carlos.ID,
-			Cliente:       "Juan Pérez",
-			Servicio:      "Corte Fade",
-			Estado:        "en_cola",
-			HoraSolicitud: time.Now(),
-		},
-		{
-			ProfesionalID: carlos.ID,
-			Cliente:       "Pedro López",
-			Servicio:      "Barba",
-			Estado:        "solicitado",
-			HoraSolicitud: time.Now(),
-		},
-	}
-
-	db.Create(&turnos)
+// Sembrar solo agrega datos de demostración a una base sin profesionales.
+func Sembrar(db *gorm.DB) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		var total int64
+		if err := tx.Model(&Profesional{}).Count(&total).Error; err != nil {
+			return err
+		}
+		if total > 0 {
+			return nil
+		}
+		profesionales := []Profesional{
+			{Nombre: "Carlos", Especialidades: "Fade y barba", Horario: "Lunes a sábado, 10:00 a 18:00"},
+			{Nombre: "Miguel", Especialidades: "Corte moderno y diseño", Horario: "Lunes a sábado, 12:00 a 20:00"},
+			{Nombre: "Andrés", Especialidades: "Barba y corte infantil", Horario: "Lunes a sábado, 09:00 a 17:00"},
+		}
+		if err := tx.Create(&profesionales).Error; err != nil {
+			return err
+		}
+		horarios := []Horario{}
+		for i, p := range profesionales {
+			inicio := []int{600, 720, 540}[i]
+			for dia := 1; dia <= 6; dia++ {
+				horarios = append(horarios, Horario{ProfesionalID: p.ID, DiaSemana: dia, InicioMinuto: inicio, FinMinuto: inicio + 480})
+			}
+		}
+		if err := tx.Create(&horarios).Error; err != nil {
+			return err
+		}
+		clientes := []Cliente{{Nombre: "Cliente de prueba 1"}, {Nombre: "Cliente de prueba 2"}}
+		if err := tx.Create(&clientes).Error; err != nil {
+			return err
+		}
+		ahora := time.Now().UTC()
+		turnos := []Turno{
+			{ProfesionalID: profesionales[0].ID, ClienteID: &clientes[0].ID, Cliente: clientes[0].Nombre, Servicio: "Corte fade", Estado: "en_cola", Canal: "app", HoraSolicitud: ahora.Add(-10 * time.Minute)},
+			{ProfesionalID: profesionales[0].ID, ClienteID: &clientes[1].ID, Cliente: clientes[1].Nombre, Servicio: "Barba", Estado: "solicitado", Canal: "presencial", HoraSolicitud: ahora.Add(-5 * time.Minute)},
+		}
+		return tx.Create(&turnos).Error
+	})
 }

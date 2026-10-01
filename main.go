@@ -11,6 +11,7 @@ import (
 
 	"sistema-barberia/internal/config"
 	"sistema-barberia/internal/middleware"
+	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/turnos"
 )
 
@@ -37,12 +38,16 @@ func main() {
 	if *reset {
 		db.Migrator().DropTable(
 			&turnos.Turno{},
+			&turnos.Horario{},
+			&turnos.Cliente{},
 			&turnos.Profesional{},
 		)
 	}
 
 	err = db.Debug().AutoMigrate(
 		&turnos.Profesional{},
+		&turnos.Cliente{},
+		&turnos.Horario{},
 		&turnos.Turno{},
 	)
 
@@ -50,13 +55,21 @@ func main() {
 		log.Fatal(err)
 	}
 
-	turnos.Sembrar(db)
+	if err := turnos.Sembrar(db); err != nil {
+		log.Fatal("semilla: ", err)
+	}
 
 	r := chi.NewRouter()
 
 	// Middleware de la semana 2
 	r.Use(middleware.Registro)
 	r.Use(middleware.Recuperacion)
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "La ruta no existe")
+	})
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		respuesta.Error(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "El método no está permitido")
+	})
 
 	(&turnos.Manejador{DB: db}).Rutas(r)
 

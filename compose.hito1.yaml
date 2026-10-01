@@ -1,0 +1,34 @@
+name: barbershift-hito1
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: barbershift_hito1
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo_local_hito1
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d barbershift_hito1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    image: golang:1.25
+    working_dir: /app
+    volumes:
+      - .:/app
+      - go_mod:/go/pkg/mod
+      - go_cache:/root/.cache/go-build
+    environment:
+      DATABASE_URL: host=db port=5432 user=demo password=demo_local_hito1 dbname=barbershift_hito1 sslmode=disable
+      PUERTO: "8083"
+      TIEMPO_ESPERA_SEGUNDOS: "5"
+      TZ: America/Guayaquil
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["go", "run", "."]
+volumes:
+  go_mod:
+  go_cache:

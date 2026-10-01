@@ -1,87 +1,46 @@
-# Punto de partida · Hilo Servidor
+# Barbershift
 
-Este repositorio es el **punto de partida mínimo** del hilo Servidor: el
-servidor Chi con los dos middleware del curso y la envoltura de respuestas.
-No trae ninguna ruta de negocio: esas las escriben ustedes.
+Aplicación para barberías de Manta: perfiles, especialidades, horarios y cola por profesional. Modelo comercial: suscripción mensual por establecimiento, con precio pendiente de validación.
 
-Úsenlo solo si **no tienen el repositorio de la semana 2**. Si lo tienen,
-sigan trabajando sobre el suyo: no hace falta empezar de nuevo.
+**Aplicaciones Web II A**
 
-## Qué trae
+Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue
 
-```
-main.go                      el servidor: middleware, 404, 405 y una ruta de prueba
-go.mod                       el módulo y Chi
-internal/respuesta/          la envoltura del curso: Exito y Error
-internal/middleware/         Registro (con el código real) y Recuperacion
-docs/contrato_respuestas.md  la forma de todas las respuestas
-docs/decisiones.md           el formato para escribir sus decisiones
-```
+## Entrega Hito 1
 
-## Cómo arrancarlo
+- [Ficha del negocio](docs/hito1_ficha_del_negocio.md)
+- [Addendum técnico y evidencias](docs/hito1_addendum.md)
+- [Presentación PDF](docs/hito1_presentacion.pdf)
+- [Presentación editable](docs/hito1_presentacion.pptx)
+- [Guion de exposición](docs/hito1_guion.md)
 
-```bash
-go mod tidy
-go run .
-```
+El PDF contiene exactamente cinco páginas con enlaces. Conserva los renders de las diapositivas como imágenes para mantener el diseño de la plantilla. El PPTX permite editar textos, tablas y notas del orador. Los enlaces a GitHub requieren publicar primero estos archivos en la rama `main`.
 
-Debe imprimir `Servidor en http://localhost:8080`.
+## Ejecutar la demostración
 
-## Compruébenlo antes de seguir
+Con Docker Desktop activo, desde esta carpeta:
 
-Con Bruno o con curl, pidan estas cuatro y comparen con lo que responde:
-
-| Petición | Código | Cuerpo |
-| --- | --- | --- |
-| `GET /salud` | 200 | `{"datos":{"estado":"vivo"},"ok":true}` |
-| `GET /explotar` | 500 | `{"error":{"codigo":"error_interno",…},"ok":false}` |
-| `GET /nada` | 404 | `{"error":{"codigo":"ruta_no_encontrada",…},"ok":false}` |
-| `POST /salud` | 405 | `{"error":{"codigo":"metodo_no_permitido",…},"ok":false}` |
-
-Y miren la terminal: cada una debe haber dejado su línea en el log, **incluido
-el 500 de `/explotar`**. Si el 500 no aparece en el log, el orden de los
-middleware está invertido.
-
-## Lo primero que tienen que cambiar: el nombre del módulo
-
-El proyecto se llama `sistema-barberia`. Ese nombre aparece en cuatro
-lugares: la primera línea de `go.mod` y tres `import`.
-
-**No los editen uno por uno.** Usen el reemplazo global del editor —en VS Code,
-`Ctrl+Shift+H` (en Mac `Cmd+Shift+H`)— y reemplacen en toda la carpeta:
-
-```
-buscar:     sistema-barberia
-reemplazar: github.com/uleam-web-2026-2/servA-perez-lopez
+```powershell
+docker compose -f compose.hito1.yaml up -d
+docker compose -f compose.hito1.yaml exec -T api go test ./...
+curl.exe -i http://localhost:8083/profesionales
+curl.exe -i http://localhost:8083/turnos
 ```
 
-…con el nombre de su repositorio, claro. Son cuatro coincidencias y quedan
-las cuatro corregidas de una sola vez.
+La demo usa Go 1.25 y PostgreSQL 16 con datos ficticios en una base independiente. Las credenciales del Compose son solo de demostración. La primera ejecución descarga imágenes y dependencias. La API escucha en `127.0.0.1:8083`.
 
-Después, `go mod tidy` y `go run .` para comprobar que sigue arrancando.
+Con Go y PostgreSQL propios: copiar `.env.example` a `.env`, completar `DATABASE_URL` y ejecutar `go run .`. No subir `.env`. La opción `-reset` elimina tablas: no usarla con información que se quiera conservar.
 
-Si prefieren la terminal, en macOS o Linux con Git Bash:
+## Servidor implementado
 
-```bash
-grep -rl sistema-barberia --include=*.go --include=go.mod . \
-  | xargs sed -i 's|sistema-barberia|SU/NOMBRE/DE/MODULO|g'
-```
+Seis rutas: `GET /profesionales`, `POST /turnos`, `GET /turnos`, `GET /turnos/{id}`, `PUT /turnos/{id}` y `DELETE /turnos/{id}`. El listado admite filtros `profesional_id` y `estado`.
 
-## De aquí en adelante
+El turno avanza por solicitado, en_cola, avisado, en_atencion y finalizado; puede cancelarse antes de empezar. El servidor valida transiciones y datos, genera la hora inicial y registra la hora del aviso. Solo permite borrar solicitudes o cancelados. Usa la [envoltura JSON del proyecto](docs/contrato_respuestas.md).
 
-En la semana 3 van a agregar `internal/<su negocio>` con `modelos.go`,
-`manejadores.go` y `semilla.go`, y van a conectar PostgreSQL con GORM. El
-enunciado del taller les dice exactamente dónde va cada cosa; en `main.go`
-está marcado el lugar con un comentario.
+**Alcance:** las pantallas son bocetos. Los roles están diseñados, pero aún no hay autenticación ni autorización. El profesional revisa disponibilidad, presencia y comunica el aviso manualmente. No hay notificaciones automáticas, cobro integrado ni reserva a una hora exacta. La API local utiliza datos ficticios.
 
-## Una advertencia sobre `.Debug()`
+Las evidencias registran 20 casos Go y 20 comprobaciones HTTP aprobados. El addendum explica su alcance.
 
-Cuando conecten GORM, el `AutoMigrate` con `.Debug()` imprime **unas veinte
-consultas a `information_schema`** cada vez que arranca el programa. Son de
-GORM preguntando qué tablas y columnas ya existen: no las escribieron ustedes
-y **no cuentan** para nada.
+## Trabajo y declaración de IA
 
-Importa porque en el taller tienen que mostrar que su listado con `Preload`
-hace **dos** consultas. Para contarlas bien: arranquen el servidor, esperen a
-que termine de imprimir todo eso, y recién entonces carguen la página. Las
-consultas que aparezcan después son las suyas.
+Se utilizó ChatGPT/Codex para investigación, redacción, revisión del servidor, pruebas y materiales del hito. Cada integrante debe revisar lo que entrega, comprenderlo y realizar sus propios commits con la declaración de IA en el cuerpo. No se atribuyen automáticamente cambios a ninguno de los estudiantes.

@@ -1,0 +1,142 @@
+[
+  {
+    "metodo": "GET",
+    "ruta": "/profesionales",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/turnos?estado=erroneo",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/turnos/abc",
+    "esperado": 400,
+    "obtenido": 400,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/turnos/999999",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/ruta-inexistente",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PATCH",
+    "ruta": "/profesionales",
+    "esperado": 405,
+    "obtenido": 405,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "POST",
+    "ruta": "/turnos",
+    "esperado": 201,
+    "obtenido": 201,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/3",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "DELETE",
+    "ruta": "/turnos/3",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "POST",
+    "ruta": "/turnos",
+    "esperado": 201,
+    "obtenido": 201,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/4",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "DELETE",
+    "ruta": "/turnos/4",
+    "esperado": 200,
+    "obtenido": 200,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/turnos/4",
+    "esperado": 404,
+    "obtenido": 404,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "POST",
+    "ruta": "/turnos",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  },
+  {
+    "metodo": "POST",
+    "ruta": "/turnos",
+    "esperado": 422,
+    "obtenido": 422,
+    "resultado": "correcto"
+  }
+]

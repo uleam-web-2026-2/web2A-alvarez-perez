@@ -1,0 +1,8 @@
+curl -i http://localhost:8083/turnos?estado=erroneo
+
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 02:11:58 GMT
+Content-Length: 80
+
+{"error":{"codigo":"estado_invalido","mensaje":"Estado no válido"},"ok":false}

@@ -1,0 +1,5 @@
+?   	sistema-barberia	[no test files]
+ok  	sistema-barberia/internal/config	0.010s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+ok  	sistema-barberia/internal/turnos	0.016s

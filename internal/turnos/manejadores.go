@@ -5,6 +5,8 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"gorm.io/gorm"
@@ -23,14 +25,14 @@ func (m *Manejador) Rutas(r chi.Router) {
 	r.Put("/turnos/{id}", m.actualizar)
 	r.Delete("/turnos/{id}", m.borrar)
 
-	// Lista profesionales incluyendo sus turnos.
+	// Lista perfiles y horarios, sin exponer los clientes de sus turnos.
 	r.Get("/profesionales", m.listarProfesionales)
 }
 
 func leerID(w http.ResponseWriter, r *http.Request) (uint, bool) {
-	n, err := strconv.Atoi(chi.URLParam(r, "id"))
+	n, err := strconv.ParseUint(chi.URLParam(r, "id"), 10, strconv.IntSize)
 
-	if err != nil || n <= 0 {
+	if err != nil || n == 0 {
 		respuesta.Error(
 			w,
 			http.StatusBadRequest,
@@ -57,14 +59,21 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 	}
 
 	t.ID = 0
+	t.Cliente = strings.TrimSpace(t.Cliente)
+	t.Servicio = strings.TrimSpace(t.Servicio)
+	t.HoraSolicitud = time.Now().UTC()
+	t.AvisadoEn = nil
+	if t.Estado == "" {
+		t.Estado = "solicitado"
+	}
 
 	// Validar estado
-	if !estadosValidos[t.Estado] {
+	if t.Estado != "solicitado" {
 		respuesta.Error(
 			w,
 			http.StatusUnprocessableEntity,
 			"estado_invalido",
-			"Estado no válido",
+			"Un turno nuevo debe empezar en solicitado",
 		)
 		return
 	}
@@ -97,6 +106,25 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 			"El servicio es obligatorio",
 		)
 		return
+	}
+	if t.Canal == "" {
+		t.Canal = "app"
+	}
+	if t.Canal != "app" && t.Canal != "presencial" {
+		respuesta.Error(w, http.StatusUnprocessableEntity, "canal_invalido", "El canal debe ser app o presencial")
+		return
+	}
+	if t.ClienteID != nil {
+		var cliente Cliente
+		if err := m.DB.First(&cliente, *t.ClienteID).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				respuesta.Error(w, http.StatusUnprocessableEntity, "cliente_invalido", "El cliente registrado no existe")
+			} else {
+				respuesta.Error(w, http.StatusInternalServerError, "error_base", "No se pudo verificar el cliente")
+			}
+			return
+		}
+		t.Cliente = cliente.Nombre
 	}
 
 	var profesional Profesional
@@ -135,11 +163,19 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Manejador) listar(w http.ResponseWriter, r *http.Request) {
-	var lista []Turno
+	lista := []Turno{}
 
 	estado := r.URL.Query().Get("estado")
 
-	query := m.DB.Debug()
+	query := m.DB.Debug().Order("hora_solicitud ASC, id ASC")
+	if valor := r.URL.Query().Get("profesional_id"); valor != "" {
+		id, err := strconv.ParseUint(valor, 10, strconv.IntSize)
+		if err != nil || id == 0 {
+			respuesta.Error(w, http.StatusBadRequest, "id_invalido", "profesional_id debe ser un entero positivo")
+			return
+		}
+		query = query.Where("profesional_id = ?", id)
+	}
 
 	if estado != "" {
 		if !estadosValidos[estado] {
@@ -169,10 +205,10 @@ func (m *Manejador) listar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Manejador) listarProfesionales(w http.ResponseWriter, r *http.Request) {
-	var profesionales []Profesional
+	profesionales := []Profesional{}
 
 	if err := m.DB.Debug().
-		Preload("Turnos").
+		Preload("Horarios").
 		Find(&profesionales).Error; err != nil {
 
 		respuesta.Error(
@@ -263,6 +299,8 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 		)
 		return
 	}
+	datos.Cliente = strings.TrimSpace(datos.Cliente)
+	datos.Servicio = strings.TrimSpace(datos.Servicio)
 
 	if !estadosValidos[datos.Estado] {
 		respuesta.Error(
@@ -271,6 +309,14 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 			"estado_invalido",
 			"Estado no válido",
 		)
+		return
+	}
+	if !transicionPermitida(existente.Estado, datos.Estado) {
+		respuesta.Error(w, http.StatusUnprocessableEntity, "transicion_prohibida", "No se permite pasar de "+existente.Estado+" a "+datos.Estado)
+		return
+	}
+	if existente.Estado == "finalizado" || existente.Estado == "cancelado" {
+		respuesta.Error(w, http.StatusUnprocessableEntity, "turno_cerrado", "Un turno cerrado no se puede modificar")
 		return
 	}
 
@@ -294,21 +340,34 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	estadoAnterior := existente.Estado
 	// No permitimos cambiar el ID del turno.
 	existente.Cliente = datos.Cliente
 	existente.Servicio = datos.Servicio
 	existente.Estado = datos.Estado
-	existente.HoraSolicitud = datos.HoraSolicitud
+	// HoraSolicitud, ClienteID y ProfesionalID son inmutables.
+	if datos.Estado == "avisado" && existente.AvisadoEn == nil {
+		ahora := time.Now().UTC()
+		existente.AvisadoEn = &ahora
+	}
 
 	// ProfesionalID permanece sin cambios.
 
-	if err := m.DB.Debug().Save(&existente).Error; err != nil {
+	res := m.DB.Debug().Model(&Turno{}).Where("id = ? AND estado = ?", id, estadoAnterior).Updates(map[string]any{
+		"cliente": existente.Cliente, "servicio": existente.Servicio,
+		"estado": existente.Estado, "avisado_en": existente.AvisadoEn,
+	})
+	if res.Error != nil {
 		respuesta.Error(
 			w,
 			http.StatusInternalServerError,
 			"error_base",
 			"No se pudo actualizar el turno",
 		)
+		return
+	}
+	if res.RowsAffected == 0 {
+		respuesta.Error(w, http.StatusUnprocessableEntity, "turno_modificado", "El turno cambió durante la petición; vuelve a consultarlo")
 		return
 	}
 
@@ -321,7 +380,20 @@ func (m *Manejador) borrar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res := m.DB.Debug().Delete(&Turno{}, id)
+	var turno Turno
+	if err := m.DB.First(&turno, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			respuesta.Error(w, http.StatusNotFound, "no_encontrado", "No existe un turno con ese id")
+		} else {
+			respuesta.Error(w, http.StatusInternalServerError, "error_base", "No se pudo obtener el turno")
+		}
+		return
+	}
+	if turno.Estado != "solicitado" && turno.Estado != "cancelado" {
+		respuesta.Error(w, http.StatusUnprocessableEntity, "borrado_prohibido", "Solo se borran turnos solicitados o cancelados")
+		return
+	}
+	res := m.DB.Debug().Where("estado IN ?", []string{"solicitado", "cancelado"}).Delete(&Turno{}, id)
 
 	if res.Error != nil {
 		respuesta.Error(

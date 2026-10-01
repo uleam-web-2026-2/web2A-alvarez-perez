@@ -14,7 +14,7 @@ Aplicación para barberías de Manta: perfiles, especialidades, horarios y cola 
 - [Presentación editable](docs/hito1_presentacion.pptx)
 - [Guion de exposición](docs/hito1_guion.md)
 
-El PDF contiene exactamente cinco páginas con enlaces. Conserva los renders de las diapositivas como imágenes para mantener el diseño de la plantilla. El PPTX permite editar textos, tablas y notas del orador. Los enlaces a GitHub requieren publicar primero estos archivos en la rama `main`.
+El PDF contiene exactamente cinco páginas con 14 enlaces clicables y subrayados al pie de cada diapositiva. Conserva los renders como imágenes para mantener el diseño de la plantilla. El PPTX permite editar textos, tablas y notas del orador. Los enlaces llevan a las fuentes, a las secciones de la ficha y al addendum publicados en `main`. El repositorio requiere iniciar sesión con una cuenta que tenga acceso.
 
 ## Ejecutar la demostración
 

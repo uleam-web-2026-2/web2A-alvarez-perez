@@ -1,7 +1,7 @@
 # Hito 1 · Ficha del negocio
 
 **Pareja:** Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue  
-**Paralelo:** A  
+**Paralelo:**  A  
 **Producto:** Barbershift  
 **Mercado inicial:** Barberías de Manta, Ecuador.  
 **Negocio en una línea:** Ofrecemos a barberías una aplicación mediante suscripción mensual por establecimiento para mostrar profesionales y horarios, organizar sus colas y comunicar a sus clientes el avance de su turno.
@@ -9,8 +9,6 @@
 **Modelo de cobro:** la barbería paga por el uso, mantenimiento y actualizaciones. El cliente final no paga por entrar en la cola. El precio se fijará con un piloto comercial; no hay una tarifa ni ingresos propios validados. La rentabilidad depende de que las mensualidades cubran alojamiento, soporte y captación, y de que las barberías renueven.
 
 **Alcance del producto:** una instalación y una base de datos por barbería en esta primera versión. El catálogo de profesionales y clientes registrados se carga administrativamente. Los servicios y especialidades son descripciones, no catálogos con precios. La gestión comercial de las suscripciones se lleva fuera de la aplicación. Se contemplan clientes registrados y visitantes. No se ofrecen reservas a una hora exacta: la cola conserva el orden de solicitud. El Hito 1 implementa el servidor; las pantallas son bocetos, la autenticación por rol está diseñada y el aviso automático queda para una etapa posterior.
-
-<a name="hito1-negocio-de-referencia"></a>
 
 ## 1. Negocio de referencia
 
@@ -20,8 +18,6 @@ Su enfoque consiste en mejorar ideas con demanda existente, concentrarse en una 
 
 **Enlace:** [Starter Story: The Lazy Method: How I Build $10K/Month Apps](https://www.starterstory.com/stories/the-lazy-method-how-i-build-10k-month-apps), publicado el 12 de agosto de 2026. El desglose de las aplicaciones y sus ingresos aparece en el segmento «Business breakdown», desde 01:24.
 
-<a name="hito1-caso-de-contraste"></a>
-
 ## 2. Caso de contraste
 
 Vaniday ofrecía una plataforma para buscar establecimientos de belleza y reservar servicios. Es comparable porque conectaba a clientes con profesionales y digitalizaba su atención. Su primera etapa terminó con un cierre anunciado en diciembre de 2019. La propia revista de Vaniday documenta ese cierre y el relanzamiento de 2020; por eso analizamos el fracaso de aquella etapa, sin afirmar que la marca desapareció definitivamente.
@@ -29,8 +25,6 @@ Vaniday ofrecía una plataforma para buscar establecimientos de belleza y reserv
 Nuestra hipótesis es que sostener una plataforma en varios mercados exige gastos de captación y operación que pueden superar el margen de las reservas. Es una hipótesis de la pareja, no una causa demostrada por el cierre. Para Barbershift proponemos empezar en Manta, vender una herramienta de uso cotidiano a barberías y cobrar una mensualidad por establecimiento. Antes de expandirnos mediremos renovaciones y costo de soporte. La suscripción tampoco garantiza éxito: una barbería puede cancelar si no percibe utilidad.
 
 **Fuente:** [Vaniday, «Second time lucky? Vaniday relaunches», 3 de julio de 2020](https://magazine.vaniday.com/second-time-lucky-vaniday-relaunches/). [Noticia del cierre, con actualización sobre el relanzamiento](https://vulcanpost.com/683922/vaniday-shuts-down-in-singapore/).
-
-<a name="hito1-adaptacion-al-ecuador"></a>
 
 ## 3. Adaptación al Ecuador
 
@@ -41,8 +35,6 @@ Las estadísticas siguientes son nacionales. Orientan el piloto en Manta; no rep
 3. **Diversidad de medios de pago.** El BCE describe efectivo, tarjetas, transferencias y billeteras como alternativas disponibles en Ecuador. En el piloto no condicionaremos la entrada a la cola a poseer una tarjeta. El servicio de barbería se paga directamente al local con sus medios habituales; la suscripción de Barbershift puede abonarse por transferencia y verificarse administrativamente. **Efecto:** `Turno` no tiene un estado «pagado» ni depende de una pasarela. La cobranza de suscripciones queda fuera del alcance técnico inicial. [BCE, 27 de enero de 2026](https://www.bce.fin.ec/economiatricolor/educacion-financiera-y-monetaria/articulos/efectivo-versus-tarjeta-de-credito-existen-mas-de-dos-opciones-para-pagar-tus-cuentas/).
 
 **Qué cambió en el modelo por estas restricciones:** incorporamos el canal de ingreso y permitimos turnos de visitantes sin registro previo. Conservamos el nombre en cada turno. El profesional puede registrar y avisar a personas que no usan la aplicación, sin cambiar el orden de la cola. Estas decisiones se validarán en el piloto de Manta.
-
-<a name="hito1-modelo-de-datos"></a>
 
 ## 4. Modelo de datos
 
@@ -144,8 +136,6 @@ type Turno struct {
 
 **Decisión de tipos que tuvimos que pensar:** usamos `time.Time` para la solicitud, con fecha y zona horaria; `*time.Time` para el aviso porque todavía puede no haber ocurrido. `*uint` permite que un visitante no tenga `cliente_id`. El teléfono es texto para conservar prefijos y ceros. Cada franja semanal guarda minutos desde medianoche: 600 representa 10:00 y permite comparar límites sin interpretar frases. Los estados y canales son listas cerradas validadas, aunque Go los represente como `string`.
 
-<a name="hito1-diagrama-del-modelo"></a>
-
 ### Diagrama del modelo completo
 
 ```mermaid
@@ -186,8 +176,6 @@ erDiagram
 
 **Decisión discutible del modelo y por qué la tomamos:** conservamos `Turno.cliente` aun cuando existe `Cliente.nombre`, como el nombre mostrado al registrar esa visita; también permite atender visitantes sin cuenta. A cambio, hay redundancia que debe controlarse. `Horario` sí es entidad porque un profesional puede tener varias franjas semanales; no alcanza una sola frase si después se automatiza la disponibilidad. Servicio y especialidades quedan como texto porque el alcance inicial no administra precios, duración ni un catálogo independiente.
 
-<a name="hito1-maquina-de-estados"></a>
-
 ## 5. Máquina de estados
 
 **Entidad con estados:** Turno.
@@ -216,8 +204,6 @@ erDiagram
 
 **Alcance de la validación:** el servidor comprueba el estado anterior, el siguiente y las reglas de datos; el profesional verifica presencia, disponibilidad y aviso. Todavía no se automatizan esas comprobaciones físicas ni la identidad del actor. La cola se lista por `hora_solicitud` e `id`; el bloqueo automático para impedir dos atenciones simultáneas queda para una etapa posterior.
 
-<a name="hito1-diagrama-de-estados"></a>
-
 ### Diagrama de estados
 
 ```mermaid
@@ -238,8 +224,6 @@ stateDiagram-v2
     end note
 ```
 
-<a name="hito1-roles-y-permisos"></a>
-
 ## 6. Roles y permisos
 
 Contrato de permisos del producto. **El Hito 1 todavía no implementa autenticación ni autorización**, por lo que los filtros no equivalen a control de acceso. Las pruebas usan datos ficticios en un servidor local. En la etapa de autenticación, la identidad se obtendrá de la sesión, nunca de un rol que el navegador pueda inventar.
@@ -257,8 +241,6 @@ Contrato de permisos del producto. **El Hito 1 todavía no implementa autenticac
 | Modificar o borrar una atención finalizada | no | no |
 
 Para el profesional, «solo los suyos» significa los turnos que tiene asignados; para el cliente, los de su identidad. La administración de catálogos y del cobro mensual se realiza fuera de estas pantallas en la primera versión.
-
-<a name="hito1-mapa-de-endpoints"></a>
 
 ## 7. Mapa de endpoints por rol
 

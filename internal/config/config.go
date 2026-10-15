@@ -13,6 +13,7 @@ type Config struct {
 	DatabaseURL  string
 	Puerto       string
 	TiempoEspera time.Duration
+	ClaveFirma   string
 }
 
 func Cargar() (Config, error) {
@@ -24,6 +25,13 @@ func Cargar() (Config, error) {
 	if config.DatabaseURL == "" {
 		return config, fmt.Errorf(
 			"falta DATABASE_URL (copie .env.example a .env y complete la contraseña)",
+		)
+	}
+
+	config.ClaveFirma = os.Getenv("CLAVE_FIRMA")
+	if config.ClaveFirma == "" {
+		return config, fmt.Errorf(
+			"falta CLAVE_FIRMA (copie .env.example a .env y defina un secreto)",
 		)
 	}
 

@@ -7,18 +7,38 @@ info:
     Una instalación atiende a un establecimiento. La cola se ordena por hora de solicitud
     y, ante empate, por id; no se reserva una hora exacta.
 
-    GET y POST de turnos ya están implementados. PATCH y POST /login son operaciones
-    planificadas para el taller y todavía no funcionan en el servidor. La seguridad
-    por sesión y rol se declarará en una fase posterior.
+    La API usa sesión JWT: los turnos requieren token y el cambio de estado requiere
+    el rol profesional. Los perfiles y el inicio de sesión son públicos.
 
     Este contrato cubre las cinco operaciones mínimas de la fase 0. El servidor también
     dispone de PUT y DELETE de turnos y GET /profesionales, fuera de este contrato inicial.
-    Actualmente PUT permite cambiar el estado siguiendo las reglas del negocio;
-    separar ese cambio en PATCH corresponde a la fase 1.
+    PUT modifica datos descriptivos, pero el estado solo cambia mediante PATCH.
+security:
+  - sesion: []
 servers:
   - url: http://localhost:8083
     description: Servidor local de demostración
 paths:
+  /profesionales:
+    get:
+      operationId: listarProfesionales
+      summary: Lista profesionales y horarios
+      security: []
+      responses:
+        "200":
+          description: Catálogo público de profesionales.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, datos]
+                properties:
+                  ok: { type: boolean, const: true }
+                  datos:
+                    type: array
+                    items: { type: object }
+        "500": { $ref: "#/components/responses/Error500" }
+        "400": { $ref: "#/components/responses/Error400" }
   /turnos:
     get:
       operationId: listarTurnos
@@ -50,6 +70,7 @@ paths:
         "400": { $ref: "#/components/responses/Error400" }
         "422": { $ref: "#/components/responses/Error422" }
         "500": { $ref: "#/components/responses/Error500" }
+        "401": { $ref: "#/components/responses/Error401" }
     post:
       operationId: crearTurno
       summary: Solicita un turno
@@ -79,6 +100,7 @@ paths:
         "400": { $ref: "#/components/responses/Error400" }
         "422": { $ref: "#/components/responses/Error422" }
         "500": { $ref: "#/components/responses/Error500" }
+        "401": { $ref: "#/components/responses/Error401" }
   /turnos/{id}:
     parameters:
       - name: id
@@ -98,11 +120,14 @@ paths:
         "400": { $ref: "#/components/responses/Error400" }
         "404": { $ref: "#/components/responses/Error404" }
         "500": { $ref: "#/components/responses/Error500" }
+        "401": { $ref: "#/components/responses/Error401" }
     patch:
       operationId: cambiarEstadoTurno
-      summary: Cambia el estado de un turno (plan)
+      summary: Cambia el estado de un turno (solo profesional)
+      security:
+        - sesion: []
       description: |
-        Operación pendiente de implementación. Recibe únicamente el estado de destino.
+        Recibe únicamente el estado de destino.
         El recorrido es solicitado → en_cola → avisado → en_atencion → finalizado.
         Se puede pasar a cancelado desde solicitado, en_cola o avisado.
         Finalizado y cancelado son terminales: no se reabren ni se modifican.
@@ -140,13 +165,15 @@ paths:
                   codigo: transicion_prohibida
                   mensaje: No se permite pasar de solicitado a finalizado
         "500": { $ref: "#/components/responses/Error500" }
+        "401": { $ref: "#/components/responses/Error401" }
+        "403": { $ref: "#/components/responses/Error403" }
   /login:
     post:
       operationId: iniciarSesion
-      summary: Entrega un token a cambio de usuario y contraseña (plan)
+      summary: Entrega un token a cambio de usuario y contraseña
+      security: []
       description: |
-        Operación pendiente de implementación. Conserva el formato del esqueleto del curso:
-        el éxito devuelve token y el error devuelve una cadena en error. Este formato de
+        El éxito devuelve token y el error devuelve una cadena en error. Este formato de
         sesión es distinto de la envoltura ok/datos/error de las operaciones de turnos.
       requestBody:
         required: true
@@ -175,6 +202,11 @@ paths:
               schema: { $ref: "#/components/schemas/ErrorSesion" }
         "401": { $ref: "#/components/responses/Error401" }
 components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     EstadoTurno:
       type: string
@@ -295,6 +327,11 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorSesion" }
           example: { error: usuario o contraseña incorrectos }
+    Error403:
+      description: El usuario tiene sesión, pero su rol no puede ejecutar la operación.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorSesion" }
     Error404:
       description: No existe un turno con ese identificador.
       content:

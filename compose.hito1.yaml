@@ -22,6 +22,7 @@ services:
       DATABASE_URL: host=db port=5432 user=demo password=demo_local_hito1 dbname=barbershift_hito1 sslmode=disable
       PUERTO: "8083"
       TIEMPO_ESPERA_SEGUNDOS: "5"
+      CLAVE_FIRMA: ${CLAVE_FIRMA:?Define CLAVE_FIRMA en .env antes de iniciar}
       TZ: America/Guayaquil
     ports:
       - "127.0.0.1:8083:8083"

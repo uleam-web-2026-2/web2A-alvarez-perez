@@ -29,13 +29,13 @@ curl.exe -i http://localhost:8083/turnos
 
 La demo usa Go 1.25 y PostgreSQL 16 con datos ficticios en una base independiente. Las credenciales del Compose son solo de demostración. La primera ejecución descarga imágenes y dependencias. La API escucha en `127.0.0.1:8083`.
 
-Con Go y PostgreSQL propios: copiar `.env.example` a `.env`, completar `DATABASE_URL` y ejecutar `go run .`. No subir `.env`. La opción `-reset` elimina tablas: no usarla con información que se quiera conservar.
+Con Go y PostgreSQL propios: copiar `.env.example` a `.env`, completar `DATABASE_URL` y cambiar `CLAVE_FIRMA` por un secreto largo y aleatorio antes de ejecutar `go run .`. No subir `.env`. La opción `-reset` elimina tablas: no usarla con información que se quiera conservar.
 
 ## Servidor implementado
 
-Seis rutas: `GET /profesionales`, `POST /turnos`, `GET /turnos`, `GET /turnos/{id}`, `PUT /turnos/{id}` y `DELETE /turnos/{id}`. El listado admite filtros `profesional_id` y `estado`.
+Rutas principales: `POST /login`, `GET /profesionales`, `POST /turnos`, `GET /turnos`, `GET /turnos/{id}`, `PATCH /turnos/{id}`, `PUT /turnos/{id}` y `DELETE /turnos/{id}`. El listado admite filtros `profesional_id` y `estado`.
 
-El turno avanza por solicitado, en_cola, avisado, en_atencion y finalizado; puede cancelarse antes de empezar. El servidor valida transiciones y datos, genera la hora inicial y registra la hora del aviso. Solo permite borrar solicitudes o cancelados. Usa la [envoltura JSON del proyecto](docs/contrato_respuestas.md).
+El turno avanza por solicitado, en_cola, avisado, en_atencion y finalizado; puede cancelarse antes de empezar. El servidor valida transiciones en `PATCH` y datos, genera la hora inicial y registra la hora del aviso. Solo el rol profesional puede cambiar el estado. Las demás rutas de turnos requieren sesión JWT y el inicio de sesión entrega usuarios de demostración `ana` y `luis`. Solo permite borrar solicitudes o cancelados. Usa la [envoltura JSON del proyecto](docs/contrato_respuestas.md).
 
 **Alcance:** las pantallas son bocetos. Los roles están diseñados, pero aún no hay autenticación ni autorización. El profesional revisa disponibilidad, presencia y comunica el aviso manualmente. No hay notificaciones automáticas, cobro integrado ni reserva a una hora exacta. La API local utiliza datos ficticios.
 

@@ -65,3 +65,30 @@ incorrectos.
 **Por qué, en nuestro negocio:** limita el alcance inicial y evita mezclar colas de locales distintos sin un modelo de separación. La demo no implementa permisos de usuario y solo usa datos ficticios.
 
 **Qué pasaría con la otra opción:** sería necesario añadir la entidad Barbería y comprobar su alcance en todas las consultas, además de autenticación y autorización. La solución elegida aumenta el trabajo de despliegue si crece el número de locales.
+
+## Semana 7 · D1 · Qué nivel lleva cada ruta
+
+| Ruta | Nivel | Por qué |
+| --- | --- | --- |
+| `POST /login` | Pública | Es la puerta para obtener el token que identifica al cliente o profesional. |
+| `GET /profesionales` | Pública | Los visitantes necesitan conocer profesionales y horarios antes de solicitar un turno. |
+| `GET /turnos` y `GET /turnos/{id}` | Con sesión | La cola y el detalle contienen nombres de clientes y solo deben consultarse por usuarios identificados. |
+| `POST /turnos` | Con sesión | Un cliente solicita su turno y un profesional puede registrar una visita presencial; ambos casos requieren identidad. |
+| `PUT /turnos/{id}` y `DELETE /turnos/{id}` | Con sesión | Cliente y profesional pueden corregir o retirar una solicitud según las reglas del negocio. |
+| `PATCH /turnos/{id}` | Solo profesional | Solo el profesional asignado puede aceptar, avisar, iniciar, finalizar o cancelar desde la operación de atención. |
+
+## Semana 7 · D2 · La ruta de un solo rol
+
+**Decisión:** `PATCH /turnos/{id}` es exclusiva del rol `profesional`.
+
+**Por qué:** el profesional verifica la jornada, la presencia del cliente y el avance real del servicio. Un cliente puede solicitar o cancelar, pero no debe marcar una atención como iniciada o finalizada ni alterar el orden de la cola.
+
+**Qué descartamos:** permitir que ambos roles cambien el estado. Eso permitiría que un cliente confirme una atención inexistente o la finalice antes de recibir el servicio; una futura excepción de cancelación del cliente se agregará como permiso específico.
+
+## Semana 7 · D3 · La transición prohibida
+
+**Transición:** de `finalizado` a `en_cola`.
+
+**Por qué el negocio no la permite:** una atención finalizada ya representa una visita cerrada. Reabrirla mezclaría el historial y el orden de llegada; si el cliente necesita otra atención se crea un turno nuevo.
+
+**Qué responde y dónde se valida:** responde `422` con código `transicion_prohibida` y el mensaje `De finalizado no se puede pasar a en_cola`. La tabla `siguientes` y la comparación `puedePasar` lo validan en `internal/turnos/estado.go`, función `cambiarEstado`.

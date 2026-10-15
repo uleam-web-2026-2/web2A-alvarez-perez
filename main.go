@@ -12,6 +12,7 @@ import (
 	"sistema-barberia/internal/config"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/respuesta"
+	"sistema-barberia/internal/sesion"
 	"sistema-barberia/internal/turnos"
 )
 
@@ -49,6 +50,7 @@ func main() {
 		&turnos.Cliente{},
 		&turnos.Horario{},
 		&turnos.Turno{},
+		&sesion.Usuario{},
 	)
 
 	if err != nil {
@@ -57,6 +59,9 @@ func main() {
 
 	if err := turnos.Sembrar(db); err != nil {
 		log.Fatal("semilla: ", err)
+	}
+	if err := sesion.Sembrar(db); err != nil {
+		log.Fatal("semilla de usuarios: ", err)
 	}
 
 	r := chi.NewRouter()
@@ -71,7 +76,11 @@ func main() {
 		respuesta.Error(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "El método no está permitido")
 	})
 
-	(&turnos.Manejador{DB: db}).Rutas(r)
+	tokens := sesion.NuevosTokens(cfg.ClaveFirma)
+	login := &sesion.Manejador{DB: db, Tokens: tokens}
+	r.Post("/login", login.Login)
+
+	(&turnos.Manejador{DB: db}).Rutas(r, tokens)
 
 	servidor := &http.Server{
 		Addr:         ":" + cfg.Puerto,

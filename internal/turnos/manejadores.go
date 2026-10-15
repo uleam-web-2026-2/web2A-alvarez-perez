@@ -12,21 +12,35 @@ import (
 	"gorm.io/gorm"
 
 	"sistema-barberia/internal/respuesta"
+	"sistema-barberia/internal/sesion"
 )
 
 type Manejador struct {
 	DB *gorm.DB
 }
 
-func (m *Manejador) Rutas(r chi.Router) {
-	r.Post("/turnos", m.crear)
-	r.Get("/turnos", m.listar)
-	r.Get("/turnos/{id}", m.verUno)
-	r.Put("/turnos/{id}", m.actualizar)
-	r.Delete("/turnos/{id}", m.borrar)
-
+func (m *Manejador) Rutas(r chi.Router, tokenList ...*sesion.Tokens) {
 	// Lista perfiles y horarios, sin exponer los clientes de sus turnos.
 	r.Get("/profesionales", m.listarProfesionales)
+	if len(tokenList) == 0 || tokenList[0] == nil {
+		r.Post("/turnos", m.crear)
+		r.Get("/turnos", m.listar)
+		r.Get("/turnos/{id}", m.verUno)
+		r.Put("/turnos/{id}", m.actualizar)
+		r.Delete("/turnos/{id}", m.borrar)
+		r.Patch("/turnos/{id}", m.cambiarEstado)
+		return
+	}
+
+	conSesion := r.With(tokenList[0].Autenticar)
+	conSesion.Post("/turnos", m.crear)
+	conSesion.Get("/turnos", m.listar)
+	conSesion.Get("/turnos/{id}", m.verUno)
+	conSesion.Put("/turnos/{id}", m.actualizar)
+	conSesion.Delete("/turnos/{id}", m.borrar)
+
+	soloProfesional := conSesion.With(sesion.SoloRol(sesion.RolProfesional))
+	soloProfesional.Patch("/turnos/{id}", m.cambiarEstado)
 }
 
 func leerID(w http.ResponseWriter, r *http.Request) (uint, bool) {
@@ -311,10 +325,6 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 		)
 		return
 	}
-	if !transicionPermitida(existente.Estado, datos.Estado) {
-		respuesta.Error(w, http.StatusUnprocessableEntity, "transicion_prohibida", "No se permite pasar de "+existente.Estado+" a "+datos.Estado)
-		return
-	}
 	if existente.Estado == "finalizado" || existente.Estado == "cancelado" {
 		respuesta.Error(w, http.StatusUnprocessableEntity, "turno_cerrado", "Un turno cerrado no se puede modificar")
 		return
@@ -344,12 +354,7 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 	// No permitimos cambiar el ID del turno.
 	existente.Cliente = datos.Cliente
 	existente.Servicio = datos.Servicio
-	existente.Estado = datos.Estado
 	// HoraSolicitud, ClienteID y ProfesionalID son inmutables.
-	if datos.Estado == "avisado" && existente.AvisadoEn == nil {
-		ahora := time.Now().UTC()
-		existente.AvisadoEn = &ahora
-	}
 
 	// ProfesionalID permanece sin cambios.
 

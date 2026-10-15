@@ -1,0 +1,312 @@
+﻿openapi: 3.1.0
+info:
+  title: Barbershift
+  version: 1.0.0
+  description: |
+    Contrato de la fase 0 para la gestión de turnos por profesional en barberías de Manta.
+    Una instalación atiende a un establecimiento. La cola se ordena por hora de solicitud
+    y, ante empate, por id; no se reserva una hora exacta.
+
+    GET y POST de turnos ya están implementados. PATCH y POST /login son operaciones
+    planificadas para el taller y todavía no funcionan en el servidor. La seguridad
+    por sesión y rol se declarará en una fase posterior.
+
+    Este contrato cubre las cinco operaciones mínimas de la fase 0. El servidor también
+    dispone de PUT y DELETE de turnos y GET /profesionales, fuera de este contrato inicial.
+    Actualmente PUT permite cambiar el estado siguiendo las reglas del negocio;
+    separar ese cambio en PATCH corresponde a la fase 1.
+servers:
+  - url: http://localhost:8083
+    description: Servidor local de demostración
+paths:
+  /turnos:
+    get:
+      operationId: listarTurnos
+      summary: Lista los turnos
+      description: Devuelve los turnos ordenados por hora_solicitud e id, ambos ascendentes.
+      parameters:
+        - name: profesional_id
+          in: query
+          description: Filtra por el identificador positivo del profesional.
+          schema: { type: integer, minimum: 1 }
+        - name: estado
+          in: query
+          description: Filtra por uno de los seis estados del turno.
+          schema: { $ref: "#/components/schemas/EstadoTurno" }
+      responses:
+        "200":
+          description: Lista de turnos; una lista vacía también es un resultado correcto.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, datos]
+                properties:
+                  ok: { type: boolean, const: true }
+                  datos:
+                    type: array
+                    items: { $ref: "#/components/schemas/Turno" }
+              example: { ok: true, datos: [] }
+        "400": { $ref: "#/components/responses/Error400" }
+        "422": { $ref: "#/components/responses/Error422" }
+        "500": { $ref: "#/components/responses/Error500" }
+    post:
+      operationId: crearTurno
+      summary: Solicita un turno
+      description: |
+        Crea una solicitud pendiente de aceptación por el profesional. El servidor asigna
+        el id, el estado solicitado y la hora UTC de solicitud; avisado_en comienza en null.
+        Un estado inicial distinto de solicitado se rechaza con 422.
+        El profesional debe existir. Si se envía cliente_id, el cliente registrado debe
+        existir y su nombre sustituye al nombre recibido. El campo cliente sigue siendo
+        obligatorio. El canal predeterminado es app; también se permite presencial.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TurnoNuevo" }
+            example:
+              profesional_id: 1
+              cliente: Ana
+              servicio: Corte fade
+              canal: presencial
+      responses:
+        "201":
+          description: Turno creado en estado solicitado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RespuestaTurno" }
+        "400": { $ref: "#/components/responses/Error400" }
+        "422": { $ref: "#/components/responses/Error422" }
+        "500": { $ref: "#/components/responses/Error500" }
+  /turnos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador positivo del turno.
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: verTurno
+      summary: Devuelve un turno
+      responses:
+        "200":
+          description: Turno encontrado, con su estado y fechas.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RespuestaTurno" }
+        "400": { $ref: "#/components/responses/Error400" }
+        "404": { $ref: "#/components/responses/Error404" }
+        "500": { $ref: "#/components/responses/Error500" }
+    patch:
+      operationId: cambiarEstadoTurno
+      summary: Cambia el estado de un turno (plan)
+      description: |
+        Operación pendiente de implementación. Recibe únicamente el estado de destino.
+        El recorrido es solicitado → en_cola → avisado → en_atencion → finalizado.
+        Se puede pasar a cancelado desde solicitado, en_cola o avisado.
+        Finalizado y cancelado son terminales: no se reabren ni se modifican.
+        Al entrar en avisado se registra avisado_en con la hora del servidor.
+
+        Un estado desconocido o una transición prohibida responde 422. Por ejemplo,
+        solicitado → finalizado está prohibido porque la visita debe aceptarse y atenderse
+        antes de finalizar. La petición no modifica cliente, servicio ni profesional.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { $ref: "#/components/schemas/EstadoTurno" }
+            example: { estado: en_cola }
+      responses:
+        "200":
+          description: Turno con su nuevo estado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RespuestaTurno" }
+        "400": { $ref: "#/components/responses/Error400" }
+        "404": { $ref: "#/components/responses/Error404" }
+        "422":
+          description: Estado desconocido, turno cerrado o transición prohibida por el negocio.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                ok: false
+                error:
+                  codigo: transicion_prohibida
+                  mensaje: No se permite pasar de solicitado a finalizado
+        "500": { $ref: "#/components/responses/Error500" }
+  /login:
+    post:
+      operationId: iniciarSesion
+      summary: Entrega un token a cambio de usuario y contraseña (plan)
+      description: |
+        Operación pendiente de implementación. Conserva el formato del esqueleto del curso:
+        el éxito devuelve token y el error devuelve una cadena en error. Este formato de
+        sesión es distinto de la envoltura ok/datos/error de las operaciones de turnos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, clave]
+              properties:
+                usuario: { type: string }
+                clave: { type: string, format: password }
+      responses:
+        "200":
+          description: El token de la sesión.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token]
+                properties:
+                  token: { type: string }
+        "400":
+          description: El cuerpo no es JSON válido.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorSesion" }
+        "401": { $ref: "#/components/responses/Error401" }
+components:
+  schemas:
+    EstadoTurno:
+      type: string
+      description: Estado de la visita; finalizado y cancelado son terminales.
+      enum: [solicitado, en_cola, avisado, en_atencion, finalizado, cancelado]
+      example: solicitado
+    Turno:
+      type: object
+      required: [id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          readOnly: true
+          description: Identificador generado por la base de datos.
+        profesional_id:
+          type: integer
+          minimum: 1
+          description: Profesional asignado; no cambia después de crear el turno.
+        cliente_id:
+          type: [integer, "null"]
+          minimum: 1
+          description: Cliente registrado, o null para un visitante sin registro.
+        cliente:
+          type: string
+          minLength: 1
+          description: Nombre usado en esta visita.
+        servicio:
+          type: string
+          minLength: 1
+          description: Descripción del servicio solicitado.
+        estado: { $ref: "#/components/schemas/EstadoTurno" }
+        canal:
+          type: string
+          enum: [app, presencial]
+        hora_solicitud:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Hora UTC asignada por el servidor al crear el turno.
+        avisado_en:
+          type: [string, "null"]
+          format: date-time
+          readOnly: true
+          description: Hora del aviso, o null si aún no se ha avisado.
+      example:
+        id: 1
+        profesional_id: 1
+        cliente_id: null
+        cliente: Ana
+        servicio: Corte fade
+        estado: solicitado
+        canal: presencial
+        hora_solicitud: "2026-10-14T15:00:00Z"
+        avisado_en: null
+    TurnoNuevo:
+      type: object
+      required: [profesional_id, cliente, servicio]
+      description: |
+        Campos que se envían al crear. Se omiten id, estado, hora_solicitud y avisado_en
+        porque el servidor los determina. Cliente y servicio deben contener texto
+        después de quitar espacios al principio y al final.
+      properties:
+        profesional_id:
+          type: integer
+          minimum: 1
+          description: Identificador de un profesional existente.
+        cliente_id:
+          type: [integer, "null"]
+          minimum: 1
+          description: Opcional. Si se envía un identificador, debe existir en el catálogo.
+        cliente:
+          type: string
+          minLength: 1
+          description: Obligatorio incluso si se envía cliente_id; en ese caso se usa el nombre del catálogo.
+        servicio:
+          type: string
+          minLength: 1
+        canal:
+          type: string
+          enum: [app, presencial]
+          default: app
+    RespuestaTurno:
+      type: object
+      required: [ok, datos]
+      properties:
+        ok: { type: boolean, const: true }
+        datos: { $ref: "#/components/schemas/Turno" }
+    Error:
+      type: object
+      required: [ok, error]
+      properties:
+        ok: { type: boolean, const: false }
+        error:
+          type: object
+          required: [codigo, mensaje]
+          properties:
+            codigo:
+              type: string
+              description: Código estable para identificar el error.
+            mensaje:
+              type: string
+              description: Explicación para la persona que hizo la petición.
+    ErrorSesion:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+  responses:
+    Error400:
+      description: JSON mal formado o identificador que no es un entero positivo.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error401:
+      description: Usuario o contraseña incorrectos; no se entrega un token.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorSesion" }
+          example: { error: usuario o contraseña incorrectos }
+    Error404:
+      description: No existe un turno con ese identificador.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error422:
+      description: Un campo, referencia, estado o transición rompe una regla del negocio.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Error500:
+      description: Error interno al consultar o guardar información en la base de datos.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

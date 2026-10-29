@@ -1,7 +1,7 @@
 # Contrato de respuestas del curso
 
-Todas las rutas responden con una de estas dos formas. No hay una tercera,
-y tampoco hay respuestas sin cuerpo.
+Las operaciones de negocio responden con una de estas dos formas. El login y las
+guardias conservan el formato de sesión del taller de semana 7, descrito al final.
 
 ## Cuando sale bien
 
@@ -15,7 +15,7 @@ Una lista vacía **no es un error**: es un 200 con `"datos": []`.
 ## Cuando sale mal
 
 ```json
-{ "ok": false, "error": { "codigo": "estado_invalido", "mensaje": "El estado debe ser abierto, en_proceso o resuelto" } }
+{ "ok": false, "error": { "codigo": "estado_invalido", "mensaje": "Estado no válido" } }
 ```
 
 - `codigo` es una clave estable, en minúsculas y con guion bajo. Es para el
@@ -36,3 +36,15 @@ Una lista vacía **no es un error**: es un 200 con `"datos": []`.
 
 La diferencia entre 400 y 422 es la que más cuesta: **400 es «no te entiendo»,
 422 es «te entiendo y no»**.
+
+## Sesión (semana 7 y Hito 2)
+
+`POST /login` devuelve `200 {"token":"JWT"}`. Sus errores y los rechazos de las
+guardias devuelven `{"error":"mensaje"}`. Sin token, con firma inválida o caducado:
+401. Con token válido de un rol que no puede ejecutar PATCH: 403. Ambos formatos
+están declarados en OpenAPI (`Error` y `ErrorSesion`); no deben confundirse al
+consumir la API. Esta excepción mantiene la compatibilidad con el taller.
+
+`PUT /turnos/{id}` acepta únicamente `cliente` y `servicio`. Enviar `estado` u otro
+campo no admitido responde 400. Las reglas de negocio (por ejemplo, corregir una
+atención ya iniciada o reabrir una visita finalizada) responden 422.

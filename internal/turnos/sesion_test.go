@@ -13,7 +13,7 @@ import (
 func TestRutasProtegidasExigenSesionYRol(t *testing.T) {
 	tokens := sesion.NuevosTokens("secreto-de-prueba")
 	r := chi.NewRouter()
-	(&Manejador{DB: nil}).Rutas(r, tokens)
+	(&Manejador{Servicio: NuevoServicio(nil)}).Rutas(r, tokens)
 
 	sinToken := httptest.NewRecorder()
 	r.ServeHTTP(sinToken, httptest.NewRequest(http.MethodPatch, "/turnos/1", nil))

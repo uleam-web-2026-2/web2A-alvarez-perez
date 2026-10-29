@@ -62,7 +62,7 @@ incorrectos.
 
 **Qué elegimos:** una instalación y una base por establecimiento. La suscripción y su cobro se administran fuera del sistema.
 
-**Por qué, en nuestro negocio:** limita el alcance inicial y evita mezclar colas de locales distintos sin un modelo de separación. La demo no implementa permisos de usuario y solo usa datos ficticios.
+**Por qué, en nuestro negocio:** limita el alcance inicial y evita mezclar colas de locales distintos sin un modelo de separación. En Hito 2 la demo implementa JWT y permisos por rol, con datos ficticios; la propiedad individual queda pendiente.
 
 **Qué pasaría con la otra opción:** sería necesario añadir la entidad Barbería y comprobar su alcance en todas las consultas, además de autenticación y autorización. La solución elegida aumenta el trabajo de despliegue si crece el número de locales.
 
@@ -75,13 +75,13 @@ incorrectos.
 | `GET /turnos` y `GET /turnos/{id}` | Con sesión | La cola y el detalle contienen nombres de clientes y solo deben consultarse por usuarios identificados. |
 | `POST /turnos` | Con sesión | Un cliente solicita su turno y un profesional puede registrar una visita presencial; ambos casos requieren identidad. |
 | `PUT /turnos/{id}` y `DELETE /turnos/{id}` | Con sesión | Cliente y profesional pueden corregir o retirar una solicitud según las reglas del negocio. |
-| `PATCH /turnos/{id}` | Solo profesional | Solo el profesional asignado puede aceptar, avisar, iniciar, finalizar o cancelar desde la operación de atención. |
+| `PATCH /turnos/{id}` | Solo profesional | Solo el rol profesional puede aceptar, avisar, iniciar, finalizar o cancelar. No se comprueba aún la asignación individual. |
 
 ## Semana 7 · D2 · La ruta de un solo rol
 
 **Decisión:** `PATCH /turnos/{id}` es exclusiva del rol `profesional`.
 
-**Por qué:** el profesional verifica la jornada, la presencia del cliente y el avance real del servicio. Un cliente puede solicitar o cancelar, pero no debe marcar una atención como iniciada o finalizada ni alterar el orden de la cola.
+**Por qué:** el profesional verifica la jornada, la presencia del cliente y el avance real del servicio. Un cliente puede solicitar o borrar una solicitud; la cancelación mediante PATCH exige profesional. No debe marcar una atención como iniciada o finalizada ni alterar el orden de la cola.
 
 **Qué descartamos:** permitir que ambos roles cambien el estado. Eso permitiría que un cliente confirme una atención inexistente o la finalice antes de recibir el servicio; una futura excepción de cancelación del cliente se agregará como permiso específico.
 
@@ -91,4 +91,52 @@ incorrectos.
 
 **Por qué el negocio no la permite:** una atención finalizada ya representa una visita cerrada. Reabrirla mezclaría el historial y el orden de llegada; si el cliente necesita otra atención se crea un turno nuevo.
 
-**Qué responde y dónde se valida:** responde `422` con código `transicion_prohibida` y el mensaje `De finalizado no se puede pasar a en_cola`. La tabla `siguientes` y la comparación `puedePasar` lo validan en `internal/turnos/estado.go`, función `cambiarEstado`.
+**Qué responde y dónde se valida:** responde `422` con código `transicion_prohibida` y el mensaje `De finalizado no se puede pasar a en_cola`. La tabla `siguientes` y `transicionPermitida` viven en `internal/turnos/estado.go`; `Servicio.CambiarEstado` aplica la regla sin depender de HTTP.
+
+
+## Semana 8 · estructura
+
+**Elección:** capas por responsabilidad dentro del paquete `internal/turnos`.
+No añadimos carpetas anidadas para cada capa: los archivos hacen visible la separación
+sin multiplicar paquetes para una sola entidad principal.
+
+| Carpeta / archivo | Responsabilidad |
+|---|---|
+| `main.go` | Configuración, conexión, migración, semillas y arranque HTTP. |
+| `internal/servidor/servidor.go` | Compone el router real, el login y las dependencias. La integración usa esta misma función. |
+| `internal/turnos/rutas.go` | Registro de rutas, sesión obligatoria y rol profesional para PATCH. |
+| `internal/turnos/manejadores.go` | Parámetros/JSON, llamada al servicio y respuesta HTTP; no importa GORM. |
+| `internal/turnos/servicio.go` | Validaciones, creación, corrección y cambio de estado; depende de la interfaz Repositorio, no de HTTP. |
+| `internal/turnos/estado.go` | Única tabla de transiciones, compartida por API y pruebas; sin HTTP ni GORM. |
+| `internal/turnos/repositorio.go` | Interfaz Repositorio y adaptador GORM: consultas, contexto y transacciones PostgreSQL. |
+| `internal/turnos/modelos.go`, `errores.go` | Entidades y errores de negocio. Los tags GORM se conservan por sencillez. |
+| `internal/sesion` | Cuentas, bcrypt, JWT y guardias. No se expone CRUD de usuarios. |
+| `internal/respuesta`, `internal/middleware` | Entrada/salida HTTP, registro y recuperación. |
+
+**Flujo:** HTTP → manejador → servicio → repositorio → PostgreSQL. El manejador
+convierte ErrorRegla en 422 y ErrNoEncontrado en 404; el negocio no elige códigos HTTP.
+
+**Por qué:** permite cambiar la forma de guardar sin reescribir rutas ni reglas.
+Para otra base se sustituye el adaptador y se ajustan conexión/migraciones. Los modelos
+aún tienen tags GORM; no afirmamos independencia absoluta del ORM. Una estructura
+con más paquetes sería razonable al crecer, pero hoy añade navegación sin otra entidad
+de negocio con operaciones completas.
+
+**Correcciones al separar:** se eliminó la duplicación de transiciones; PATCH y sus
+pruebas usan la misma tabla. Repetir el estado actual se rechaza. PUT ya no exige un
+estado que después ignora: solo recibe nombre/servicio y solo antes de atender.
+El repositorio bloquea el turno con SELECT FOR UPDATE antes de validar y guardar;
+dos aceptaciones simultáneas producen un 200 y un 422. El borrado usa el mismo criterio
+atómico. La semilla de usuarios no sobrescribe cuentas existentes al reiniciar.
+
+**Comprobación:** pruebas HTTP sobre el router real para todas las rutas protegidas;
+prueba PostgreSQL de login, roles, CRUD, estados y concurrencia, en esquema aislado;
+colección Bruno 0–6 y validador OpenAPI. Ver `docs/hito2_capturas` para resultados.
+
+**Alcance:** los permisos actuales se aplican por rol, no por propiedad del turno.
+Login/guardias mantienen el formato del taller, documentado explícitamente. Las consultas
+de clientes y horarios marcadas `(plan)` no se implementan antes del hito. El bloqueo
+de fila no impide dos atenciones simultáneas en turnos diferentes: esa regla sigue manual.
+
+**IA:** ChatGPT/Codex ayudó a reorganizar, corregir, documentar y verificar estos cambios.
+Cada integrante debe revisarlos, explicarlos y registrar sus propios commits con la declaración.

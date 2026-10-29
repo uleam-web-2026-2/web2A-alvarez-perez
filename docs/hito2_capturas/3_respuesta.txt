@@ -1,0 +1,98 @@
+GET http://localhost:8083/turnos
+
+HTTP 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "datos": [
+    {
+      "id": 1,
+      "profesional_id": 1,
+      "cliente_id": 1,
+      "cliente": "Cliente de prueba 1",
+      "servicio": "Corte fade",
+      "estado": "en_cola",
+      "canal": "app",
+      "hora_solicitud": "2026-10-28T17:45:55.226899-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 2,
+      "profesional_id": 1,
+      "cliente_id": 2,
+      "cliente": "Cliente de prueba 2",
+      "servicio": "Barba",
+      "estado": "solicitado",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T17:50:55.226899-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 3,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Respaldo Hito 2",
+      "servicio": "Hito 2 - registro cerrado",
+      "estado": "finalizado",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T17:59:51.639867-05:00",
+      "avisado_en": "2026-10-28T17:59:51.656474-05:00"
+    },
+    {
+      "id": 4,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T17:59:51.691479-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 5,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T18:04:54.875645-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 6,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T18:07:49.748758-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 7,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T18:08:28.945421-05:00",
+      "avisado_en": null
+    },
+    {
+      "id": 8,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "solicitado",
+      "canal": "presencial",
+      "hora_solicitud": "2026-10-28T18:11:28.129047-05:00",
+      "avisado_en": null
+    }
+  ],
+  "ok": true
+}

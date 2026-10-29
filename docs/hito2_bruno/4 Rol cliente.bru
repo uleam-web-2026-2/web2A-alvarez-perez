@@ -1,0 +1,26 @@
+meta {
+  name: 4 Rol cliente
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/turnos/{{turnoId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAna}}
+}
+
+body:json {
+  {"estado": "en_cola"}
+}
+
+tests {
+  test("Cliente no puede aceptar: 403", function () {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.contain("profesional");
+  });
+}

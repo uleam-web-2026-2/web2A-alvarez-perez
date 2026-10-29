@@ -1,0 +1,13 @@
+PATCH http://localhost:8083/turnos/3
+{"estado": "en_cola"}
+
+HTTP 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "codigo": "transicion_prohibida",
+    "mensaje": "De finalizado no se puede pasar a en_cola"
+  },
+  "ok": false
+}

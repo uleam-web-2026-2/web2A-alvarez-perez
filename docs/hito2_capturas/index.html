@@ -1,0 +1,254 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Barbershift · Evidencias Hito 2</title><style>
+*{box-sizing:border-box}body{margin:0;padding:32px;background:#e8edf2;color:#182839;font:16px Arial,sans-serif}article{max-width:1120px;margin:0 auto 32px;background:white;padding:36px;border:1px solid #cbd5df;border-radius:12px}header{display:flex;justify-content:space-between;color:#245d63;font-size:14px;letter-spacing:1px}header b{background:#e2f3ec;padding:8px 12px;border-radius:6px}h1{font-size:28px;margin:22px 0 10px}p,footer{color:#526477;line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#112436;color:#f2f6fa;padding:24px;font:16px/1.5 Consolas,monospace;border-radius:8px}footer{font-size:13px}a{color:#245d63}@media print{body{padding:0;background:white}article{break-after:page;border:0;margin:0;border-radius:0}}
+</style><article id="paso-0"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 201</b></header><h1>0 Preparar turno</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>POST http://localhost:8083/turnos
+{
+  &quot;profesional_id&quot;: 1,
+  &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+  &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+  &quot;canal&quot;: &quot;presencial&quot;
+}
+
+HTTP 201 Created
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;datos&quot;: {
+    &quot;id&quot;: 8,
+    &quot;profesional_id&quot;: 1,
+    &quot;cliente_id&quot;: null,
+    &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+    &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+    &quot;estado&quot;: &quot;solicitado&quot;,
+    &quot;canal&quot;: &quot;presencial&quot;,
+    &quot;hora_solicitud&quot;: &quot;2026-10-28T23:11:28.129047114Z&quot;,
+    &quot;avisado_en&quot;: null
+  },
+  &quot;ok&quot;: true
+}</pre><footer>Prueba aprobada · Preparación: 201 y solicitado<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-1"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 401</b></header><h1>1 Sin token</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>GET http://localhost:8083/turnos
+
+HTTP 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;error&quot;: &quot;falta el token: inicie sesión en POST /login&quot;
+}</pre><footer>Prueba aprobada · Sin token responde 401<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-2"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 200</b></header><h1>2 Login Ana</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>POST http://localhost:8083/login
+{&quot;usuario&quot;: &quot;ana&quot;, &quot;clave&quot;: &quot;ana-2026&quot;}
+
+HTTP 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;token&quot;: &quot;[OCULTO: credencial de la sesión de prueba]&quot;
+}</pre><footer>Prueba aprobada · Login responde 200 y JWT<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-3"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 200</b></header><h1>3 Con token</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>GET http://localhost:8083/turnos
+
+HTTP 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;datos&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: 1,
+      &quot;cliente&quot;: &quot;Cliente de prueba 1&quot;,
+      &quot;servicio&quot;: &quot;Corte fade&quot;,
+      &quot;estado&quot;: &quot;en_cola&quot;,
+      &quot;canal&quot;: &quot;app&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T17:45:55.226899-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: 2,
+      &quot;cliente&quot;: &quot;Cliente de prueba 2&quot;,
+      &quot;servicio&quot;: &quot;Barba&quot;,
+      &quot;estado&quot;: &quot;solicitado&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T17:50:55.226899-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Respaldo Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Hito 2 - registro cerrado&quot;,
+      &quot;estado&quot;: &quot;finalizado&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T17:59:51.639867-05:00&quot;,
+      &quot;avisado_en&quot;: &quot;2026-10-28T17:59:51.656474-05:00&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+      &quot;estado&quot;: &quot;en_cola&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T17:59:51.691479-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+      &quot;estado&quot;: &quot;en_cola&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T18:04:54.875645-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+      &quot;estado&quot;: &quot;en_cola&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T18:07:49.748758-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 7,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+      &quot;estado&quot;: &quot;en_cola&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T18:08:28.945421-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    },
+    {
+      &quot;id&quot;: 8,
+      &quot;profesional_id&quot;: 1,
+      &quot;cliente_id&quot;: null,
+      &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+      &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+      &quot;estado&quot;: &quot;solicitado&quot;,
+      &quot;canal&quot;: &quot;presencial&quot;,
+      &quot;hora_solicitud&quot;: &quot;2026-10-28T18:11:28.129047-05:00&quot;,
+      &quot;avisado_en&quot;: null
+    }
+  ],
+  &quot;ok&quot;: true
+}</pre><footer>Prueba aprobada · Con token responde 200 y lista<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-4"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 403</b></header><h1>4 Rol cliente</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>PATCH http://localhost:8083/turnos/8
+{&quot;estado&quot;: &quot;en_cola&quot;}
+
+HTTP 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;error&quot;: &quot;solo el rol profesional puede hacer esto&quot;
+}</pre><footer>Prueba aprobada · Cliente no puede aceptar: 403<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-5"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 200</b></header><h1>5 Rol profesional</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>PATCH http://localhost:8083/turnos/8
+{&quot;estado&quot;: &quot;en_cola&quot;}
+
+HTTP 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;datos&quot;: {
+    &quot;id&quot;: 8,
+    &quot;profesional_id&quot;: 1,
+    &quot;cliente_id&quot;: null,
+    &quot;cliente&quot;: &quot;Visitante Hito 2&quot;,
+    &quot;servicio&quot;: &quot;Corte de demostración&quot;,
+    &quot;estado&quot;: &quot;en_cola&quot;,
+    &quot;canal&quot;: &quot;presencial&quot;,
+    &quot;hora_solicitud&quot;: &quot;2026-10-28T18:11:28.129047-05:00&quot;,
+    &quot;avisado_en&quot;: null
+  },
+  &quot;ok&quot;: true
+}</pre><footer>Prueba aprobada · Profesional acepta: 200<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article>
+<article id="paso-6"><header><span>BARBERSHIFT · HITO 2</span><b>HTTP 422</b></header><h1>6 Transicion prohibida</h1><p>28 de octubre de 2026 a las 6:11 p. m. · Ejecución real de Bruno CLI</p><pre>PATCH http://localhost:8083/turnos/3
+{&quot;estado&quot;: &quot;en_cola&quot;}
+
+HTTP 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+
+{
+  &quot;error&quot;: {
+    &quot;codigo&quot;: &quot;transicion_prohibida&quot;,
+    &quot;mensaje&quot;: &quot;De finalizado no se puede pasar a en_cola&quot;
+  },
+  &quot;ok&quot;: false
+}</pre><footer>Prueba aprobada · No se reabre finalizado: 422<br>Respuesta real formateada; JWT ocultos. No es una captura de la interfaz de Bruno.</footer></article><article id="contrato"><header><span>BARBERSHIFT · HITO 2</span><b>VERIFICADO</b></header><h1>Contrato OpenAPI</h1><p>28 de octubre de 2026 a las 6:11 p. m.</p><pre>validating docs\openapi.yaml...
+docs\openapi.yaml: validated in 53ms
+
+Woohoo! Your API description is valid. 🎉
+
+</pre><footer>Salida real.<br>El entorno de pruebas define TEST_DATABASE_URL; la integración PostgreSQL no fue omitida.</footer></article><article id="pruebas"><header><span>BARBERSHIFT · HITO 2</span><b>VERIFICADO</b></header><h1>Pruebas Go y PostgreSQL</h1><p>28 de octubre de 2026 a las 6:11 p. m.</p><pre>docker compose -f compose.hito2.yaml exec -T api go test ./... -v -count=1
+
+?   	sistema-barberia	[no test files]
+=== RUN   TestCargarSinDatabaseURLFalla
+--- PASS: TestCargarSinDatabaseURLFalla (0.00s)
+PASS
+ok  	sistema-barberia/internal/config	0.005s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+=== RUN   TestIntegracionPostgres
+--- PASS: TestIntegracionPostgres (0.40s)
+=== RUN   TestIntegracionRutasExigenToken
+--- PASS: TestIntegracionRutasExigenToken (0.00s)
+PASS
+ok  	sistema-barberia/internal/servidor	0.410s
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo
+--- PASS: TestTokensFirmaCaducidadYAlgoritmo (0.00s)
+PASS
+ok  	sistema-barberia/internal/sesion	0.007s
+=== RUN   TestTransiciones
+--- PASS: TestTransiciones (0.00s)
+=== RUN   TestCrear
+--- PASS: TestCrear (0.00s)
+=== RUN   TestVerUnoIDInvalido
+--- PASS: TestVerUnoIDInvalido (0.00s)
+=== RUN   TestRutasProtegidasExigenSesionYRol
+--- PASS: TestRutasProtegidasExigenSesionYRol (0.00s)
+PASS
+ok  	sistema-barberia/internal/turnos	0.008s</pre><footer>Salida real, extracto de resultados. Salida completa: go_test.txt.<br>El entorno de pruebas define TEST_DATABASE_URL; la integración PostgreSQL no fue omitida.</footer></article><article id="bruno"><header><span>BARBERSHIFT · HITO 2</span><b>VERIFICADO</b></header><h1>Colección Bruno · resumen</h1><p>28 de octubre de 2026 a las 6:11 p. m.</p><pre>0 Preparar turno (201 Created) - 7 ms
+Tests
+   ✓ Preparación: 201 y solicitado
+1 Sin token (401 Unauthorized) - 5 ms
+Tests
+   ✓ Sin token responde 401
+2 Login Ana (200 OK) - 49 ms
+Tests
+   ✓ Login responde 200 y JWT
+3 Con token (200 OK) - 5 ms
+Tests
+   ✓ Con token responde 200 y lista
+4 Rol cliente (403 Forbidden) - 3 ms
+Tests
+   ✓ Cliente no puede aceptar: 403
+5 Rol profesional (200 OK) - 6 ms
+Tests
+   ✓ Profesional acepta: 200
+6 Transicion prohibida (422 Unprocessable Entity) - 6 ms
+Tests
+   ✓ No se reabre finalizado: 422
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 7 (7 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     7/7      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │     910      │
+└───────────────┴──────────────┘
+Wrote json results to ../../.build/bruno-privado.json
+</pre><footer>Salida real.<br>El entorno de pruebas define TEST_DATABASE_URL; la integración PostgreSQL no fue omitida.</footer></article></html>

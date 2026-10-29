@@ -2,3 +2,6 @@
 .env.atras
 *.exe
 .build/
+node_modules/
+*.log
+/postman/

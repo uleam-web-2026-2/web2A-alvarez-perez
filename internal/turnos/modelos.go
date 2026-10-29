@@ -38,30 +38,3 @@ type Turno struct {
 	HoraSolicitud time.Time  `gorm:"not null" json:"hora_solicitud"`
 	AvisadoEn     *time.Time `json:"avisado_en"`
 }
-
-var estadosValidos = map[string]bool{
-	"solicitado":  true,
-	"en_cola":     true,
-	"avisado":     true,
-	"en_atencion": true,
-	"finalizado":  true,
-	"cancelado":   true,
-}
-
-func transicionPermitida(de, a string) bool {
-	if de == a {
-		return estadosValidos[de]
-	}
-	switch de {
-	case "solicitado":
-		return a == "en_cola" || a == "cancelado"
-	case "en_cola":
-		return a == "avisado" || a == "cancelado"
-	case "avisado":
-		return a == "en_atencion" || a == "cancelado"
-	case "en_atencion":
-		return a == "finalizado"
-	default:
-		return false
-	}
-}

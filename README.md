@@ -1,46 +1,60 @@
 # Barbershift
 
-Aplicación para barberías de Manta: perfiles, especialidades, horarios y cola por profesional. Modelo comercial: suscripción mensual por establecimiento, con precio pendiente de validación.
+API para organizar colas por profesional en barberías de Manta. Una instalación y una base por establecimiento; suscripción comercial administrada fuera de la aplicación.
 
-**Aplicaciones Web II A**
+**Aplicaciones Web II A** · Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue
 
-Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue
+## Hito 2
 
-## Entrega Hito 1
+- [Hoja de una página](docs/hito2_hoja.md): usuarios, seis peticiones y matriz de permisos.
+- [Guía de preparación y preguntas](docs/hito2_guia.md).
+- [Contrato OpenAPI](docs/openapi.yaml) y [documentación HTML](docs/api.html).
+- [Colección de Bruno](docs/hito2_bruno) y [evidencias](docs/hito2_capturas).
+- [Decisiones y estructura](docs/decisiones.md#semana-8--estructura).
 
-- [Ficha del negocio](docs/hito1_ficha_del_negocio.md)
-- [Addendum técnico y evidencias](docs/hito1_addendum.md)
-- [Presentación PDF](docs/hito1_presentacion.pdf)
-- [Presentación editable](docs/hito1_presentacion.pptx)
-- [Guion de exposición](docs/hito1_guion.md)
+## Ejecutar
 
-El PDF contiene exactamente cinco páginas. Los pies muestran las direcciones completas de la ficha, los diagramas y el addendum, con enlaces clicables. Los enlaces a Starter Story y Vaniday están en los títulos de sus bloques. El PDF conserva los renders como imágenes para mantener el diseño de la plantilla. El PPTX permite editar textos, tablas y notas del orador. El repositorio requiere iniciar sesión con una cuenta que tenga acceso.
+Requisitos: Docker Desktop; Node.js 22.12 o posterior para Redocly/Bruno CLI. La API usa Go 1.25 y PostgreSQL 16 dentro de los contenedores.
 
-## Ejecutar la demostración
-
-Con Docker Desktop activo, desde esta carpeta:
+1. Copiar `.env.example` a `.env` **solo si no existe**. Cambiar `CLAVE_FIRMA` por un secreto aleatorio y mantenerlo fuera de Git. Compose configura su propia conexión de demostración; `DATABASE_URL` de `.env` sirve para una instalación local sin Docker.
+2. Con Docker Desktop encendido, ejecutar:
 
 ```powershell
-docker compose -f compose.hito1.yaml up -d
-docker compose -f compose.hito1.yaml exec -T api go test ./...
-curl.exe -i http://localhost:8083/profesionales
-curl.exe -i http://localhost:8083/turnos
+docker compose -f compose.hito2.yaml up -d
+npm ci --ignore-scripts --no-audit --no-fund
+npx @redocly/cli lint docs/openapi.yaml --format=stylish
+docker compose -f compose.hito2.yaml exec -T api go test ./...
+npm run demo:test
 ```
 
-La demo usa Go 1.25 y PostgreSQL 16 con datos ficticios en una base independiente. Las credenciales del Compose son solo de demostración. La primera ejecución descarga imágenes y dependencias. La API escucha en `127.0.0.1:8083`.
+La API se publica en `http://localhost:8083`; PostgreSQL no publica puertos. La primera ejecución descarga dependencias. Hito 2 conserva sus datos en un volumen independiente del Hito 1. No encender ambas APIs a la vez en el mismo puerto. Detener con `docker compose -f compose.hito2.yaml stop` conserva los datos.
 
-Con Go y PostgreSQL propios: copiar `.env.example` a `.env`, completar `DATABASE_URL` y cambiar `CLAVE_FIRMA` por un secreto largo y aleatorio antes de ejecutar `go run .`. No subir `.env`. La opción `-reset` elimina tablas: no usarla con información que se quiera conservar.
+Para revisar y guardar resultados: `powershell -ExecutionPolicy Bypass -File scripts/verificar-hito2.ps1`. Crea turnos ficticios de ensayo; las pruebas PostgreSQL usan un esquema temporal propio. El reporte original de Bruno queda en `.build/` (ignorado); las evidencias públicas ocultan JWT. Después de cambiar OpenAPI, regenerar HTML con `npm run api:docs`.
 
-## Servidor implementado
+En Bruno, abrir `docs/hito2_bruno`, elegir **Local**, ejecutar 0 antes del turno y después 1–6. La preparación renueva el token profesional, crea una solicitud y prepara/reutiliza el registro finalizado. Los IDs y tokens viven en memoria y no se suben al repositorio.
 
-Rutas principales: `POST /login`, `GET /profesionales`, `POST /turnos`, `GET /turnos`, `GET /turnos/{id}`, `PATCH /turnos/{id}`, `PUT /turnos/{id}` y `DELETE /turnos/{id}`. El listado admite filtros `profesional_id` y `estado`.
+Sin Docker: Go y PostgreSQL propios, completar `DATABASE_URL` y `CLAVE_FIRMA` en `.env`, ejecutar `go run .`. Para la integración real, definir también `TEST_DATABASE_URL`. Sin ella, `go test ./...` ejecuta las pruebas de reglas, JWT y router, pero omite la integración PostgreSQL. **`-reset` elimina tablas**; no se usa en la demostración ni en las pruebas.
 
-El turno avanza por solicitado, en_cola, avisado, en_atencion y finalizado; puede cancelarse antes de empezar. El servidor valida transiciones en `PATCH` y datos, genera la hora inicial y registra la hora del aviso. Solo el rol profesional puede cambiar el estado. Las demás rutas de turnos requieren sesión JWT y el inicio de sesión entrega usuarios de demostración `ana` y `luis`. Solo permite borrar solicitudes o cancelados. Usa la [envoltura JSON del proyecto](docs/contrato_respuestas.md).
+## Flujo y capas
 
-**Alcance:** las pantallas son bocetos. Los roles están diseñados, pero aún no hay autenticación ni autorización. El profesional revisa disponibilidad, presencia y comunica el aviso manualmente. No hay notificaciones automáticas, cobro integrado ni reserva a una hora exacta. La API local utiliza datos ficticios.
+`HTTP → Manejador → Servicio → Repositorio → PostgreSQL`
 
-Las evidencias registran 20 casos Go y 20 comprobaciones HTTP aprobados. El addendum explica su alcance.
+- `internal/turnos/rutas.go`: exige sesión y limita PATCH al profesional.
+- `manejadores.go`: interpreta peticiones y traduce resultados a HTTP; no consulta GORM.
+- `servicio.go` y `estado.go`: validaciones y transiciones sin HTTP.
+- `repositorio.go`: consultas y transacciones GORM; bloquea la fila al modificar/borrar.
+- `modelos.go`: Profesional, Horario, Cliente y Turno.
+- `internal/sesion`: cuenta de acceso independiente, bcrypt y JWT de una hora.
+- `internal/servidor`: compone el mismo router usado por la aplicación y las pruebas.
 
-## Trabajo y declaración de IA
+`solicitado → en_cola → avisado → en_atencion → finalizado`; cancelación antes de iniciar atención. Repetir un estado o reabrir un turno terminal responde 422.
 
-Se utilizó ChatGPT/Codex para investigación, redacción, revisión del servidor, pruebas y materiales del hito. Cada integrante debe revisar lo que entrega, comprenderlo y realizar sus propios commits con la declaración de IA en el cuerpo. No se atribuyen automáticamente cambios a ninguno de los estudiantes.
+Login y perfiles son públicos. Las seis operaciones de turnos requieren sesión; PATCH además requiere profesional. PUT solo recibe nombre y servicio antes de atender; DELETE solo admite solicitado/cancelado. [Contrato de respuestas](docs/contrato_respuestas.md).
+
+**Alcance:** los permisos son por rol, sin propiedad individual de turnos. No hay frontend funcional, notificaciones, pagos ni reserva de hora exacta. La disponibilidad y el aviso son manuales. Las consultas de clientes y horarios marcadas `(plan)` se documentan para después del hito; actualmente no existen. La tabla Usuario no tiene registro ni CRUD público.
+
+## Hito 1 y uso de IA
+
+[Ficha actualizada del negocio](docs/hito1_ficha_del_negocio.md) · [Addendum histórico](docs/hito1_addendum.md) · [Presentación PDF](docs/hito1_presentacion_.pdf) · [Presentación editable](docs/hito1_presentacion_.pptx).
+
+Las evidencias del Hito 1 son históricas; las actuales están en `docs/hito2_capturas/`. Se utilizó ChatGPT/Codex para análisis, reorganización del servidor, pruebas y materiales. Cada integrante debe revisar y comprender el trabajo, hacer sus propios commits y declarar la IA en el cuerpo. Los commits y el push final no se atribuyen ni se dan por hechos automáticamente.

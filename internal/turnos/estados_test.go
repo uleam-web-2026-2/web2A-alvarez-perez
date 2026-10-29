@@ -18,7 +18,8 @@ func TestTransiciones(t *testing.T) {
 		{"prohibido saltar atención", "solicitado", "finalizado", false},
 		{"prohibido reactivar cancelado", "cancelado", "solicitado", false},
 		{"prohibido cancelar atención iniciada", "en_atencion", "cancelado", false},
-		{"conservar estado abierto", "en_cola", "en_cola", true},
+		{"no repetir transición", "en_cola", "en_cola", false},
+		{"no repetir estado final", "finalizado", "finalizado", false},
 		{"estado desconocido", "inventado", "inventado", false},
 	}
 	for _, c := range casos {

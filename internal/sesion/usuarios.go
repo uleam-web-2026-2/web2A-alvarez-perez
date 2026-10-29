@@ -2,6 +2,7 @@ package sesion
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
@@ -30,14 +31,20 @@ func Sembrar(db *gorm.DB) error {
 		{"luis", RolProfesional, "luis-2026"},
 	}
 	for _, e := range ejemplos {
+		var existente Usuario
+		err := db.Where("nombre = ?", e.nombre).First(&existente).Error
+		if err == nil {
+			continue
+		}
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
 		resumen, err := bcrypt.GenerateFromPassword([]byte(e.clave), bcrypt.DefaultCost)
 		if err != nil {
 			return err
 		}
-		var u Usuario
-		db.Where("nombre = ?", e.nombre).Limit(1).Find(&u)
-		u.Nombre, u.Rol, u.ClaveHash = e.nombre, e.rol, string(resumen)
-		if err := db.Save(&u).Error; err != nil {
+		u := Usuario{Nombre: e.nombre, Rol: e.rol, ClaveHash: string(resumen)}
+		if err := db.Create(&u).Error; err != nil {
 			return err
 		}
 	}

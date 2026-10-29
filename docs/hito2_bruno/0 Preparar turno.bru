@@ -1,0 +1,69 @@
+meta {
+  name: 0 Preparar turno
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/turnos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLuis}}
+}
+
+body:json {
+  {
+    "profesional_id": {{profesionalId}},
+    "cliente": "Visitante Hito 2",
+    "servicio": "Corte de demostración",
+    "canal": "presencial"
+  }
+}
+
+script:pre-request {
+  // Todo ocurre ANTES del turno: renueva a Luis y prepara el registro fijo de la petición 6.
+  const base = bru.getEnvVar("baseUrl");
+  const login = await bru.sendRequest({method: "POST", url: base + "/login", data: {usuario: "luis", clave: "luis-2026"}});
+  if (login.status !== 200 || !login.data.token) throw new Error("No se pudo iniciar sesión como Luis");
+  bru.setVar("tokenLuis", login.data.token);
+  const headers = {Authorization: "Bearer " + login.data.token};
+  const perfiles = await bru.sendRequest({method: "GET", url: base + "/profesionales"});
+  if (perfiles.status !== 200 || !perfiles.data.datos.length) throw new Error("Faltan profesionales de demostración");
+  const profesional = perfiles.data.datos[0].id;
+  bru.setVar("profesionalId", profesional);
+  const listado = await bru.sendRequest({method: "GET", url: base + "/turnos", headers});
+  if (listado.status !== 200) throw new Error("No se pudo consultar el registro fijo");
+  let fijo = listado.data.datos.find(t => t.servicio === "Hito 2 - registro cerrado" && t.estado === "finalizado");
+  if (!fijo) {
+    const alta = await bru.sendRequest({method: "POST", url: base + "/turnos", headers, data: {profesional_id: profesional, cliente: "Respaldo Hito 2", servicio: "Hito 2 - registro cerrado", canal: "presencial"}});
+    if (alta.status !== 201) throw new Error("No se pudo crear el registro fijo");
+    fijo = alta.data.datos;
+    for (const estado of ["en_cola", "avisado", "en_atencion", "finalizado"]) {
+      const paso = await bru.sendRequest({method: "PATCH", url: base + "/turnos/" + fijo.id, headers, data: {estado}});
+      if (paso.status !== 200) throw new Error("No se pudo preparar el estado " + estado);
+    }
+  }
+  bru.setVar("idProhibido", fijo.id);
+}
+
+script:post-response {
+  if (res.status !== 201) throw new Error("La preparación debe crear un turno nuevo");
+  bru.setVar("turnoId", res.body.datos.id);
+}
+
+tests {
+  test("Preparación: 201 y solicitado", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.datos.estado).to.equal("solicitado");
+    expect(res.body.datos.id).to.be.a("number");
+  });
+}
+
+docs {
+  Ejecutar antes de cada ensayo y antes del turno. Guarda el ID usado por 4 y 5 en memoria.
+  Renueva el token de Luis y reutiliza un registro finalizado para 6. No almacena JWT en archivos.
+  La primera preparación crea además el registro fijo y completa su ciclo. Solo usa datos ficticios.
+}

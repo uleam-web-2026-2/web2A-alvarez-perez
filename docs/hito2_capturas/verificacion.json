@@ -1,0 +1,433 @@
+{
+  "origen": "Bruno CLI 4.3.0 contra API Go y PostgreSQL 16 local",
+  "fecha": "2026-10-28T23:11:28.000Z",
+  "nota": "JWT ocultos; cuerpos y códigos provienen del reporte real.",
+  "resumen": {
+    "totalRequests": 7,
+    "passedRequests": 7,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 7,
+    "passedTests": 7,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "resultados": [
+    {
+      "numero": 0,
+      "nombre": "0 Preparar turno",
+      "estado": "pass",
+      "peticion": {
+        "method": "POST",
+        "url": "http://localhost:8083/turnos",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Content-Length": "123",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\n  \"profesional_id\": 1,\n  \"cliente\": \"Visitante Hito 2\",\n  \"servicio\": \"Corte de demostración\",\n  \"canal\": \"presencial\"\n}"
+      },
+      "respuesta": {
+        "status": 201,
+        "statusText": "Created",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "242"
+        },
+        "data": {
+          "datos": {
+            "id": 8,
+            "profesional_id": 1,
+            "cliente_id": null,
+            "cliente": "Visitante Hito 2",
+            "servicio": "Corte de demostración",
+            "estado": "solicitado",
+            "canal": "presencial",
+            "hora_solicitud": "2026-10-28T23:11:28.129047114Z",
+            "avisado_en": null
+          },
+          "ok": true
+        },
+        "url": "http://localhost/turnos",
+        "responseTime": 7,
+        "duration": 7,
+        "size": 242
+      },
+      "pruebas": [
+        {
+          "description": "Preparación: 201 y solicitado",
+          "status": "pass",
+          "uid": "2efFLxbHFZbzTByKJW9fH"
+        }
+      ]
+    },
+    {
+      "numero": 1,
+      "nombre": "1 Sin token",
+      "estado": "pass",
+      "peticion": {
+        "method": "GET",
+        "url": "http://localhost:8083/turnos",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "respuesta": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "58"
+        },
+        "data": {
+          "error": "falta el token: inicie sesión en POST /login"
+        },
+        "url": "http://localhost/turnos",
+        "responseTime": 5,
+        "duration": 5,
+        "size": 58
+      },
+      "pruebas": [
+        {
+          "description": "Sin token responde 401",
+          "status": "pass",
+          "uid": "6uZ5epn3_560EC5CPqPrT"
+        }
+      ]
+    },
+    {
+      "numero": 2,
+      "nombre": "2 Login Ana",
+      "estado": "pass",
+      "peticion": {
+        "method": "POST",
+        "url": "http://localhost:8083/login",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Content-Length": "39",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"usuario\": \"ana\", \"clave\": \"ana-2026\"}"
+      },
+      "respuesta": {
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "196"
+        },
+        "data": {
+          "token": "[OCULTO: credencial de la sesión de prueba]"
+        },
+        "url": "http://localhost/login",
+        "responseTime": 49,
+        "duration": 49,
+        "size": 196
+      },
+      "pruebas": [
+        {
+          "description": "Login responde 200 y JWT",
+          "status": "pass",
+          "uid": "I2XnMPqn3vGvozQM7_flV"
+        }
+      ]
+    },
+    {
+      "numero": 3,
+      "nombre": "3 Con token",
+      "estado": "pass",
+      "peticion": {
+        "method": "GET",
+        "url": "http://localhost:8083/turnos",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "respuesta": {
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "1795"
+        },
+        "data": {
+          "datos": [
+            {
+              "id": 1,
+              "profesional_id": 1,
+              "cliente_id": 1,
+              "cliente": "Cliente de prueba 1",
+              "servicio": "Corte fade",
+              "estado": "en_cola",
+              "canal": "app",
+              "hora_solicitud": "2026-10-28T17:45:55.226899-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 2,
+              "profesional_id": 1,
+              "cliente_id": 2,
+              "cliente": "Cliente de prueba 2",
+              "servicio": "Barba",
+              "estado": "solicitado",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T17:50:55.226899-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 3,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Respaldo Hito 2",
+              "servicio": "Hito 2 - registro cerrado",
+              "estado": "finalizado",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T17:59:51.639867-05:00",
+              "avisado_en": "2026-10-28T17:59:51.656474-05:00"
+            },
+            {
+              "id": 4,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Visitante Hito 2",
+              "servicio": "Corte de demostración",
+              "estado": "en_cola",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T17:59:51.691479-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 5,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Visitante Hito 2",
+              "servicio": "Corte de demostración",
+              "estado": "en_cola",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T18:04:54.875645-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 6,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Visitante Hito 2",
+              "servicio": "Corte de demostración",
+              "estado": "en_cola",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T18:07:49.748758-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 7,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Visitante Hito 2",
+              "servicio": "Corte de demostración",
+              "estado": "en_cola",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T18:08:28.945421-05:00",
+              "avisado_en": null
+            },
+            {
+              "id": 8,
+              "profesional_id": 1,
+              "cliente_id": null,
+              "cliente": "Visitante Hito 2",
+              "servicio": "Corte de demostración",
+              "estado": "solicitado",
+              "canal": "presencial",
+              "hora_solicitud": "2026-10-28T18:11:28.129047-05:00",
+              "avisado_en": null
+            }
+          ],
+          "ok": true
+        },
+        "url": "http://localhost/turnos",
+        "responseTime": 5,
+        "duration": 5,
+        "size": 1795
+      },
+      "pruebas": [
+        {
+          "description": "Con token responde 200 y lista",
+          "status": "pass",
+          "uid": "-05aUhQqQ5s0ejMfidfE8"
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "nombre": "4 Rol cliente",
+      "estado": "pass",
+      "peticion": {
+        "method": "PATCH",
+        "url": "http://localhost:8083/turnos/8",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Content-Length": "21",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"estado\": \"en_cola\"}"
+      },
+      "respuesta": {
+        "status": 403,
+        "statusText": "Forbidden",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "53"
+        },
+        "data": {
+          "error": "solo el rol profesional puede hacer esto"
+        },
+        "url": "http://localhost/turnos/8",
+        "responseTime": 3,
+        "duration": 3,
+        "size": 53
+      },
+      "pruebas": [
+        {
+          "description": "Cliente no puede aceptar: 403",
+          "status": "pass",
+          "uid": "ON2Jqu6UvkHWOARK7gUy5"
+        }
+      ]
+    },
+    {
+      "numero": 5,
+      "nombre": "5 Rol profesional",
+      "estado": "pass",
+      "peticion": {
+        "method": "PATCH",
+        "url": "http://localhost:8083/turnos/8",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Content-Length": "21",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"estado\": \"en_cola\"}"
+      },
+      "respuesta": {
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "241"
+        },
+        "data": {
+          "datos": {
+            "id": 8,
+            "profesional_id": 1,
+            "cliente_id": null,
+            "cliente": "Visitante Hito 2",
+            "servicio": "Corte de demostración",
+            "estado": "en_cola",
+            "canal": "presencial",
+            "hora_solicitud": "2026-10-28T18:11:28.129047-05:00",
+            "avisado_en": null
+          },
+          "ok": true
+        },
+        "url": "http://localhost/turnos/8",
+        "responseTime": 6,
+        "duration": 6,
+        "size": 241
+      },
+      "pruebas": [
+        {
+          "description": "Profesional acepta: 200",
+          "status": "pass",
+          "uid": "bM6kApgMmFlgSQ-2T8o7F"
+        }
+      ]
+    },
+    {
+      "numero": 6,
+      "nombre": "6 Transicion prohibida",
+      "estado": "pass",
+      "peticion": {
+        "method": "PATCH",
+        "url": "http://localhost:8083/turnos/3",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/4.3.0",
+          "Content-Length": "21",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:8083",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"estado\": \"en_cola\"}"
+      },
+      "respuesta": {
+        "status": 422,
+        "statusText": "Unprocessable Entity",
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "date": "Wed, 28 Oct 2026 23:11:28 GMT",
+          "content-length": "109"
+        },
+        "data": {
+          "error": {
+            "codigo": "transicion_prohibida",
+            "mensaje": "De finalizado no se puede pasar a en_cola"
+          },
+          "ok": false
+        },
+        "url": "http://localhost/turnos/3",
+        "responseTime": 6,
+        "duration": 6,
+        "size": 109
+      },
+      "pruebas": [
+        {
+          "description": "No se reabre finalizado: 422",
+          "status": "pass",
+          "uid": "BYLtrb5oqqVtDJ8HZ2KwW"
+        }
+      ]
+    }
+  ]
+}

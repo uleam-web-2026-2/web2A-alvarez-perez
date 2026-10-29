@@ -1,0 +1,8 @@
+GET http://localhost:8083/turnos
+
+HTTP 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": "falta el token: inicie sesión en POST /login"
+}

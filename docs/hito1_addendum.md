@@ -1,5 +1,10 @@
 # Hito 1 · Addendum técnico
 
+> Documento histórico de la entrega del Hito 1. Las rutas, permisos, estructura y
+> pruebas evolucionaron: para ejecutar y demostrar la versión actual, consultar
+> [la guía del Hito 2](hito2_guia.md), [la hoja](hito2_hoja.md) y OpenAPI.
+> Las capturas y los conteos de este addendum describen aquella entrega, no la actual.
+
 **Producto:** Barbershift  
 **Pareja:** Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue  
 **Asignatura y paralelo:** A  

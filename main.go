@@ -5,13 +5,11 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
 	"sistema-barberia/internal/config"
-	"sistema-barberia/internal/middleware"
-	"sistema-barberia/internal/respuesta"
+	"sistema-barberia/internal/servidor"
 	"sistema-barberia/internal/sesion"
 	"sistema-barberia/internal/turnos"
 )
@@ -37,15 +35,18 @@ func main() {
 	}
 
 	if *reset {
-		db.Migrator().DropTable(
+		if err := db.Migrator().DropTable(
+			&sesion.Usuario{},
 			&turnos.Turno{},
 			&turnos.Horario{},
 			&turnos.Cliente{},
 			&turnos.Profesional{},
-		)
+		); err != nil {
+			log.Fatal("reset: ", err)
+		}
 	}
 
-	err = db.Debug().AutoMigrate(
+	err = db.AutoMigrate(
 		&turnos.Profesional{},
 		&turnos.Cliente{},
 		&turnos.Horario{},
@@ -64,23 +65,7 @@ func main() {
 		log.Fatal("semilla de usuarios: ", err)
 	}
 
-	r := chi.NewRouter()
-
-	// Middleware de la semana 2
-	r.Use(middleware.Registro)
-	r.Use(middleware.Recuperacion)
-	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
-		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "La ruta no existe")
-	})
-	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
-		respuesta.Error(w, http.StatusMethodNotAllowed, "metodo_no_permitido", "El método no está permitido")
-	})
-
-	tokens := sesion.NuevosTokens(cfg.ClaveFirma)
-	login := &sesion.Manejador{DB: db, Tokens: tokens}
-	r.Post("/login", login.Login)
-
-	(&turnos.Manejador{DB: db}).Rutas(r, tokens)
+	r := servidor.Nuevo(db, cfg.ClaveFirma)
 
 	servidor := &http.Server{
 		Addr:         ":" + cfg.Puerto,

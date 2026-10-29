@@ -7,12 +7,21 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+	"sistema-barberia/internal/sesion"
 )
 
 func enrutador() http.Handler {
 	r := chi.NewRouter()
-	(&Manejador{DB: nil}).Rutas(r)
-	return r
+	tokens := sesion.NuevosTokens("secreto-de-prueba")
+	(&Manejador{Servicio: NuevoServicio(nil)}).Rutas(r, tokens)
+	token, err := tokens.Emitir(sesion.Usuario{ID: 1, Nombre: "ana", Rol: sesion.RolCliente})
+	if err != nil {
+		panic(err)
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		req.Header.Set("Authorization", "Bearer "+token)
+		r.ServeHTTP(w, req)
+	})
 }
 
 func TestCrear(t *testing.T) {

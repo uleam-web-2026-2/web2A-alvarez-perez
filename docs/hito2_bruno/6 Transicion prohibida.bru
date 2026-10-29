@@ -1,0 +1,28 @@
+meta {
+  name: 6 Transicion prohibida
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/turnos/{{idProhibido}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenLuis}}
+}
+
+body:json {
+  {"estado": "en_cola"}
+}
+
+tests {
+  test("No se reabre finalizado: 422", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body.ok).to.equal(false);
+    expect(res.body.error.codigo).to.equal("transicion_prohibida");
+    expect(res.body.error.mensaje).to.equal("De finalizado no se puede pasar a en_cola");
+  });
+}

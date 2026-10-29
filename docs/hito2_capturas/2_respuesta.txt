@@ -1,0 +1,9 @@
+POST http://localhost:8083/login
+{"usuario": "ana", "clave": "ana-2026"}
+
+HTTP 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "token": "[OCULTO: credencial de la sesión de prueba]"
+}

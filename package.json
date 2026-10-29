@@ -1,0 +1,16 @@
+{
+  "name": "barbershift-hito2-herramientas",
+  "private": true,
+  "scripts": {
+    "api:lint": "redocly lint docs/openapi.yaml --format=stylish",
+    "api:docs": "redocly build-docs docs/openapi.yaml -o docs/api.html",
+    "demo:test": "cd docs/hito2_bruno && bru run --env Local"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "2.1.1",
+    "yaml": "2.3.4",
+    "@redocly/cli": "2.63.0",
+    "@usebruno/cli": "4.3.0"
+  }
+}

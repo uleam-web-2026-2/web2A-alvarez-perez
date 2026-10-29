@@ -8,7 +8,7 @@
 
 **Modelo de cobro:** la barbería paga por el uso, mantenimiento y actualizaciones. El cliente final no paga por entrar en la cola. El precio se fijará con un piloto comercial; no hay una tarifa ni ingresos propios validados. La rentabilidad depende de que las mensualidades cubran alojamiento, soporte y captación, y de que las barberías renueven.
 
-**Alcance del producto:** una instalación y una base de datos por barbería en esta primera versión. El catálogo de profesionales y clientes registrados se carga administrativamente. Los servicios y especialidades son descripciones, no catálogos con precios. La gestión comercial de las suscripciones se lleva fuera de la aplicación. Se contemplan clientes registrados y visitantes. No se ofrecen reservas a una hora exacta: la cola conserva el orden de solicitud. El Hito 1 implementa el servidor; las pantallas son bocetos, la autenticación por rol está diseñada y el aviso automático queda para una etapa posterior.
+**Alcance del producto:** una instalación y una base de datos por barbería en esta primera versión. El catálogo de profesionales y clientes registrados se carga administrativamente. Los servicios y especialidades son descripciones, no catálogos con precios. La gestión comercial de las suscripciones se lleva fuera de la aplicación. Se contemplan clientes registrados y visitantes. No se ofrecen reservas a una hora exacta: la cola conserva el orden de solicitud. El Hito 2 implementa el servidor con JWT y permisos por rol; las pantallas siguen siendo bocetos y el aviso automático queda para una etapa posterior.
 
 ## 1. Negocio de referencia
 
@@ -38,7 +38,7 @@ Las estadísticas siguientes son nacionales. Orientan el piloto en Manta; no rep
 
 ## 4. Modelo de datos
 
-El producto tiene cuatro entidades. Las tablas muestran atributos persistentes; las colecciones `Horarios` y `Turnos` de los structs expresan las relaciones y no son columnas adicionales. `Profesional.horario` es el resumen legible y debe mantenerse consistente con sus franjas `Horario` cuando se administre el catálogo.
+El negocio tiene cuatro entidades. En Hito 2 se agrega la tabla de acceso Usuario, independiente de Cliente y Profesional; no tiene registro ni CRUD público. Las tablas muestran atributos persistentes; las colecciones `Horarios` y `Turnos` de los structs expresan las relaciones y no son columnas adicionales. `Profesional.horario` es el resumen legible y debe mantenerse consistente con sus franjas `Horario` cuando se administre el catálogo.
 
 ### Entidad: Profesional
 
@@ -81,6 +81,18 @@ El producto tiene cuatro entidades. Las tablas muestran atributos persistentes; 
 | hora_solicitud | fecha y hora | sí | 2026-09-30T15:00:00Z |
 | avisado_en | fecha y hora | no | null hasta avisar |
 
+### Tabla de acceso: Usuario (Hito 2)
+
+| Atributo | Tipo | Uso |
+|---|---|---|
+| id | entero | Clave primaria; se usa como sub del JWT |
+| nombre | texto único | Nombre de acceso |
+| rol | texto | cliente o profesional |
+| clave_hash | texto | Hash bcrypt; nunca se devuelve en JSON |
+
+Es independiente de Cliente y Profesional. La semilla crea Ana y Luis solo si no
+existen; un reinicio no sobrescribe sus credenciales. No hay registro ni CRUD.
+
 ### Relaciones
 
 | Entidades | Cardinalidad | Frase |
@@ -91,7 +103,7 @@ El producto tiene cuatro entidades. Las tablas muestran atributos persistentes; 
 
 ### Structs en Go
 
-Los siguientes structs corresponden a `internal/turnos/modelos.go`. Los identificadores los genera la base. El manejador exige nombre de cliente y servicio no vacíos, valida el profesional y el cliente registrado si existe, fija el estado inicial y valida el canal. Las transiciones se verifican con `transicionPermitida`; las restricciones de `Horario` están en GORM/PostgreSQL.
+Los siguientes structs corresponden a `internal/turnos/modelos.go`. Los identificadores los genera la base. El servicio exige nombre de cliente y servicio no vacíos, valida el profesional y el cliente registrado si existe, fija el estado inicial y valida el canal. Las transiciones se verifican con `transicionPermitida`; las restricciones de `Horario` están en GORM/PostgreSQL.
 
 ```go
 import "time"
@@ -192,17 +204,17 @@ erDiagram
 | De | A | Quién la hace | Condición |
 |---|---|---|---|
 | Sin turno | solicitado | Cliente o profesional | Profesional existente, nombre y servicio válidos. El servidor fija el estado y la hora. |
-| solicitado | en_cola | Profesional asignado | Revisa su jornada y acepta la solicitud. |
-| en_cola | avisado | Profesional asignado | Comunica el aviso al aproximarse la atención. Se registra la hora. |
-| avisado | en_atencion | Profesional asignado | El cliente está presente y comienza el servicio. |
-| en_atencion | finalizado | Profesional asignado | Terminó el servicio. |
-| solicitado | cancelado | Cliente titular o profesional asignado | Desiste antes de la aceptación. |
-| en_cola | cancelado | Cliente titular o profesional asignado | Desiste mientras espera. |
-| avisado | cancelado | Cliente titular o profesional asignado | Desiste o no podrá acudir antes de empezar. |
+| solicitado | en_cola | Profesional (permiso por rol) | Revisa su jornada y acepta la solicitud. |
+| en_cola | avisado | Profesional (permiso por rol) | Comunica el aviso al aproximarse la atención. Se registra la hora. |
+| avisado | en_atencion | Profesional (permiso por rol) | El cliente está presente y comienza el servicio. |
+| en_atencion | finalizado | Profesional (permiso por rol) | Terminó el servicio. |
+| solicitado | cancelado | Profesional (permiso actual de Hito 2) | Desiste antes de la aceptación. |
+| en_cola | cancelado | Profesional (permiso actual de Hito 2) | Desiste mientras espera. |
+| avisado | cancelado | Profesional (permiso actual de Hito 2) | Desiste o no podrá acudir antes de empezar. |
 
-**Transición prohibida y por qué:** de `finalizado` a `en_cola`. Reabrir una atención terminada mezclaría dos visitas y alteraría el historial y el orden de llegada. Se crea un turno nuevo. El servidor responde 422 con `transicion_prohibida` en `actualizar`, apoyado en `transicionPermitida`. También prohíbe saltar de solicitado a finalizado, reactivar cancelados y cancelar una atención ya iniciada. Un estado terminal no admite modificaciones. Modificar datos sin cambiar un estado abierto no constituye una transición.
+**Transición prohibida y por qué:** de `finalizado` a `en_cola`. Reabrir una atención terminada mezclaría dos visitas y alteraría el historial y el orden de llegada. Se crea un turno nuevo. El servidor responde 422 con `transicion_prohibida` en PATCH; `Servicio.CambiarEstado` aplica `transicionPermitida` de `estado.go`. También prohíbe saltar de solicitado a finalizado, reactivar cancelados y cancelar una atención ya iniciada. Un estado terminal no admite modificaciones. PUT corrige nombre y servicio antes de iniciar atención, sin recibir estado. PATCH rechaza también repetir el estado actual.
 
-**Alcance de la validación:** el servidor comprueba el estado anterior, el siguiente y las reglas de datos; el profesional verifica presencia, disponibilidad y aviso. Todavía no se automatizan esas comprobaciones físicas ni la identidad del actor. La cola se lista por `hora_solicitud` e `id`; el bloqueo automático para impedir dos atenciones simultáneas queda para una etapa posterior.
+**Alcance de la validación:** el servidor comprueba el estado anterior, el siguiente y las reglas de datos; el profesional verifica presencia, disponibilidad y aviso. Todavía no se automatizan esas comprobaciones físicas. JWT identifica la cuenta y su rol; no se comprueba la propiedad del turno. La cola se lista por `hora_solicitud` e `id`; el bloqueo automático para impedir dos atenciones simultáneas queda para una etapa posterior.
 
 ### Diagrama de estados
 
@@ -213,9 +225,9 @@ stateDiagram-v2
     en_cola --> avisado : profesional comunica el aviso
     avisado --> en_atencion : profesional inicia el servicio
     en_atencion --> finalizado : profesional termina
-    solicitado --> cancelado : cliente o profesional cancela
-    en_cola --> cancelado : cliente o profesional cancela
-    avisado --> cancelado : cliente o profesional cancela
+    solicitado --> cancelado : profesional cancela
+    en_cola --> cancelado : profesional cancela
+    avisado --> cancelado : profesional cancela
     finalizado --> [*]
     cancelado --> [*]
     note right of finalizado
@@ -226,45 +238,59 @@ stateDiagram-v2
 
 ## 6. Roles y permisos
 
-Contrato de permisos del producto. **El Hito 1 todavía no implementa autenticación ni autorización**, por lo que los filtros no equivalen a control de acceso. Las pruebas usan datos ficticios en un servidor local. En la etapa de autenticación, la identidad se obtendrá de la sesión, nunca de un rol que el navegador pueda inventar.
+En Hito 2 existen autenticación JWT y autorización por rol. La tabla Usuario es
+independiente de Cliente/Profesional: no se afirma que cada usuario accede solo a
+sus turnos. Los filtros de listado no son controles de propiedad.
 
 | Acción | Cliente | Profesional |
 |---|---|---|
-| Consultar perfiles, especialidades y horarios | todos | todos |
-| Crear turno por la aplicación | solo los suyos | no |
-| Registrar visitante presencial | no | solo los suyos |
-| Consultar turnos | solo los suyos | solo los suyos |
-| Corregir nombre o servicio antes de empezar | solo los suyos | solo los suyos |
-| Aceptar, avisar, iniciar y finalizar | no | solo los suyos |
-| Cancelar antes de iniciar | solo los suyos | solo los suyos |
-| Borrar solicitud o turno cancelado | solo los suyos | solo los suyos |
-| Modificar o borrar una atención finalizada | no | no |
+| Consultar perfiles y horarios | Sí, también sin sesión | Sí, también sin sesión |
+| Crear turnos por app o presenciales | Sí | Sí |
+| Consultar turnos | Sí | Sí |
+| Corregir nombre/servicio antes de atender | Sí | Sí |
+| Aceptar, avisar, iniciar, finalizar o cancelar antes de atender | No (403) | Sí |
+| Borrar solicitado o cancelado | Sí | Sí |
+| Modificar o borrar finalizado | No | No |
 
-Para el profesional, «solo los suyos» significa los turnos que tiene asignados; para el cliente, los de su identidad. La administración de catálogos y del cobro mensual se realiza fuera de estas pantallas en la primera versión.
+La propiedad individual, el permiso específico de cancelación para el cliente y
+la restricción del canal presencial son mejoras futuras, no permisos implementados.
 
 ## 7. Mapa de endpoints por rol
 
-Todos los éxitos responden `{"ok":true,"datos":...}` y los errores `{"ok":false,"error":{"codigo":"...","mensaje":"..."}}`. Una lista vacía responde 200 con `datos: []`. Roles y pantallas son el contrato de uso previsto; los seis endpoints están implementados y las pantallas son bocetos.
+Contrato actual: [openapi.yaml](openapi.yaml). Negocio responde con `ok` y `datos`
+o `error`; login devuelve `token` y sus guardias `error` como texto. Una lista vacía
+responde 200 con `datos: []`. Las pantallas siguen siendo bocetos.
 
-| Endpoint | Rol que lo llama | Pantalla que lo consume | Qué devuelve | Qué valida | Código si falla |
-|---|---|---|---|---|---|
-| GET /profesionales | Cliente y profesional | Elegir profesional | 200: perfiles con especialidades y franjas; no incluye nombres de clientes | Lectura y relación de horarios | 500: error de base |
-| POST /turnos | Cliente; profesional para registro presencial | Solicitar turno | 201: turno nuevo en solicitado | JSON, profesional existente, nombre, servicio, canal, cliente registrado opcional; estado inicial | 400: JSON; 422: dato inválido; 500: base |
-| GET /turnos?profesional_id=1&estado=en_cola | Cliente y profesional | Cola de atención | 200: lista en orden de solicitud | ID del filtro positivo; estado de la lista cerrada | 400: ID; 422: estado; 500: base |
-| GET /turnos/{id} | Cliente y profesional | Detalle del turno | 200: turno con estado y fecha de aviso | ID positivo y existencia | 400: ID; 404: no existe; 500: base |
-| PUT /turnos/{id} | Cliente para corrección/cancelación; profesional para avance | Detalle del turno | 200: turno actualizado | JSON, nombre y servicio, estado, transición, no terminal, coincidencia del estado leído | 400: JSON/ID; 404: no existe; 422: regla; 500: base |
-| DELETE /turnos/{id} | Cliente y profesional | Detalle del turno | 200: mensaje de eliminación | ID y existencia; solo solicitado o cancelado | 400: ID; 404: no existe; 422: borrado prohibido; 500: base |
+| Endpoint | Acceso | Uso | Respuesta y reglas |
+|---|---|---|---|
+| POST /login | Público | Iniciar sesión | 200/token; 400 JSON, 401 credenciales, 500 servidor |
+| GET /profesionales | Público | Elegir profesional | 200 perfiles con franjas; 500 base |
+| POST /turnos | Ambos roles | Solicitar o registrar visitante | 201 solicitado; 400 JSON; 401 sesión; 422 campos/referencias; 500 base |
+| GET /turnos | Ambos roles | Cola, con filtros profesional_id/estado | 200 lista ordenada; 400 ID; 401 sesión; 422 estado; 500 base |
+| GET /turnos/{id} | Ambos roles | Detalle | 200; 400 ID; 401 sesión; 404 inexistente; 500 base |
+| PUT /turnos/{id} | Ambos roles | Corregir nombre/servicio antes de atender | 200; 400 campos/JSON/ID; 401 sesión; 404 inexistente; 422 regla; 500 base |
+| PATCH /turnos/{id} | Profesional | Avanzar/cancelar | 200; 400 JSON/ID; 401 sesión; 403 rol; 404 inexistente; 422 transición; 500 base |
+| DELETE /turnos/{id} | Ambos roles | Borrar solicitado/cancelado | 200; 400 ID; 401 sesión; 404 inexistente; 422 regla; 500 base |
+| GET /clientes (plan) | Con sesión, previsto | Consultar catálogo de clientes | No implementado; hoy 404. Contrato futuro 200/401/404/500 |
+| GET /profesionales/{id}/horarios (plan) | Con sesión, previsto | Consultar franjas por profesional | No implementado; hoy 404. Contrato futuro 200/401/404/500 |
+
+Las dos consultas `(plan)` amplían el mapa para el contrato completo del Hito 2;
+no agregan código ni CRUD de otras entidades. Usuario solo sirve para login.
 
 ### Matriz pantalla × endpoint
 
-| Pantalla | GET /profesionales | POST /turnos | GET /turnos | GET /turnos/{id} | PUT /turnos/{id} | DELETE /turnos/{id} |
-|---|---|---|---|---|---|---|
-| Elegir profesional | X | | | | | |
-| Solicitar turno | X | X | | | | |
-| Cola de atención | X | | X | | | |
-| Detalle del turno | | | | X | X | X |
+| Pantalla prevista | Operaciones |
+|---|---|
+| Inicio de sesión | POST /login |
+| Elegir profesional | GET /profesionales |
+| Solicitar turno | GET /profesionales, POST /turnos |
+| Cola de atención | GET /profesionales, GET /turnos |
+| Detalle del turno | GET, PUT, PATCH y DELETE /turnos/{id} |
 
-**Endpoints que ya están funcionando y en qué archivo:** los seis están registrados y manejados en `internal/turnos/manejadores.go`. El filtro por profesional y el orden cronológico están implementados; el alcance «solo los suyos» requerirá autenticación. La consulta de horarios está disponible, pero aceptar o rechazar según la jornada es una decisión manual del profesional. Las notificaciones automáticas no se presentan como implementadas.
+Las rutas están en `internal/turnos/rutas.go`; HTTP en `manejadores.go`, negocio en
+`servicio.go`/`estado.go`, base en `repositorio.go`. El login se compone en
+`internal/servidor/servidor.go`. Los cambios de un mismo turno se serializan con
+bloqueo de fila; no se impide automáticamente atender dos turnos diferentes a la vez.
 
 ## 8. Declaración de IA
 

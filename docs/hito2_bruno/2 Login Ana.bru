@@ -1,0 +1,27 @@
+meta {
+  name: 2 Login Ana
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {"usuario": "ana", "clave": "ana-2026"}
+}
+
+script:post-response {
+  if (res.status !== 200 || !res.body.token) throw new Error("No se recibió el token de Ana");
+  bru.setVar("tokenAna", res.body.token);
+}
+
+tests {
+  test("Login responde 200 y JWT", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.token.split(".")).to.have.lengthOf(3);
+  });
+}

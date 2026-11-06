@@ -4,6 +4,7 @@ import (
 	"flag"
 	"log"
 	"net/http"
+	"os"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -61,7 +62,7 @@ func main() {
 	if err := turnos.Sembrar(db); err != nil {
 		log.Fatal("semilla: ", err)
 	}
-	if err := sesion.Sembrar(db); err != nil {
+	if err := sesion.Sembrar(db, os.Getenv("CLAVE_DEMO_ANA"), os.Getenv("CLAVE_DEMO_LUIS")); err != nil {
 		log.Fatal("semilla de usuarios: ", err)
 	}
 

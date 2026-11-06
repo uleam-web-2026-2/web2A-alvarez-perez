@@ -16,7 +16,7 @@ API para organizar colas por profesional en barberías de Manta. Una instalació
 
 Requisitos: Docker Desktop; Node.js 22.12 o posterior para Redocly/Bruno CLI. La API usa Go 1.25 y PostgreSQL 16 dentro de los contenedores.
 
-1. Copiar `.env.example` a `.env` **solo si no existe**. Cambiar `CLAVE_FIRMA` por un secreto aleatorio y mantenerlo fuera de Git. Compose configura su propia conexión de demostración; `DATABASE_URL` de `.env` sirve para una instalación local sin Docker.
+1. Copiar `.env.example` a `.env` **solo si no existe**. Cambiar `CLAVE_FIRMA` por un secreto aleatorio y completar `CLAVE_DEMO_ANA` y `CLAVE_DEMO_LUIS` para la primera creación de las cuentas; mantenerlas fuera de Git. La colección Bruno contiene claves ficticias de demostración: para usar otras, actualizar las peticiones de login de la colección. Compose configura su propia conexión de demostración; `DATABASE_URL` de `.env` sirve para una instalación local sin Docker.
 2. Con Docker Desktop encendido, ejecutar:
 
 ```powershell
@@ -42,7 +42,7 @@ Sin Docker: Go y PostgreSQL propios, completar `DATABASE_URL` y `CLAVE_FIRMA` en
 - `internal/turnos/rutas.go`: exige sesión y limita PATCH al profesional.
 - `manejadores.go`: interpreta peticiones y traduce resultados a HTTP; no consulta GORM.
 - `servicio.go` y `estado.go`: validaciones y transiciones sin HTTP.
-- `repositorio.go`: consultas y transacciones GORM; bloquea la fila al modificar/borrar.
+- `repositorio.go` y `repositorio_sqlc.go`: GORM para la mayoría de operaciones; sqlc busca y modifica con bloqueo de fila.
 - `modelos.go`: Profesional, Horario, Cliente y Turno.
 - `internal/sesion`: cuenta de acceso independiente, bcrypt y JWT de una hora.
 - `internal/servidor`: compone el mismo router usado por la aplicación y las pruebas.

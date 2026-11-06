@@ -55,7 +55,7 @@ func basePrueba(t *testing.T) *gorm.DB {
 	if err := turnos.Sembrar(db); err != nil {
 		t.Fatal(err)
 	}
-	if err := sesion.Sembrar(db); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	return db
@@ -175,7 +175,7 @@ func TestIntegracionPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	hash := u.ClaveHash
-	if err := sesion.Sembrar(db); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.First(&u, u.ID).Error; err != nil {

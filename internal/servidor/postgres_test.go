@@ -63,7 +63,11 @@ func basePrueba(t *testing.T) *gorm.DB {
 
 func TestIntegracionPostgres(t *testing.T) {
 	db := basePrueba(t)
-	r := Nuevo(db, "secreto-local-de-integracion")
+	repo, err := turnos.NuevoRepositorioSQLC(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := NuevoConRepositorio(db, "secreto-local-de-integracion", repo)
 	peticion := func(metodo, ruta, token, cuerpo string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(metodo, ruta, strings.NewReader(cuerpo))
 		req.Header.Set("Content-Type", "application/json")

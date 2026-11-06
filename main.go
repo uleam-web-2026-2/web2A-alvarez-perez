@@ -65,7 +65,11 @@ func main() {
 		log.Fatal("semilla de usuarios: ", err)
 	}
 
-	r := servidor.Nuevo(db, cfg.ClaveFirma)
+	repo, err := turnos.NuevoRepositorioSQLC(db)
+	if err != nil {
+		log.Fatal("conexión sqlc: ", err)
+	}
+	r := servidor.NuevoConRepositorio(db, cfg.ClaveFirma, repo)
 
 	servidor := &http.Server{
 		Addr:         ":" + cfg.Puerto,

@@ -12,6 +12,11 @@ import (
 )
 
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
+	return NuevoConRepositorio(db, secreto, turnos.NuevoRepositorio(db))
+}
+
+// NuevoConRepositorio permite elegir el adaptador en la composición.
+func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Registro, middleware.Recuperacion)
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
@@ -23,7 +28,7 @@ func Nuevo(db *gorm.DB, secreto string) http.Handler {
 	tokens := sesion.NuevosTokens(secreto)
 	login := &sesion.Manejador{DB: db, Tokens: tokens}
 	r.Post("/login", login.Login)
-	servicio := turnos.NuevoServicio(turnos.NuevoRepositorio(db))
+	servicio := turnos.NuevoServicio(repo)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
 	return r
 }

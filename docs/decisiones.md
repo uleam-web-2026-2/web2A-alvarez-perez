@@ -7,7 +7,7 @@ opción elegida, sino el argumento: por qué esa y qué pasaría con la otra.
 
 **Opciones:** que lo mande quien crea, o que lo ponga siempre el servidor.
 
-**Qué elegimos:** el servidor fija `solicitado` y la hora de solicitud. Si el cliente envía otro estado inicial, responde 422.
+**Qué elegimos:** el servidor fija `solicitado` y la hora de solicitud. Desde la semana 10, el DTO de creación ignora el estado enviado y el servicio fija `solicitado`.
 
 **Por qué, en nuestro negocio:** el profesional debe aceptar la solicitud antes de incorporarla a su cola. El cliente no debe crearse un turno en atención ni elegir una hora anterior para adelantar su posición.
 
@@ -140,3 +140,60 @@ de fila no impide dos atenciones simultáneas en turnos diferentes: esa regla si
 
 **IA:** ChatGPT/Codex ayudó a reorganizar, corregir, documentar y verificar estos cambios.
 Cada integrante debe revisarlos, explicarlos y registrar sus propios commits con la declaración.
+
+## Semana 10 · transacciones
+
+### D1 · El caso
+
+Las operaciones públicas actuales de turnos modifican una sola fila. La semilla
+inicial sí inserta profesionales, horarios, clientes y turnos en una transacción,
+pero no es un caso de uso público de cobro. Por eso razonamos el ejemplo
+`ConfirmarYCobrar`: confirmar la reserva y crear el pago deben quedar juntos;
+si la segunda escritura falla, confirmar sin pago dejaría información incoherente.
+Si Barbershift creciera para cobrar al finalizar una atención, finalizar el turno
+y registrar su pago necesitaría la misma garantía.
+
+### D2 · Opciones que consideramos
+
+1. Dejar `Guardar` y `CrearPago` separados como en el ejemplo. El servicio no
+   depende de GORM y admite falsos, pero falla la atomicidad: el primer cambio
+   puede persistir si el segundo falla.
+2. Definir en el repositorio una operación de negocio atómica, por ejemplo
+   `ConfirmarYCobrar`, que valide el estado bajo bloqueo y realice ambas
+   escrituras en una transacción del adaptador. El servicio depende solo de
+   la interfaz y un falso puede simular éxito o fallo sin base de datos.
+
+### D3 · La que elegimos y por qué
+
+Elegiríamos la segunda para un cobro futuro: el repositorio controla el inicio,
+la confirmación y el rollback de ambas escrituras. La comprobación del estado
+debe hacerse con bloqueo dentro de esa misma transacción para evitar cobros
+duplicados concurrentes. La regla de transición puede seguir siendo código de
+negocio llamado desde una función de validación compartida. El contrato HTTP
+actual y los manejadores no cambiarían por esta decisión de almacenamiento.
+
+### D4 · La que descartamos y por qué
+
+Descartamos dos llamadas independientes al repositorio: devolver un error no
+revierte una confirmación ya guardada. También descartamos pasar `*gorm.DB` o
+`*sql.Tx` al servicio, porque lo acoplaría a un adaptador y dificultaría las
+pruebas con un repositorio falso.
+
+### D5 · Con sqlc
+
+El adaptador GORM usaría `db.Transaction`; el de sqlc abriría una transacción
+con `BeginTx`, pasaría `tx` a `Queries.WithTx` y ejecutaría ahí las dos
+consultas. Confirmaría solo si ambas funcionan y, ante cualquier error, haría
+rollback. Cada adaptador usa su propia transacción; no se mezclan herramientas.
+El servicio y las pruebas con falso seguirían usando la misma interfaz. Se
+necesitaría además una prueba PostgreSQL por adaptador que fuerce un fallo
+en el segundo paso y compruebe que ninguna escritura quedó guardada.
+El repositorio sqlc actual ya usa ese patrón para bloquear, validar y guardar
+un turno, pero todavía no implementa cobros ni dos escrituras de negocio.
+
+### D6 · Archivos
+
+Para este razonamiento se actualizó `docs/decisiones.md`; no se añadieron
+modelos, rutas ni pagos. `servicio.go` y los manejadores no cambian por el
+reto de transacciones. Las consultas existentes y su adaptador están en
+`db/consultas.sql` e `internal/turnos/repositorio_sqlc.go`.

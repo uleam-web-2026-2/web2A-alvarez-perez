@@ -36,23 +36,18 @@ func TestCrear(t *testing.T) {
 			codigo: http.StatusBadRequest,
 		},
 		{
-			nombre: "estado inválido",
-			cuerpo: `{"cliente":"Ana","servicio":"Corte","estado":"urgente","profesional_id":1}`,
-			codigo: http.StatusUnprocessableEntity,
-		},
-		{
 			nombre: "profesional obligatorio",
-			cuerpo: `{"cliente":"Ana","servicio":"Corte","estado":"solicitado"}`,
+			cuerpo: `{"cliente":"Ana","servicio":"Corte"}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 		{
 			nombre: "cliente obligatorio",
-			cuerpo: `{"cliente":"","servicio":"Corte","estado":"solicitado","profesional_id":1}`,
+			cuerpo: `{"cliente":"","servicio":"Corte","profesional_id":1}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 		{
 			nombre: "servicio obligatorio",
-			cuerpo: `{"cliente":"Ana","servicio":"","estado":"solicitado","profesional_id":1}`,
+			cuerpo: `{"cliente":"Ana","servicio":"","profesional_id":1}`,
 			codigo: http.StatusUnprocessableEntity,
 		},
 	}

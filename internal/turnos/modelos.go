@@ -28,13 +28,13 @@ type Cliente struct {
 }
 
 type Turno struct {
-	ID            uint       `gorm:"primaryKey" json:"id"`
-	ProfesionalID uint       `gorm:"not null;index" json:"profesional_id"`
-	ClienteID     *uint      `gorm:"index" json:"cliente_id"`
-	Cliente       string     `gorm:"not null" json:"cliente"`
-	Servicio      string     `gorm:"not null" json:"servicio"`
-	Estado        string     `gorm:"not null;default:solicitado" json:"estado"`
-	Canal         string     `gorm:"not null;default:app" json:"canal"`
-	HoraSolicitud time.Time  `gorm:"not null" json:"hora_solicitud"`
+	ID            uint       `gorm:"primaryKey"`
+	ProfesionalID uint       `gorm:"not null;index"`
+	ClienteID     *uint      `gorm:"index"`
+	Cliente       string     `gorm:"not null"`
+	Servicio      string     `gorm:"not null"`
+	Estado        string     `gorm:"not null;default:solicitado"`
+	Canal         string     `gorm:"not null;default:app"`
+	HoraSolicitud time.Time  `gorm:"not null"`
 	AvisadoEn     *time.Time `json:"avisado_en"`
 }

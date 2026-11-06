@@ -15,12 +15,7 @@ func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 	t.ID, t.AvisadoEn = 0, nil
 	t.HoraSolicitud = time.Now().UTC()
 	t.Cliente, t.Servicio = strings.TrimSpace(t.Cliente), strings.TrimSpace(t.Servicio)
-	if t.Estado == "" {
-		t.Estado = "solicitado"
-	}
-	if t.Estado != "solicitado" {
-		return Turno{}, regla("estado_invalido", "Un turno nuevo debe empezar en solicitado")
-	}
+	t.Estado = "solicitado"
 	if t.ProfesionalID == 0 {
 		return Turno{}, regla("profesional_obligatorio", "El profesional es obligatorio")
 	}

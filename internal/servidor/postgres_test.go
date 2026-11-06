@@ -93,10 +93,10 @@ func TestIntegracionPostgres(t *testing.T) {
 		}
 		return v.Token
 	}
-	turno := func(w *httptest.ResponseRecorder) turnos.Turno {
+	turno := func(w *httptest.ResponseRecorder) turnos.TurnoRespuesta {
 		t.Helper()
 		var v struct {
-			Datos turnos.Turno `json:"datos"`
+			Datos turnos.TurnoRespuesta `json:"datos"`
 		}
 		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
 			t.Fatal(err)
@@ -111,7 +111,7 @@ func TestIntegracionPostgres(t *testing.T) {
 	comprobar("GET", "/turnos", ana, "", 200)
 	comprobar("GET", "/turnos", ana+"alterado", "", 401)
 	antes := time.Now().UTC()
-	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
+	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"estado":"finalizado","hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
 	if nuevo.ID == 999 || nuevo.Estado != "solicitado" || nuevo.Cliente != "Ana" || nuevo.AvisadoEn != nil || nuevo.HoraSolicitud.Before(antes) {
 		t.Fatalf("alta incorrecta: %+v", nuevo)
 	}

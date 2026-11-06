@@ -31,16 +31,16 @@ func responderError(w http.ResponseWriter, err error) {
 	}
 }
 func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
-	var datos Turno
-	if !respuesta.LeerJSON(w, r, &datos) {
+	var datos CrearTurnoPeticion
+	if !respuesta.LeerJSONPermisivo(w, r, &datos) {
 		return
 	}
-	t, err := m.Servicio.Crear(r.Context(), datos)
+	t, err := m.Servicio.Crear(r.Context(), datos.entidad())
 	if err != nil {
 		responderError(w, err)
 		return
 	}
-	respuesta.Exito(w, http.StatusCreated, t)
+	respuesta.Exito(w, http.StatusCreated, nuevaRespuesta(t))
 }
 func (m *Manejador) listar(w http.ResponseWriter, r *http.Request) {
 	f := Filtro{Estado: r.URL.Query().Get("estado")}
@@ -57,7 +57,7 @@ func (m *Manejador) listar(w http.ResponseWriter, r *http.Request) {
 		responderError(w, err)
 		return
 	}
-	respuesta.Exito(w, http.StatusOK, lista)
+	respuesta.Exito(w, http.StatusOK, respuestasTurnos(lista))
 }
 func (m *Manejador) listarProfesionales(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" {
@@ -81,7 +81,7 @@ func (m *Manejador) verUno(w http.ResponseWriter, r *http.Request) {
 		responderError(w, err)
 		return
 	}
-	respuesta.Exito(w, http.StatusOK, t)
+	respuesta.Exito(w, http.StatusOK, nuevaRespuesta(t))
 }
 func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 	id, ok := leerID(w, r)
@@ -97,7 +97,7 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 		responderError(w, err)
 		return
 	}
-	respuesta.Exito(w, http.StatusOK, t)
+	respuesta.Exito(w, http.StatusOK, nuevaRespuesta(t))
 }
 func (m *Manejador) cambiarEstado(w http.ResponseWriter, r *http.Request) {
 	id, ok := leerID(w, r)
@@ -115,7 +115,7 @@ func (m *Manejador) cambiarEstado(w http.ResponseWriter, r *http.Request) {
 		responderError(w, err)
 		return
 	}
-	respuesta.Exito(w, http.StatusOK, t)
+	respuesta.Exito(w, http.StatusOK, nuevaRespuesta(t))
 }
 func (m *Manejador) borrar(w http.ResponseWriter, r *http.Request) {
 	id, ok := leerID(w, r)

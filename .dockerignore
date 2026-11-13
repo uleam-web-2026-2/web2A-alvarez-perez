@@ -1,0 +1,12 @@
+# Secretos locales: excluir también los archivos de pruebas y Docker.
+.env
+.env.*
+!.env.example
+.git
+*.exe
+.build
+.vscode
+node_modules
+*.log
+# Evidencias que no se necesitan para compilar.
+docs/taller11

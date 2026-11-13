@@ -1,0 +1,60 @@
+{
+  "datos": [
+    {
+      "id": 1,
+      "profesional_id": 1,
+      "cliente_id": 1,
+      "cliente": "Cliente de prueba 1",
+      "servicio": "Corte fade",
+      "estado": "en_cola",
+      "canal": "app",
+      "hora_solicitud": "2026-11-13T01:27:59.669238Z",
+      "avisado_en": null
+    },
+    {
+      "id": 2,
+      "profesional_id": 1,
+      "cliente_id": 2,
+      "cliente": "Cliente de prueba 2",
+      "servicio": "Barba",
+      "estado": "solicitado",
+      "canal": "presencial",
+      "hora_solicitud": "2026-11-13T01:32:59.669238Z",
+      "avisado_en": null
+    },
+    {
+      "id": 3,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Respaldo Hito 2",
+      "servicio": "Hito 2 - registro cerrado",
+      "estado": "finalizado",
+      "canal": "presencial",
+      "hora_solicitud": "2026-11-13T01:38:02.576351Z",
+      "avisado_en": "2026-11-13T01:38:02.597718Z"
+    },
+    {
+      "id": 4,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-11-13T01:38:02.641772Z",
+      "avisado_en": null
+    },
+    {
+      "id": 5,
+      "profesional_id": 1,
+      "cliente_id": null,
+      "cliente": "Visitante Hito 2",
+      "servicio": "Corte de demostración",
+      "estado": "en_cola",
+      "canal": "presencial",
+      "hora_solicitud": "2026-11-13T01:39:26.026735Z",
+      "avisado_en": null
+    }
+  ],
+  "ok": true
+}

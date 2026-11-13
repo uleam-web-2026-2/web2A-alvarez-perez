@@ -197,3 +197,28 @@ Para este razonamiento se actualizó `docs/decisiones.md`; no se añadieron
 modelos, rutas ni pagos. `servicio.go` y los manejadores no cambian por el
 reto de transacciones. Las consultas existentes y su adaptador están en
 `db/consultas.sql` e `internal/turnos/repositorio_sqlc.go`.
+
+
+## Semana 11 · el contenedor
+
+Evidencias obtenidas el 12 de noviembre de 2026 en Windows, en el equipo de Erick, con ayuda de Codex.
+
+### D1 · Qué entra en la imagen
+
+La etapa `compilacion` incluye Go 1.27, las dependencias y el código; compila con `CGO_ENABLED=0`. La imagen final contiene distroless y `/servidor`, y ejecuta como `65532`. `imagenes.txt` registró 1,64 GB de uso en disco para compilación y 38,9 MB para la final (contenido: 391 MB y 11,7 MB). Son las dos medidas distintas que muestra Docker; `tamano_bytes.txt` conserva el tamaño de contenido en bytes.
+
+Sin `.dockerignore`, `.env` llegaría al contexto y a `/src` en la etapa de compilación, aunque este Dockerfile no lo copiaría a la etapa final, que solo recibe `/servidor`. Excluirlo protege también la etapa intermedia y su caché. Excluimos Git, variables locales, herramientas Node, binarios y evidencias innecesarias; `.env.example` sí entra como plantilla sin secretos.
+
+### D2 · Dónde está la base, vista desde el contenedor
+
+La prueba inicial con `localhost:5433` falló porque buscaba PostgreSQL dentro del contenedor de la API. Para la ejecución independiente usamos `host.docker.internal:5433`, el puerto publicado en Windows por la base aislada `barbershift-s11-base`. Tanto `go run` como la imagen consultaron esa misma base, con variables equivalentes. No usamos ni borramos las bases de Hito 1/Hito 2. En otro servidor habría que usar la dirección real del servicio de base de datos; Compose permite sustituir este acceso a través del anfitrión por el nombre del servicio y su puerto interno.
+
+### D3 · Los puertos
+
+Usamos `-p 127.0.0.1:8083:8083`: el primer 8083 es el puerto de Windows al que llama Bruno; el segundo es el del contenedor y coincide con `PUERTO=8083`. El prefijo limita la publicación a esta máquina. Si el número de la derecha no coincide con el puerto del servidor, no se alcanza la API; el de la izquierda puede cambiar si se ajusta la dirección en Bruno. Detuvimos `go run` antes de publicar ese mismo puerto.
+
+### D4 · La hora
+
+Para el mismo turno `1`, Windows devolvió `hora_solicitud: 2026-11-12T20:27:59.669238-05:00` y distroless devolvió `2026-11-13T01:27:59.669238Z`. Son el mismo instante: el desplazamiento `-05:00` equivale a sumar cinco horas para expresarlo en UTC (`Z`), incluso pasando al día siguiente. Se compararon como fechas con zona y resultaron iguales. La lectura de PostgreSQL y la zona local del proceso explican la representación distinta: distroless usa UTC; Windows estaba en UTC-5. No cambió el registro.
+
+Decidimos conservar los instantes con zona y convertir a `America/Guayaquil` al presentarlos al usuario. No modificamos el código Go ni desplazamos artificialmente las fechas almacenadas. Para la cola de la barbería, ordenar o comparar cadenas sin interpretar su zona podría mostrar horas equivocadas. Las respuestas completas están en `docs/taller11/peticiones.md`.

@@ -222,3 +222,29 @@ Usamos `-p 127.0.0.1:8083:8083`: el primer 8083 es el puerto de Windows al que l
 Para el mismo turno `1`, Windows devolvió `hora_solicitud: 2026-11-12T20:27:59.669238-05:00` y distroless devolvió `2026-11-13T01:27:59.669238Z`. Son el mismo instante: el desplazamiento `-05:00` equivale a sumar cinco horas para expresarlo en UTC (`Z`), incluso pasando al día siguiente. Se compararon como fechas con zona y resultaron iguales. La lectura de PostgreSQL y la zona local del proceso explican la representación distinta: distroless usa UTC; Windows estaba en UTC-5. No cambió el registro.
 
 Decidimos conservar los instantes con zona y convertir a `America/Guayaquil` al presentarlos al usuario. No modificamos el código Go ni desplazamos artificialmente las fechas almacenadas. Para la cola de la barbería, ordenar o comparar cadenas sin interpretar su zona podría mostrar horas equivocadas. Las respuestas completas están en `docs/taller11/peticiones.md`.
+
+## Semana 11 · reto: la API y la base, juntas
+
+### D5 · Cómo encuentra la API a la base
+
+`DATABASE_URL` usa `host=db port=5432`: Compose registra el nombre del servicio en su red. 5432 es el puerto del servidor PostgreSQL dentro de esa red. El 5433 era un puerto publicado en Windows y no interviene en esta comunicación. No usamos `host.docker.internal`.
+
+### D6 · El orden de arranque
+
+La primera ejecución desde una base vacía pasó. La API esperó a que el `healthcheck` de PostgreSQL estuviera sano mediante `depends_on: condition: service_healthy`. El chequeo usa TCP (`-h 127.0.0.1`) para no confundir el servidor temporal que inicializa PostgreSQL por socket con el servidor final listo. Se verificaron tres arranques consecutivos con volumen nuevo; el detalle real está en `arranques_limpios.txt`. No se inventó un fallo previo: el orden se configuró antes de la primera prueba.
+
+Las claves de demostración también deben existir para la primera siembra; se reciben del entorno. Las cuentas ya creadas conservan sus claves, por lo que cambiar las variables no cambia esas cuentas.
+
+### D7 · Dónde quedan los datos
+
+El volumen `datos_taller11` monta `/var/lib/postgresql/data`; Compose lo separa mediante el proyecto `barbershift-taller11`. `docker compose down` retira contenedores y red pero conserva ese volumen. Creamos un turno marcador y verificamos su mismo ID, servicio y cantidad total de turnos después de `down` y `up`. La evidencia está en `persistencia.txt`. `down -v` sí borra el volumen y sus registros; solo se utilizó en la base nueva de este taller durante las tres pruebas, nunca en las bases anteriores.
+
+### D8 · Los secretos
+
+`compose.yaml` recibe las contraseñas y claves desde variables locales en `.env` y falla con un mensaje claro si faltan. No contiene contraseñas literales. `.gitignore` y `.dockerignore` excluyen los archivos `.env` y `.env.*`, salvo `.env.example`, que solo declara nombres y marcadores. El paquete de entrega tampoco incluye archivos de variables reales. La API recibe su conexión interna desde Compose; el `DATABASE_URL` del `.env` habitual no se reemplaza.
+
+### D9 · Lo que se publica en la máquina
+
+Solo se publica la API en `127.0.0.1:8083` (o `PUERTO` si se cambia). PostgreSQL no publica puertos del anfitrión; por eso no colisiona con la base de semanas anteriores ni con PostgreSQL instalado en Windows. Para consultas administrativas usamos `docker compose exec db psql -U USUARIO -d BASE` con los nombres de nuestra configuración local. El servidor conserva su usuario no privilegiado definido en el Dockerfile.
+
+Referencias utilizadas: [orden de arranque de Compose](https://docs.docker.com/compose/how-tos/startup-order/) y [red y nombres de servicios](https://docs.docker.com/compose/how-tos/networking/).

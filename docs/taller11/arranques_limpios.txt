@@ -1,0 +1,286 @@
+ARRANQUE LIMPIO 1/3
+$ docker compose up -d --build
+#1 [internal] load local bake definitions
+#1 reading from stdin 570B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 415B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.27
+#3 DONE 0.1s
+
+#4 [internal] load metadata for gcr.io/distroless/static-debian13:nonroot
+#4 DONE 0.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 258B done
+#5 DONE 0.0s
+
+#6 [compilacion 1/6] FROM docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04
+#6 resolve docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04 0.1s done
+#6 DONE 0.1s
+
+#7 [stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+#7 resolve gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931 0.1s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 23.94kB 0.0s done
+#8 DONE 0.0s
+
+#9 [compilacion 2/6] WORKDIR /src
+#9 CACHED
+
+#10 [compilacion 3/6] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [compilacion 4/6] RUN go mod download
+#11 CACHED
+
+#12 [compilacion 5/6] COPY . .
+#12 DONE 0.1s
+
+#13 [compilacion 6/6] RUN CGO_ENABLED=0 go build -o /servidor .
+#13 DONE 9.0s
+
+#14 [stage-1 2/2] COPY --from=compilacion /servidor /servidor
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers 0.0s done
+#15 exporting manifest sha256:07b747a7b30021b09364b67eddf59473f7d7265b3c0eaa6a5f9d1617de43599f 0.0s done
+#15 exporting config sha256:d6e03b814f4ed27767298c3b60079a9c536e032117cf04fff7ad538b092e6d29 0.0s done
+#15 exporting attestation manifest sha256:8f049b83e71009ae01e33dcd78f5fefe969edb8447a3e293a4bd3bea23a1cfbe
+#15 exporting attestation manifest sha256:8f049b83e71009ae01e33dcd78f5fefe969edb8447a3e293a4bd3bea23a1cfbe 0.1s done
+#15 exporting manifest list sha256:b51714c06e258fa5e3dbd11a7ad941a477f81841724fa260d4188deb7f4acd3a 0.0s done
+#15 naming to docker.io/library/barbershift:s11 done
+#15 unpacking to docker.io/library/barbershift:s11
+#15 unpacking to docker.io/library/barbershift:s11 0.0s done
+#15 DONE 0.3s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image barbershift:s11 Building
+ Image barbershift:s11 Built
+ Network barbershift-taller11_default Creating
+ Network barbershift-taller11_default Created
+ Volume barbershift-taller11_datos_taller11 Creating
+ Volume barbershift-taller11_datos_taller11 Created
+ Container barbershift-taller11-db-1 Creating
+ Container barbershift-taller11-db-1 Created
+ Container barbershift-taller11-api-1 Creating
+ Container barbershift-taller11-api-1 Created
+ Container barbershift-taller11-db-1 Starting
+ Container barbershift-taller11-db-1 Started
+ Container barbershift-taller11-db-1 Waiting
+ Container barbershift-taller11-db-1 Healthy
+ Container barbershift-taller11-api-1 Starting
+ Container barbershift-taller11-api-1 Started
+
+NAME                         IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+barbershift-taller11-api-1   barbershift:s11      "/servidor"              api       7 seconds ago   Up 1 second              127.0.0.1:8083->8083/tcp
+barbershift-taller11-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+GET /profesionales respondió 200; RestartCount API = 0
+
+ARRANQUE LIMPIO 2/3
+$ docker compose down -v
+ Container barbershift-taller11-api-1 Stopping
+ Container barbershift-taller11-api-1 Stopped
+ Container barbershift-taller11-api-1 Removing
+ Container barbershift-taller11-api-1 Removed
+ Container barbershift-taller11-db-1 Stopping
+ Container barbershift-taller11-db-1 Stopped
+ Container barbershift-taller11-db-1 Removing
+ Container barbershift-taller11-db-1 Removed
+ Volume barbershift-taller11_datos_taller11 Removing
+ Network barbershift-taller11_default Removing
+ Volume barbershift-taller11_datos_taller11 Removed
+ Network barbershift-taller11_default Removed
+
+$ docker compose up -d --build
+#1 [internal] load local bake definitions
+#1 reading from stdin 570B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 415B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for gcr.io/distroless/static-debian13:nonroot
+#3 DONE 0.1s
+
+#4 [internal] load metadata for docker.io/library/golang:1.27
+#4 DONE 0.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 258B done
+#5 DONE 0.0s
+
+#6 [compilacion 1/6] FROM docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04
+#6 resolve docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04 0.1s done
+#6 DONE 0.1s
+
+#7 [stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+#7 resolve gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931 0.1s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 6.07kB done
+#8 DONE 0.0s
+
+#9 [compilacion 2/6] WORKDIR /src
+#9 CACHED
+
+#10 [compilacion 3/6] COPY go.mod go.sum ./
+#10 CACHED
+
+#11 [compilacion 4/6] RUN go mod download
+#11 CACHED
+
+#12 [compilacion 5/6] COPY . .
+#12 CACHED
+
+#13 [compilacion 6/6] RUN CGO_ENABLED=0 go build -o /servidor .
+#13 CACHED
+
+#14 [stage-1 2/2] COPY --from=compilacion /servidor /servidor
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers 0.0s done
+#15 exporting manifest sha256:07b747a7b30021b09364b67eddf59473f7d7265b3c0eaa6a5f9d1617de43599f done
+#15 exporting config sha256:d6e03b814f4ed27767298c3b60079a9c536e032117cf04fff7ad538b092e6d29 done
+#15 exporting attestation manifest sha256:3613fc8241ca103151b6713813f57303e9b77ec357363f9bb117aeb36659542e 0.1s done
+#15 exporting manifest list sha256:c8436962e11379ff3c3b4ac046540f553814b4be0b60e52ba9a74dc78473772d
+#15 exporting manifest list sha256:c8436962e11379ff3c3b4ac046540f553814b4be0b60e52ba9a74dc78473772d 0.0s done
+#15 naming to docker.io/library/barbershift:s11 done
+#15 unpacking to docker.io/library/barbershift:s11 0.0s done
+#15 DONE 0.2s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image barbershift:s11 Building
+ Image barbershift:s11 Built
+ Network barbershift-taller11_default Creating
+ Network barbershift-taller11_default Created
+ Volume barbershift-taller11_datos_taller11 Creating
+ Volume barbershift-taller11_datos_taller11 Created
+ Container barbershift-taller11-db-1 Creating
+ Container barbershift-taller11-db-1 Created
+ Container barbershift-taller11-api-1 Creating
+ Container barbershift-taller11-api-1 Created
+ Container barbershift-taller11-db-1 Starting
+ Container barbershift-taller11-db-1 Started
+ Container barbershift-taller11-db-1 Waiting
+ Container barbershift-taller11-db-1 Healthy
+ Container barbershift-taller11-api-1 Starting
+ Container barbershift-taller11-api-1 Started
+
+NAME                         IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+barbershift-taller11-api-1   barbershift:s11      "/servidor"              api       7 seconds ago   Up 1 second              127.0.0.1:8083->8083/tcp
+barbershift-taller11-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+GET /profesionales respondió 200; RestartCount API = 0
+
+ARRANQUE LIMPIO 3/3
+$ docker compose down -v
+ Container barbershift-taller11-api-1 Stopping
+ Container barbershift-taller11-api-1 Stopped
+ Container barbershift-taller11-api-1 Removing
+ Container barbershift-taller11-api-1 Removed
+ Container barbershift-taller11-db-1 Stopping
+ Container barbershift-taller11-db-1 Stopped
+ Container barbershift-taller11-db-1 Removing
+ Container barbershift-taller11-db-1 Removed
+ Network barbershift-taller11_default Removing
+ Volume barbershift-taller11_datos_taller11 Removing
+ Volume barbershift-taller11_datos_taller11 Removed
+ Network barbershift-taller11_default Removed
+
+$ docker compose up -d --build
+#1 [internal] load local bake definitions
+#1 reading from stdin 570B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 415B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.27
+#3 DONE 0.1s
+
+#4 [internal] load metadata for gcr.io/distroless/static-debian13:nonroot
+#4 DONE 0.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 258B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/2] FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+#6 resolve gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931 0.1s done
+#6 DONE 0.1s
+
+#7 [compilacion 1/6] FROM docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04
+#7 resolve docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04 0.1s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 6.07kB done
+#8 DONE 0.0s
+
+#9 [compilacion 6/6] RUN CGO_ENABLED=0 go build -o /servidor .
+#9 CACHED
+
+#10 [compilacion 2/6] WORKDIR /src
+#10 CACHED
+
+#11 [compilacion 3/6] COPY go.mod go.sum ./
+#11 CACHED
+
+#12 [compilacion 4/6] RUN go mod download
+#12 CACHED
+
+#13 [compilacion 5/6] COPY . .
+#13 CACHED
+
+#14 [stage-1 2/2] COPY --from=compilacion /servidor /servidor
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers 0.0s done
+#15 exporting manifest sha256:07b747a7b30021b09364b67eddf59473f7d7265b3c0eaa6a5f9d1617de43599f done
+#15 exporting config sha256:d6e03b814f4ed27767298c3b60079a9c536e032117cf04fff7ad538b092e6d29 done
+#15 exporting attestation manifest sha256:4195f57d65e021ce4becf849902affd7ffbd2314e632329afc8ec9f0fad3a0d4 0.1s done
+#15 exporting manifest list sha256:740c6955f19f1894e3a92f55db07b4914266782848190461a210004c90ae7090
+#15 exporting manifest list sha256:740c6955f19f1894e3a92f55db07b4914266782848190461a210004c90ae7090 0.0s done
+#15 naming to docker.io/library/barbershift:s11 done
+#15 unpacking to docker.io/library/barbershift:s11 0.0s done
+#15 DONE 0.2s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image barbershift:s11 Building
+ Image barbershift:s11 Built
+ Network barbershift-taller11_default Creating
+ Network barbershift-taller11_default Created
+ Volume barbershift-taller11_datos_taller11 Creating
+ Volume barbershift-taller11_datos_taller11 Created
+ Container barbershift-taller11-db-1 Creating
+ Container barbershift-taller11-db-1 Created
+ Container barbershift-taller11-api-1 Creating
+ Container barbershift-taller11-api-1 Created
+ Container barbershift-taller11-db-1 Starting
+ Container barbershift-taller11-db-1 Started
+ Container barbershift-taller11-db-1 Waiting
+ Container barbershift-taller11-db-1 Healthy
+ Container barbershift-taller11-api-1 Starting
+ Container barbershift-taller11-api-1 Started
+
+NAME                         IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+barbershift-taller11-api-1   barbershift:s11      "/servidor"              api       7 seconds ago   Up 1 second              127.0.0.1:8083->8083/tcp
+barbershift-taller11-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        7 seconds ago   Up 7 seconds (healthy)   5432/tcp
+
+GET /profesionales respondió 200; RestartCount API = 0

@@ -1,0 +1,31 @@
+$ docker compose ps
+NAME                         IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+barbershift-taller11-api-1   barbershift:s11      "/servidor"              api       10 seconds ago   Up 4 seconds              127.0.0.1:8083->8083/tcp
+barbershift-taller11-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        10 seconds ago   Up 10 seconds (healthy)   5432/tcp
+
+$ docker compose logs api
+api-1  |
+api-1  | 2026/11/13 01:44:05 /src/internal/sesion/usuarios.go:36 record not found
+api-1  | [1.114ms] [rows:0] SELECT * FROM "usuarios" WHERE nombre = 'ana' ORDER BY "usuarios"."id" LIMIT 1
+api-1  |
+api-1  | 2026/11/13 01:44:05 /src/internal/sesion/usuarios.go:36 record not found
+api-1  | [0.451ms] [rows:0] SELECT * FROM "usuarios" WHERE nombre = 'luis' ORDER BY "usuarios"."id" LIMIT 1
+api-1  | 2026/11/13 01:44:05 Servidor ejecutándose en http://localhost:8083
+api-1  | 2026/11/13 01:44:06 GET /profesionales -> 200 (1.416889ms)
+api-1  | 2026/11/13 01:44:08 POST /login -> 200 (46.219141ms)
+api-1  | 2026/11/13 01:44:08 GET /profesionales -> 200 (1.034386ms)
+api-1  | 2026/11/13 01:44:08 GET /turnos -> 200 (1.697061ms)
+api-1  | 2026/11/13 01:44:08 POST /turnos -> 201 (4.244137ms)
+api-1  | 2026/11/13 01:44:08 PATCH /turnos/3 -> 200 (3.729139ms)
+api-1  | 2026/11/13 01:44:08 PATCH /turnos/3 -> 200 (3.587883ms)
+api-1  | 2026/11/13 01:44:08 PATCH /turnos/3 -> 200 (2.974254ms)
+api-1  | 2026/11/13 01:44:08 PATCH /turnos/3 -> 200 (3.143424ms)
+api-1  | 2026/11/13 01:44:08 POST /turnos -> 201 (3.375519ms)
+api-1  | 2026/11/13 01:44:08 GET /turnos -> 401 (37.104µs)
+api-1  | 2026/11/13 01:44:09 POST /login -> 200 (45.644137ms)
+api-1  | 2026/11/13 01:44:09 GET /turnos -> 200 (493.045µs)
+api-1  | 2026/11/13 01:44:09 PATCH /turnos/4 -> 403 (63.447µs)
+api-1  | 2026/11/13 01:44:09 PATCH /turnos/4 -> 200 (3.742751ms)
+api-1  | 2026/11/13 01:44:09 PATCH /turnos/3 -> 422 (841.014µs)
+api-1  | 2026/11/13 01:44:09 POST /login -> 200 (45.969572ms)
+api-1  | 2026/11/13 01:44:09 GET /turnos -> 200 (548.472µs)

@@ -1,0 +1,36 @@
+name: barbershift-taller11
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Define POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    volumes:
+      - datos_taller11:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+  api:
+    build: .
+    image: barbershift:s11
+    environment:
+      DATABASE_URL: >-
+        host=db port=5432 user=${POSTGRES_USER:?Define POSTGRES_USER en .env}
+        password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+        dbname=${POSTGRES_DB:?Define POSTGRES_DB en .env} sslmode=disable
+      PUERTO: ${PUERTO:-8083}
+      TIEMPO_ESPERA_SEGUNDOS: ${TIEMPO_ESPERA_SEGUNDOS:-5}
+      CLAVE_FIRMA: ${CLAVE_FIRMA:?Define CLAVE_FIRMA en .env}
+      CLAVE_DEMO_ANA: ${CLAVE_DEMO_ANA:?Define CLAVE_DEMO_ANA en .env}
+      CLAVE_DEMO_LUIS: ${CLAVE_DEMO_LUIS:?Define CLAVE_DEMO_LUIS en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PUERTO:-8083}:${PUERTO:-8083}"
+volumes:
+  datos_taller11:

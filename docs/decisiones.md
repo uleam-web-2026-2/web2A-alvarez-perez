@@ -258,6 +258,12 @@ La búsqueda inicial produjo 26 coincidencias; todas están revisadas en `docs/t
 Los permisos de turnos siguen siendo por rol, no por propietario del registro. La separación por usuario queda fuera de este taller y debe considerarse para el hito 3.
 
 
+### D2 · El origen que puede leer nuestras respuestas
+
+Se permite exclusivamente `http://localhost:5173`, el origen previsto para el frontend local que aún no existe. No usamos `*`; localhost y 127.0.0.1 son orígenes distintos. CORS es el primer middleware del router real (`internal/servidor`), antes del guardia, para resolver OPTIONS sin token. Permitimos todos los métodos de la API y Authorization/Content-Type.
+
+El preflight permitido respondió 200 con Access-Control-Allow-Origin; el ajeno también respondió 200, pero sin esa cabecera. curl desde malo.example pudo cambiar un turno nuevo a en_cola con el JWT profesional: CORS controla lo que un navegador permite leer, no reemplaza autenticación, rol ni validación. Al publicar el frontend se deberá sustituir/agregar su origen HTTPS exacto mediante revisión de configuración.
+
 ## Semana 12 · reto: mínimo privilegio en la base
 
 ### D5 · Con qué usuario se conecta la API

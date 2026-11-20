@@ -3,6 +3,7 @@ package servidor
 
 import (
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
 	"gorm.io/gorm"
 	"net/http"
 	"sistema-barberia/internal/middleware"
@@ -18,6 +19,13 @@ func Nuevo(db *gorm.DB, secreto string) http.Handler {
 // NuevoConRepositorio permite elegir el adaptador en la composición.
 func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) http.Handler {
 	r := chi.NewRouter()
+	// Primero: OPTIONS no exige token y no llega a los manejadores.
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{"http://localhost:5173"},
+		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+		AllowedHeaders: []string{"Authorization", "Content-Type"},
+		MaxAge:         300,
+	}))
 	r.Use(middleware.Registro, middleware.Recuperacion)
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "La ruta no existe")

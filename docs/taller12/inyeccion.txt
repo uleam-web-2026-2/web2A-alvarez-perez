@@ -1,0 +1,25 @@
+$ curl.exe -i http://127.0.0.1:18083/turnos?estado=solicitado -H "Authorization: Bearer [OMITIDO]"
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Fri, 20 Nov 2026 02:25:32 GMT
+Content-Length: 229
+
+{"datos":[{"id":2,"profesional_id":1,"cliente_id":2,"cliente":"Cliente de prueba 2","servicio":"Barba","estado":"solicitado","canal":"presencial","hora_solicitud":"2026-11-19T21:19:04.178416-05:00","avisado_en":null}],"ok":true}
+
+
+$ curl.exe -i http://127.0.0.1:18083/turnos?estado=%27%20OR%201%3D1%20-- -H "Authorization: Bearer [OMITIDO]"
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/json; charset=utf-8
+Date: Fri, 20 Nov 2026 02:25:32 GMT
+Content-Length: 80
+
+{"error":{"codigo":"estado_invalido","mensaje":"Estado no válido"},"ok":false}
+
+
+$ curl.exe -i http://127.0.0.1:18083/turnos/1%20OR%201=1 -H "Authorization: Bearer [OMITIDO]"
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Fri, 20 Nov 2026 02:25:32 GMT
+Content-Length: 92
+
+{"error":{"codigo":"id_invalido","mensaje":"El id debe ser un entero positivo"},"ok":false}

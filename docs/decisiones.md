@@ -248,3 +248,11 @@ El volumen `datos_taller11` monta `/var/lib/postgresql/data`; Compose lo separa 
 Solo se publica la API en `127.0.0.1:8083` (o `PUERTO` si se cambia). PostgreSQL no publica puertos del anfitrión; por eso no colisiona con la base de semanas anteriores ni con PostgreSQL instalado en Windows. Para consultas administrativas usamos `docker compose exec db psql -U USUARIO -d BASE` con los nombres de nuestra configuración local. El servidor conserva su usuario no privilegiado definido en el Dockerfile.
 
 Referencias utilizadas: [orden de arranque de Compose](https://docs.docker.com/compose/how-tos/startup-order/) y [red y nombres de servicios](https://docs.docker.com/compose/how-tos/networking/).
+
+## Semana 12 · la seguridad de la API
+
+### D1 · Lo que encontramos y cerramos
+
+La búsqueda inicial produjo 26 coincidencias; todas están revisadas en `docs/taller12/auditoria.md`. Los filtros GORM usan `?`, los identificadores llegan como `uint` y sqlc utiliza consultas constantes con `$1` a `$5`. Las cadenas de ordenación son constantes. No encontramos concatenación de texto del cliente en SQL y no inventamos una consulta vulnerable para corregirla. El filtro normal devolvió datos; el payload recibió 422 y el ID malicioso 400. Una prueba adicional llama al repositorio directamente y comprueba que el payload no devuelve ninguna fila.
+
+Los permisos de turnos siguen siendo por rol, no por propietario del registro. La separación por usuario queda fuera de este taller y debe considerarse para el hito 3.

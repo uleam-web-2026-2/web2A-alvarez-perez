@@ -1,9 +1,11 @@
 package servidor
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -128,6 +130,18 @@ func TestIntegracionPostgres(t *testing.T) {
 	comprobar("PUT", ruta, ana, `{"cliente":"Ana","servicio":"Barba","estado":"finalizado"}`, 400)
 	comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":"Ana","servicio":"Corte"} {}`, 400)
 	comprobar("POST", "/turnos", ana, `{"profesional_id":99999,"cliente":"Ana","servicio":"Corte"}`, 422)
+	// La validación HTTP rechaza el ataque y el repositorio también lo trata como dato.
+	ataque := "' OR 1=1 --"
+	comprobar("GET", "/turnos?estado="+url.QueryEscape(ataque), ana, "", 422)
+	comprobar("GET", "/turnos/1%20OR%201=1", ana, "", 400)
+	normales, err := repo.Listar(context.Background(), turnos.Filtro{Estado: "solicitado"})
+	if err != nil || len(normales) == 0 {
+		t.Fatalf("filtro de control sin registros: %v, %v", normales, err)
+	}
+	infiltrados, err := repo.Listar(context.Background(), turnos.Filtro{Estado: ataque})
+	if err != nil || len(infiltrados) != 0 {
+		t.Fatalf("el filtro debe tratar el ataque como un valor literal: %v, %v", infiltrados, err)
+	}
 	comprobar("GET", "/turnos?estado=inventado", ana, "", 422)
 	comprobar("GET", "/turnos?profesional_id=abc", ana, "", 400)
 	comprobar("GET", "/turnos/99999", ana, "", 404)

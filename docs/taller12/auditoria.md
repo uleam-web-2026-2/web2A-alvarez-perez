@@ -38,3 +38,9 @@ Resultado: 26 coincidencias; no se encontró texto del cliente concatenado al SQ
 Prueba real en `inyeccion.txt`: el filtro `solicitado` devolvió registros (200); el payload `' OR 1=1 --` recibió 422 y el ID `1 OR 1=1`, 400. Ninguno devolvió registros extra. La prueba PostgreSQL de `postgres_test.go` verifica además el repositorio directamente, sin la validación HTTP: el filtro normal devuelve datos y el payload devuelve cero filas.
 
 Las ubicaciones corresponden a esta captura inicial. El reto cambia main.go y añade migraciones; su revisión complementaria se documenta al final de este archivo.
+
+## Revisión complementaria del reto
+
+La segunda búsqueda (`auditoria_despues.txt`, con --untracked para incluir el archivo nuevo) produjo 27 coincidencias. Conserva las 24 de internal/sesion y turnos; main.go mantiene dos concatenaciones de dirección/mensaje, ahora en las líneas 52 y 57. La nueva coincidencia es `internal/migracion/migracion.go:48`: `tx.Exec(permisosAPI)`. Ejecuta SQL estático de permisos incorporado con go:embed, solo bajo `-migrar -permisos-api`; no recibe texto HTTP, nombres dinámicos ni secretos. No introduce concatenación de entradas del cliente.
+
+También se revisó `db/inicializar_api.sh`: psql usa `:'clave_api'` para citar la contraseña como literal y `:"base"` para citar el identificador de base. Son variables de instalación, no entradas HTTP. Los privilegios y nombres de tablas de permisos_api.sql son constantes. AutoMigrate/DropTable solo están en el comando de migración; DropTable requiere -migrar -reset explícito y no se utilizó en estas verificaciones.

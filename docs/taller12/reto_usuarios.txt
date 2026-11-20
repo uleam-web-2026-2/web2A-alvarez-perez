@@ -1,0 +1,6 @@
+                                List of roles
+    Role name    |                         Attributes                         
+-----------------+------------------------------------------------------------
+ barbershift_api | No inheritance
+ s12_migrador    | Superuser, Create role, Create DB, Replication, Bypass RLS
+

@@ -10,3 +10,4 @@ node_modules
 *.log
 # Evidencias que no se necesitan para compilar.
 docs/taller11
+docs/taller12

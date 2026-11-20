@@ -1,0 +1,2 @@
+2026/11/19 21:28:35 -reset y -permisos-api requieren -migrar; la API no administra tablas
+exit status 1

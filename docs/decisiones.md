@@ -256,3 +256,24 @@ Referencias utilizadas: [orden de arranque de Compose](https://docs.docker.com/c
 La búsqueda inicial produjo 26 coincidencias; todas están revisadas en `docs/taller12/auditoria.md`. Los filtros GORM usan `?`, los identificadores llegan como `uint` y sqlc utiliza consultas constantes con `$1` a `$5`. Las cadenas de ordenación son constantes. No encontramos concatenación de texto del cliente en SQL y no inventamos una consulta vulnerable para corregirla. El filtro normal devolvió datos; el payload recibió 422 y el ID malicioso 400. Una prueba adicional llama al repositorio directamente y comprueba que el payload no devuelve ninguna fila.
 
 Los permisos de turnos siguen siendo por rol, no por propietario del registro. La separación por usuario queda fuera de este taller y debe considerarse para el hito 3.
+
+
+## Semana 12 · reto: mínimo privilegio en la base
+
+### D5 · Con qué usuario se conecta la API
+
+`barbershift_api` es un rol LOGIN sin SUPERUSER, CREATEDB, CREATEROLE, REPLICATION, BYPASSRLS ni pertenencia a roles administrativos. No es dueño de ninguna tabla ni de la base. Solo tiene CONNECT a la base, USAGE al esquema public, SELECT sobre profesionals/horarios/clientes/usuarios y SELECT/INSERT/UPDATE/DELETE sobre turnos. Para generar el ID al crear turnos tiene USAGE en turnos_id_seq; no recibe permisos sobre las otras secuencias. Los catálogos y usuarios se crean en la siembra, por eso durante las peticiones solo necesitan lectura. Ni CREATE de esquema ni TEMP ni TRUNCATE son necesarios.
+
+Las seis peticiones conservaron 401/200/200/403/200/422. DROP TABLE turnos respondió `must be owner of table turnos`, y el ensayo terminó con ROLLBACK. Tampoco pudo cambiar usuarios ni crear tablas. Las pruebas por TCP comprobaron current_user y session_user; no se infirió el rol solo del archivo de configuración. Las salidas están en docs/taller12/reto_*.txt.
+
+### D6 · Quién crea y cambia las tablas
+
+El usuario de POSTGRES_USER (s12_migrador en la prueba) crea el esquema mediante el servicio migrar y es su dueño. Conserva los privilegios administrativos de la imagen PostgreSQL y su conexión solo se entrega al proceso de migración, no a la API. Tras la salud de db, `/servidor -migrar -permisos-api` ejecuta AutoMigrate, semillas y permisos en una transacción; api depende de su terminación exitosa. No basta con esperar a que PostgreSQL responda si aún faltan tablas. El script de inicialización crea barbershift_api únicamente sobre un volumen vacío.
+
+El arranque normal no migra ni siembra. Si cambia un modelo, iniciar solo API no actualiza la base: hay que ejecutar la migración con el dueño antes. Conservar -reset exige -migrar explícito; no se usó contra los datos anteriores. La configuración de Hito 2 sigue siendo una demostración administrativa separada. El esquema parcial para sqlc no reemplaza las tablas creadas por GORM.
+
+### D7 · Lo que esto no frena
+
+Una inyección con la cuenta de la API todavía podría leer las tablas concedidas (incluidos hashes de usuarios) y crear, alterar o borrar filas de turnos. No podría borrar tablas, modificar usuarios, administrar roles ni crear tablas. Por eso el mínimo privilegio complementa la parametrización, la validación, JWT y los permisos por rol; no los sustituye. Los límites por propietario y la protección de secretos siguen siendo responsabilidades independientes.
+
+Referencias: [GRANT PostgreSQL 16](https://www.postgresql.org/docs/16/sql-grant.html), [CREATE ROLE](https://www.postgresql.org/docs/16/sql-createrole.html) y [orden de arranque de Compose](https://docs.docker.com/compose/how-tos/startup-order/).

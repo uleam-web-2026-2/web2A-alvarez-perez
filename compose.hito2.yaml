@@ -36,7 +36,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: ["go", "run", "."]
+    command: ["sh", "-c", "go run . -migrar && exec go run ."]
 volumes:
   datos_hito2:
   go_mod:

@@ -1,0 +1,49 @@
+  current_user   |  session_user   
+-----------------+-----------------
+ barbershift_api | barbershift_api
+(1 row)
+
+
+  tablename   |  tableowner  
+--------------+--------------
+ clientes     | s12_migrador
+ horarios     | s12_migrador
+ profesionals | s12_migrador
+ turnos       | s12_migrador
+ usuarios     | s12_migrador
+(5 rows)
+
+  table_name  | privilege_type 
+--------------+----------------
+ clientes     | SELECT
+ horarios     | SELECT
+ profesionals | SELECT
+ turnos       | DELETE
+ turnos       | INSERT
+ turnos       | SELECT
+ turnos       | UPDATE
+ usuarios     | SELECT
+(8 rows)
+
+     rolname     | rolsuper | rolcreatedb | rolcreaterole | rolreplication | rolbypassrls 
+-----------------+----------+-------------+---------------+----------------+--------------
+ barbershift_api | f        | f           | f             | f              | f
+(1 row)
+
+ puede_crear_tablas | puede_crear_temporales | puede_generar_id 
+--------------------+------------------------+------------------
+ f                  | f                      | t
+(1 row)
+
+
+Intentar cambiar usuarios (dentro de BEGIN/ROLLBACK):
+BEGIN
+ROLLBACK
+ERROR:  permission denied for table usuarios
+
+Intentar crear una tabla (dentro de BEGIN/ROLLBACK):
+BEGIN
+ROLLBACK
+ERROR:  permission denied for schema public
+LINE 1: CREATE TABLE s12_no_debe_crearse (id int)
+                     ^

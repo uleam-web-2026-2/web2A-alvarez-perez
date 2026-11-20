@@ -4,6 +4,10 @@ API para organizar colas por profesional en barberías de Manta. Una instalació
 
 **Aplicaciones Web II A** · Álvarez Montero Ángel Ronny · Cevallos Pérez Erick Josue
 
+## Semana 12
+
+La configuración actual de `compose.yaml` separa PostgreSQL, la migración y la API con el rol restringido `barbershift_api`. Preparación, permisos y reproducción: [guía de Semana 12](docs/taller12/README.md). Las salidas reales están en [peticiones](docs/taller12/peticiones.md) y las decisiones en [docs/decisiones.md](docs/decisiones.md).
+
 ## Hito 2
 
 - [Hoja de una página](docs/hito2_hoja.md): usuarios, seis peticiones y matriz de permisos.
@@ -33,7 +37,7 @@ Para revisar y guardar resultados: `powershell -ExecutionPolicy Bypass -File scr
 
 En Bruno, abrir `docs/hito2_bruno`, elegir **Local**, ejecutar 0 antes del turno y después 1–6. La preparación renueva el token profesional, crea una solicitud y prepara/reutiliza el registro finalizado. Los IDs y tokens viven en memoria y no se suben al repositorio.
 
-Sin Docker: Go y PostgreSQL propios, completar `DATABASE_URL` y `CLAVE_FIRMA` en `.env`, ejecutar `go run .`. Para la integración real, definir también `TEST_DATABASE_URL`. Sin ella, `go test ./...` ejecuta las pruebas de reglas, JWT y router, pero omite la integración PostgreSQL. **`-reset` elimina tablas**; no se usa en la demostración ni en las pruebas.
+Sin Docker: Go y PostgreSQL propios, completar `DATABASE_URL` y `CLAVE_FIRMA` en `.env`, preparar primero el esquema con `go run . -migrar` y una conexión de migrador; después usar la conexión de la API y ejecutar `go run .`. Para la integración real, definir también `TEST_DATABASE_URL`. Sin ella, `go test ./...` ejecuta las pruebas de reglas, JWT y router, pero omite la integración PostgreSQL. **`-migrar -reset` elimina tablas**; no se usa en la demostración ni en las pruebas.
 
 ## Flujo y capas
 

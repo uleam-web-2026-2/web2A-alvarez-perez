@@ -1,6 +1,6 @@
 # Semana 12 — Barbershift
 
-Rama `taller12`, basada en el trabajo completo de Semana 11 (`275cd51`). El PR #1 de taller10 hacia main permanece abierto; esta entrega no requiere fusionarlo. Esta guía describe la preparación del reto; los puntos 2 y 3 se integran después mediante los commits del compañero.
+Rama `taller12`, basada en el trabajo completo de Semana 11 (`275cd51`). El PR #1 de taller10 hacia main permanece abierto; esta entrega no requiere fusionarlo. El conjunto incluye la auditoría SQL, CORS, el límite de login y el usuario restringido de PostgreSQL.
 
 ## Preparar y arrancar con Docker
 
@@ -54,3 +54,16 @@ Usar una base propia accesible desde Windows. Con una conexión del dueño/migra
 ## Procedencia
 
 Pruebas del 19 de noviembre de 2026, Windows, equipo de Erick, asistidas por Codex. Base inicial en contenedor barbershift-s12-base (15432); API en 18083. Reto en proyecto separado barbershift-s12-validacion, sin publicar PostgreSQL. Contraseñas aleatorias locales en archivos ignorados `.env.s12-*`; no forman parte de Git ni del paquete. Las evidencias deben conservar esta procedencia si el compañero aún no las ha repetido.
+
+## CORS y límite de login
+
+El origen permitido es http://localhost:5173. OPTIONS recibe permiso antes del guardia; orígenes distintos no reciben Access-Control-Allow-Origin. curl y Bruno pueden ejecutar peticiones autorizadas desde otros orígenes. El límite de POST /login es cinco solicitudes por minuto por IP de conexión; la sexta devuelve 429 con Retry-After. Los demás endpoints conservan sus códigos. Ver cors.md y decisiones D2–D4.
+
+Para repetir la ráfaga, reiniciar la API y enviar siete veces seguidas, en menos de un minuto y sin otros logins:
+
+```powershell
+docker compose restart api
+curl.exe -sS -i -X POST http://localhost:8083/login -H "Content-Type: application/json" --data-binary "@docs/taller12/login_malo.json"
+```
+
+Reiniciar otra vez antes de Bruno. Guardar las salidas nuevas con su procedencia en UTF-8; no reemplazar las evidencias de Erick afirmando que se ejecutaron en otro equipo. La prueba TestLimiteLoginPorConexion necesita TEST_DATABASE_URL y verifica credenciales incorrectas, cabeceras falsas, alias IPv4/IPv6 y aislamiento entre IP.

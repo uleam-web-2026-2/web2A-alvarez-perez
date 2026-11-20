@@ -1,0 +1,286 @@
+[
+  {
+    "iterationIndex": 0,
+    "results": [
+      {
+        "test": {
+          "filename": "0 Preparar turno.bru"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:18083/turnos",
+          "headers": {}
+        },
+        "response": {
+          "status": 201,
+          "statusText": "Created",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos",
+          "responseTime": 7,
+          "duration": 7,
+          "size": 242
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Preparación: 201 y solicitado",
+            "status": "pass",
+            "uid": "hMFQ6_Hi-2_D7X51IDCB3"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.416891,
+        "name": "0 Preparar turno",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\0 Preparar turno",
+        "path": "0 Preparar turno",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "1 Sin token.bru"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:18083/turnos",
+          "headers": {}
+        },
+        "response": {
+          "status": 401,
+          "statusText": "Unauthorized",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos",
+          "responseTime": 3,
+          "duration": 3,
+          "size": 58
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Sin token responde 401",
+            "status": "pass",
+            "uid": "qYPoINH9y6YLiF4jh6zL5"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.067365,
+        "name": "1 Sin token",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\1 Sin token",
+        "path": "1 Sin token",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "2 Login Ana.bru"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:18083/login",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {},
+          "url": "http://127.0.0.1/login",
+          "responseTime": 48,
+          "duration": 48,
+          "size": 196
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Login responde 200 y JWT",
+            "status": "pass",
+            "uid": "TKFN1sgpVW-AUAJCuZFVZ"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.1926098,
+        "name": "2 Login Ana",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\2 Login Ana",
+        "path": "2 Login Ana",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "3 Con token.bru"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:18083/turnos",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos",
+          "responseTime": 3,
+          "duration": 3,
+          "size": 886
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Con token responde 200 y lista",
+            "status": "pass",
+            "uid": "INNGoyuEgMCtzoc7EL2qV"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0770382,
+        "name": "3 Con token",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\3 Con token",
+        "path": "3 Con token",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "4 Rol cliente.bru"
+        },
+        "request": {
+          "method": "PATCH",
+          "url": "http://127.0.0.1:18083/turnos/4",
+          "headers": {}
+        },
+        "response": {
+          "status": 403,
+          "statusText": "Forbidden",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos/4",
+          "responseTime": 3,
+          "duration": 3,
+          "size": 53
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Cliente no puede aceptar: 403",
+            "status": "pass",
+            "uid": "q55Fet8robY5Qz35CjVgD"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0629434,
+        "name": "4 Rol cliente",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\4 Rol cliente",
+        "path": "4 Rol cliente",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "5 Rol profesional.bru"
+        },
+        "request": {
+          "method": "PATCH",
+          "url": "http://127.0.0.1:18083/turnos/4",
+          "headers": {}
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos/4",
+          "responseTime": 6,
+          "duration": 6,
+          "size": 236
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "Profesional acepta: 200",
+            "status": "pass",
+            "uid": "qkrtmOZUWiaS0tF4R38Dl"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0746336,
+        "name": "5 Rol profesional",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\5 Rol profesional",
+        "path": "5 Rol profesional",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "6 Transicion prohibida.bru"
+        },
+        "request": {
+          "method": "PATCH",
+          "url": "http://127.0.0.1:18083/turnos/3",
+          "headers": {}
+        },
+        "response": {
+          "status": 422,
+          "statusText": "Unprocessable Entity",
+          "headers": {},
+          "url": "http://127.0.0.1/turnos/3",
+          "responseTime": 3,
+          "duration": 3,
+          "size": 109
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [
+          {
+            "description": "No se reabre finalizado: 422",
+            "status": "pass",
+            "uid": "5MhU9FeszsT9wSEEnPgIF"
+          }
+        ],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0758901,
+        "name": "6 Transicion prohibida",
+        "suitename": "C:\\Users\\Erick\\Documents\\GitHub\\web2A-alvarez-perez\\docs\\hito2_bruno\\6 Transicion prohibida",
+        "path": "6 Transicion prohibida",
+        "iterationIndex": 0
+      }
+    ],
+    "summary": {
+      "totalRequests": 7,
+      "passedRequests": 7,
+      "failedRequests": 0,
+      "errorRequests": 0,
+      "skippedRequests": 0,
+      "skippedByBail": 0,
+      "totalAssertions": 0,
+      "passedAssertions": 0,
+      "failedAssertions": 0,
+      "totalTests": 7,
+      "passedTests": 7,
+      "failedTests": 0,
+      "totalPreRequestTests": 0,
+      "passedPreRequestTests": 0,
+      "failedPreRequestTests": 0,
+      "totalPostResponseTests": 0,
+      "passedPostResponseTests": 0,
+      "failedPostResponseTests": 0
+    }
+  }
+]

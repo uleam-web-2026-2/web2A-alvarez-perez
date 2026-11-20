@@ -1,0 +1,34 @@
+
+> api:docs
+> redocly build-docs docs/openapi.yaml -o docs/api.html
+
+
+    ╔═══════════════════════════════════════════════════════╗
+    ║                                                       ║
+    ║  A new version of Redocly CLI (2.82.0) is available.  ║
+    ║  Update now: `npm i -g @redocly/cli@latest`.          ║
+    ║  Changelog: https://redocly.com/docs/cli/changelog/   ║
+    ║                                                       ║
+    ╚═══════════════════════════════════════════════════════╝
+
+
+    ╔════════════════════════════════════════════════════════════════════╗
+    ║                                                                    ║
+    ║  Deprecation warning: build-docs is moving to Redoc 3              ║
+    ║                                                                    ║
+    ║  An upcoming Redocly CLI release will render docs with Redoc 3:    ║
+    ║  faster on large APIs, built-in dark mode, CSS-based theming, and  ║
+    ║  support for OpenAPI 3.2, AsyncAPI, GraphQL, and MCP.              ║
+    ║  Redoc 2 theme options and custom templates may need updates.      ║
+    ║                                                                    ║
+    ║  To keep the current Redoc 2 output, use Redocly CLI v1:           ║
+    ║    npx @redocly/cli@v1-archive build-docs <api>                    ║
+    ║                                                                    ║
+    ║  Learn more: https://redocly.com/blog/redoc-3-whats-new            ║
+    ║                                                                    ║
+    ╚════════════════════════════════════════════════════════════════════╝
+
+Found redocly.yaml and using 'openapi' options
+Prerendering docs
+
+🎉 bundled successfully in: docs/api.html (178 KiB) [⏱ 5ms].

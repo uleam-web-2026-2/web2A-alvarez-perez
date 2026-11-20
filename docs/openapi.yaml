@@ -347,6 +347,27 @@ paths:
                 $ref: "#/components/schemas/ErrorSesion"
         "401":
           $ref: "#/components/responses/Error401"
+        "429":
+          description: Se superaron cinco solicitudes de login por minuto por IP de conexión.
+          headers:
+            Retry-After:
+              description: Segundos que debe esperar antes de reintentar.
+              schema:
+                type: integer
+                minimum: 1
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+                example: 5
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+                example: 0
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Too Many Requests
         "500":
           description: No se pudo consultar la cuenta o emitir el token.
           content:

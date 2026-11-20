@@ -6,7 +6,7 @@ API para organizar colas por profesional en barberías de Manta. Una instalació
 
 ## Semana 12
 
-La configuración actual de `compose.yaml` separa PostgreSQL, la migración y la API con el rol restringido `barbershift_api`. Preparación, permisos y reproducción: [guía de Semana 12](docs/taller12/README.md). Las salidas reales están en [peticiones](docs/taller12/peticiones.md) y las decisiones en [docs/decisiones.md](docs/decisiones.md).
+El router permite CORS desde `http://localhost:5173` y limita `POST /login` a cinco solicitudes por minuto por IP. La configuración actual de `compose.yaml` separa PostgreSQL, la migración y la API con el rol restringido `barbershift_api`. Preparación, permisos y reproducción: [guía de Semana 12](docs/taller12/README.md). Las salidas reales están en [peticiones](docs/taller12/peticiones.md) y las decisiones en [docs/decisiones.md](docs/decisiones.md).
 
 ## Hito 2
 

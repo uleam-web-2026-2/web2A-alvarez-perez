@@ -1,0 +1,8 @@
+  current_user   |  session_user   
+-----------------+-----------------
+ barbershift_api | barbershift_api
+(1 row)
+
+BEGIN
+ERROR:  must be owner of table turnos
+ROLLBACK

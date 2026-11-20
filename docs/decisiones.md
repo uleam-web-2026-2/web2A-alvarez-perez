@@ -264,6 +264,18 @@ Se permite exclusivamente `http://localhost:5173`, el origen previsto para el fr
 
 El preflight permitido respondió 200 con Access-Control-Allow-Origin; el ajeno también respondió 200, pero sin esa cabecera. curl desde malo.example pudo cambiar un turno nuevo a en_cola con el JWT profesional: CORS controla lo que un navegador permite leer, no reemplaza autenticación, rol ni validación. Al publicar el frontend se deberá sustituir/agregar su origen HTTPS exacto mediante revisión de configuración.
 
+### D3 · El límite del login
+
+Elegimos cinco solicitudes por minuto por IP de conexión para una sola instancia de demostración. Se cuentan también los accesos correctos; el tope permite los dos logins de la colección y frena la ráfaga de contraseñas antes de bcrypt. Solo envuelve POST /login con r.With: los turnos siguen pasando por sus guardias y reglas normales. El contador es una ventana deslizante en memoria; reiniciar el proceso lo vacía y varias instancias no compartirían la cuenta.
+
+En la ráfaga real, las primeras cinco peticiones devolvieron 401 y las peticiones 6 y 7 devolvieron 429, ambas con Retry-After: 60. Tras reiniciar el proceso, Bruno volvió a producir 401/200/200/403/200/422; la preparación también dio 201. logs_seis.txt conserva todo el registro, incluidos los logins y las peticiones preparatorias. El contrato documenta 429 como text/plain, que es la respuesta real del middleware.
+
+### D4 · Detrás de un proxy
+
+ClientIPFromRemoteAddr toma la IP de la conexión TCP. porIP la lee del contexto y CanonicalizeIP normaliza IPv4/IPv6 y agrupa IPv6 por /64. No usamos X-Forwarded-For ni X-Real-IP del cliente: una prueba varía esas cabeceras y los puertos y confirma que no renuevan la cuota; la representación IPv4 mapeada a IPv6 tampoco la evade. Una IP distinta sí dispone de otra cuota.
+
+Detrás de un proxy o del NAT de Docker, la conexión puede mostrar la IP de ese intermediario y varios usuarios compartirían el límite. Antes de desplegar habría que definir qué proxies son confiables, filtrar el acceso directo y elegir un resolvedor acorde; aceptar cualquier X-Forwarded-For permitiría eludir la cuota. El límite local no constituye por sí solo una defensa distribuida.
+
 ## Semana 12 · reto: mínimo privilegio en la base
 
 ### D5 · Con qué usuario se conecta la API
@@ -283,3 +295,7 @@ El arranque normal no migra ni siembra. Si cambia un modelo, iniciar solo API no
 Una inyección con la cuenta de la API todavía podría leer las tablas concedidas (incluidos hashes de usuarios) y crear, alterar o borrar filas de turnos. No podría borrar tablas, modificar usuarios, administrar roles ni crear tablas. Por eso el mínimo privilegio complementa la parametrización, la validación, JWT y los permisos por rol; no los sustituye. Los límites por propietario y la protección de secretos siguen siendo responsabilidades independientes.
 
 Referencias: [GRANT PostgreSQL 16](https://www.postgresql.org/docs/16/sql-grant.html), [CREATE ROLE](https://www.postgresql.org/docs/16/sql-createrole.html) y [orden de arranque de Compose](https://docs.docker.com/compose/how-tos/startup-order/).
+
+Validación del conjunto S12: CORS, ráfaga, colección completa con el usuario restringido, arranque después de down -v sobre el volumen descartable de esta tarea y go test -race ./... con PostgreSQL. Salidas en docs/taller12; realizadas en el equipo de Erick, con Codex. Los commits de integración del compañero deben declarar su intervención y cualquier verificación adicional sin atribuirle estas ejecuciones.
+
+Referencias de las defensas: [httprate](https://github.com/go-chi/httprate), [resolución de IP de chi](https://pkg.go.dev/github.com/go-chi/chi/v5/middleware) y [CORS de chi](https://github.com/go-chi/cors).

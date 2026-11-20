@@ -1,0 +1,14 @@
+OPTIONS Origin=http://localhost:5173: HTTP 200; Access-Control-Allow-Origin=http://localhost:5173
+OPTIONS Origin=http://malo.example: HTTP 200; Access-Control-Allow-Origin=ausente
+PATCH autorizado Origin=http://malo.example: HTTP 200; Access-Control-Allow-Origin=ausente
+Login inválido 1: HTTP 401; Retry-After=ausente
+Login inválido 2: HTTP 401; Retry-After=ausente
+Login inválido 3: HTTP 401; Retry-After=ausente
+Login inválido 4: HTTP 401; Retry-After=ausente
+Login inválido 5: HTTP 401; Retry-After=ausente
+Login inválido 6: HTTP 429; Retry-After=60
+Login inválido 7: HTTP 429; Retry-After=60
+Prueba DROP dentro de BEGIN / ROLLBACK:
+BEGIN
+ROLLBACK
+ERROR:  must be owner of table turnos

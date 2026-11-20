@@ -1,0 +1,12 @@
+2026/11/19 21:33:29 Servidor ejecutándose en http://localhost:18083
+2026/11/19 21:33:29 GET /profesionales -> 200 (10.7513ms)
+2026/11/19 21:33:31 POST /login -> 200 (48.5697ms)
+2026/11/19 21:33:31 GET /profesionales -> 200 (2.5125ms)
+2026/11/19 21:33:31 GET /turnos -> 200 (3.2129ms)
+2026/11/19 21:33:31 POST /turnos -> 201 (9.2327ms)
+2026/11/19 21:33:31 GET /turnos -> 401 (0s)
+2026/11/19 21:33:32 POST /login -> 200 (48.5658ms)
+2026/11/19 21:33:32 GET /turnos -> 200 (2.0167ms)
+2026/11/19 21:33:32 PATCH /turnos/6 -> 403 (0s)
+2026/11/19 21:33:32 PATCH /turnos/6 -> 200 (5.7849ms)
+2026/11/19 21:33:32 PATCH /turnos/3 -> 422 (2.2519ms)

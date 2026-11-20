@@ -3,13 +3,16 @@ package servidor
 
 import (
 	"github.com/go-chi/chi/v5"
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	"github.com/go-chi/httprate"
 	"gorm.io/gorm"
 	"net/http"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
 	"sistema-barberia/internal/turnos"
+	"time"
 )
 
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
@@ -26,6 +29,7 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 		AllowedHeaders: []string{"Authorization", "Content-Type"},
 		MaxAge:         300,
 	}))
+	r.Use(chimiddleware.ClientIPFromRemoteAddr)
 	r.Use(middleware.Registro, middleware.Recuperacion)
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "La ruta no existe")
@@ -35,8 +39,14 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	})
 	tokens := sesion.NuevosTokens(secreto)
 	login := &sesion.Manejador{DB: db, Tokens: tokens}
-	r.Post("/login", login.Login)
+	// Cuenta también los accesos correctos; no limita las demás rutas.
+	r.With(httprate.LimitBy(5, time.Minute, porIP)).Post("/login", login.Login)
 	servicio := turnos.NuevoServicio(repo)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
 	return r
+}
+
+// La clave proviene de la conexión TCP, nunca de cabeceras escritas por el cliente.
+func porIP(r *http.Request) (string, error) {
+	return httprate.CanonicalizeIP(chimiddleware.GetClientIP(r.Context())), nil
 }

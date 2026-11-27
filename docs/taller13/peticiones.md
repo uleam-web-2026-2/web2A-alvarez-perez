@@ -1,0 +1,14 @@
+# Semana 13 · Peticiones
+
+Línea de base: ejecución de Bruno sobre la imagen del taller 12, con PostgreSQL
+aislado en esta máquina y puerto 18085. La colección incluye la preparación 0.
+La salida real se guarda en `bruno_antes.txt`.
+
+| Petición | Antes (taller 12) | Con el WebSocket | Con el reto |
+| --- | --- | --- | --- |
+| 1 sin token | 401 | Pendiente | Pendiente |
+| 2 login | 200 | Pendiente | Pendiente |
+| 3 con token | 200 | Pendiente | Pendiente |
+| 4 rol sin permiso | 403 | Pendiente | Pendiente |
+| 5 cambio permitido | 200 | Pendiente | Pendiente |
+| 6 transición prohibida | 422 | Pendiente | Pendiente |

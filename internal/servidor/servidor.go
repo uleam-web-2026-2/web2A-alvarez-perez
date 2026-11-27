@@ -15,6 +15,8 @@ import (
 	"time"
 )
 
+const origenFront = "http://localhost:5173"
+
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
 	return NuevoConRepositorio(db, secreto, turnos.NuevoRepositorio(db))
 }
@@ -24,7 +26,7 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	r := chi.NewRouter()
 	// Primero: OPTIONS no exige token y no llega a los manejadores.
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins: []string{"http://localhost:5173"},
+		AllowedOrigins: []string{origenFront},
 		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
 		AllowedHeaders: []string{"Authorization", "Content-Type"},
 		MaxAge:         300,
@@ -42,7 +44,10 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	// Cuenta también los accesos correctos; no limita las demás rutas.
 	r.With(httprate.LimitBy(5, time.Minute, porIP)).Post("/login", login.Login)
 	servicio := turnos.NuevoServicio(repo)
+	avisos := NuevosAvisos(tokens, origenFront)
+	servicio.AvisarCon(avisos)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
+	r.Get("/ws", avisos.Conectar)
 	return r
 }
 

@@ -1,0 +1,4 @@
+Turno creado: 5
+Mensajes de Ana: [{"tipo":"estado_cambiado","id":5,"estado":"en_cola"}]
+Mensajes de Eva: []
+PASS: el aviso llegó solo a la dueña.

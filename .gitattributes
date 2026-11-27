@@ -3,3 +3,4 @@
 *.sh text eol=lf
 # Las salidas reales de consola conservan los espacios de formato.
 docs/taller12/*.txt whitespace=-blank-at-eol,-blank-at-eof
+docs/taller13/*.txt whitespace=-blank-at-eol,-blank-at-eof

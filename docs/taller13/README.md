@@ -16,3 +16,12 @@ usuarios ya existentes. Para las pruebas, usar claves ficticias y mantener
 
 La línea de base y las pruebas de esta carpeta se ejecutaron en el equipo de
 Ángel con Codex, sobre una base de pruebas aislada y datos ficticios.
+
+La página de demostración está en `demo/avisos`. Desde esa carpeta ejecutar
+`go run servir.go` y abrir `http://localhost:5173` en dos ventanas. Ajustar la
+dirección de la API en el formulario; iniciar sesión como Ana y Eva, crear un
+turno con Ana y cambiar su estado con Luis. El estado de la conexión y los
+avisos aparecen en cada ventana. No pegar tokens en archivos ni capturas.
+`comparacion.html` permite abrir dos sesiones en paneles iframe como ayuda.
+La evidencia entregada muestra dos ventanas reales de Chrome en el equipo de
+Erick; su procedencia y resultados están en `pendientes.md`.

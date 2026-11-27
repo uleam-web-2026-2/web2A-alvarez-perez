@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 415B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.27
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 273B done
+#3 DONE 0.0s
+
+#4 [compilacion 1/6] FROM docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04
+#4 resolve docker.io/library/golang:1.27@sha256:ec47ea3725fea0cc88f6de94919aef19f40f12fc1ec0e2d1b3426dbf15ecca04 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 11.25kB 0.0s done
+#5 DONE 0.0s
+
+#6 [compilacion 3/6] COPY go.mod go.sum ./
+#6 CACHED
+
+#7 [compilacion 2/6] WORKDIR /src
+#7 CACHED
+
+#8 [compilacion 4/6] RUN go mod download
+#8 CACHED
+
+#9 [compilacion 5/6] COPY . .
+#9 DONE 0.1s
+
+#10 [compilacion 6/6] RUN CGO_ENABLED=0 go build -o /servidor .
+#10 DONE 13.4s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 5.0s done
+#11 exporting manifest sha256:a6207ebaa1a2ea10a4c25da7cf8d8760e80ded1cb1be44aeaf24c4d54658f305 0.0s done
+#11 exporting config sha256:41a87fe8016428dd26e326bb1e4b679cb4866c615aaff92bee206b38ae42f710 0.0s done
+#11 exporting attestation manifest sha256:3b5abbaede1d0d6126a5e310d772b5929bda738627305011e44e8b703da388e3 0.1s done
+#11 exporting manifest list sha256:831f4c2b84d7c027c4d86390e3fa78336918dab9d222c9cbbd9f408ac2ff525e
+#11 exporting manifest list sha256:831f4c2b84d7c027c4d86390e3fa78336918dab9d222c9cbbd9f408ac2ff525e 0.0s done
+#11 naming to docker.io/library/barbershift:s13-pruebas done
+#11 unpacking to docker.io/library/barbershift:s13-pruebas
+#11 unpacking to docker.io/library/barbershift:s13-pruebas 2.1s done
+#11 DONE 7.4s

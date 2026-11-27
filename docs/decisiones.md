@@ -299,3 +299,35 @@ Referencias: [GRANT PostgreSQL 16](https://www.postgresql.org/docs/16/sql-grant.
 Validación del conjunto S12: CORS, ráfaga, colección completa con el usuario restringido, arranque después de down -v sobre el volumen descartable de esta tarea y go test -race ./... con PostgreSQL. Salidas en docs/taller12; realizadas en el equipo de Erick, con Codex. Los commits de integración del compañero deben declarar su intervención y cualquier verificación adicional sin atribuirle estas ejecuciones.
 
 Referencias de las defensas: [httprate](https://github.com/go-chi/httprate), [resolución de IP de chi](https://pkg.go.dev/github.com/go-chi/chi/v5/middleware) y [CORS de chi](https://github.com/go-chi/cors).
+
+## Semana 13 · los avisos en tiempo real
+
+### D1 · Por qué WebSocket y no SSE ni sondeo
+
+Barbershift avisa a la persona que creó un turno cuando cambia su estado, desde
+el servidor hacia el cliente. El sondeo dejaría un retraso de hasta el intervalo
+elegido y repetiría consultas aunque nada cambiara. SSE bastaría para este flujo
+unidireccional, pero el hito exige WebSocket y también se contempla un cliente
+móvil o de escritorio. A cambio mantenemos conexiones y memoria por usuario,
+revisamos origen y sesión y debemos tratar conexiones lentas o interrumpidas.
+
+### D2 · Quién recibe cada aviso
+
+La llave de `Avisos` es el ID de usuario del JWT. El manejador de creación toma
+ese mismo ID de la sesión y lo guarda en `Turno.UsuarioID`; no usa el nombre de
+la visita como identidad ni acepta un dueño del cuerpo. Tras confirmar el cambio
+de estado, el servicio avisa a ese ID. Cada conexión tiene un canal acotado: si
+está lleno se pierde el aviso. El mapa vive en memoria, de modo que dos copias
+de la API no comparten avisos; haría falta un mecanismo compartido para eso.
+Los turnos anteriores sin dueño no generan avisos individuales.
+
+### D3 · El token en la dirección
+
+La API del navegador no permite poner `Authorization` en el constructor
+WebSocket. `/ws` queda fuera del guardia de cabecera y valida el JWT antes de
+aceptar la conexión. El origen restringe qué página web puede conectarse, pero
+no reemplaza la sesión: un cliente no navegador puede elegir sus cabeceras.
+`middleware.Registro` escribe `r.URL.Path`, no la consulta; otros proxies o
+registros podrían guardar el token de la URL. No se suben tokens a Git. La
+sesión se valida al conectar; si vence después, la conexión actual no se cierra
+automáticamente. Para producción habría que definir su cierre o renovación.

@@ -1,0 +1,10 @@
+?   	sistema-barberia	[no test files]
+?   	sistema-barberia/demo/avisos	[no test files]
+ok  	sistema-barberia/internal/config	1.015s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/migracion	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+ok  	sistema-barberia/internal/servidor	10.687s
+ok  	sistema-barberia/internal/sesion	1.027s
+ok  	sistema-barberia/internal/turnos	1.030s
+?   	sistema-barberia/internal/turnos/filas	[no test files]

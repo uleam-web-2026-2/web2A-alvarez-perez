@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dos sesiones de avisos</title>
+  <style>
+    body { margin: 0; font: 16px system-ui, sans-serif; color: #1d1b33; background: #f4f3fb; }
+    h1 { font-size: 20px; margin: 12px 20px; }
+    main { display: flex; gap: 12px; padding: 0 12px 12px; height: calc(100vh - 58px); }
+    iframe { flex: 1; width: 0; height: 100%; background: white; border: 1px solid #b9b6d3; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Prueba de avisos con dos sesiones independientes</h1>
+  <main>
+    <iframe src="index.html" title="Primera sesión"></iframe>
+    <iframe src="index.html" title="Segunda sesión"></iframe>
+  </main>
+</body>
+</html>

@@ -51,6 +51,15 @@ func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 		return Turno{}, err
 	}
 	err := s.repo.Crear(ctx, &t)
+	if err == nil && s.avisos != nil {
+		if a, ok := s.avisos.(AvisadorNuevos); ok {
+			var creador uint
+			if t.UsuarioID != nil {
+				creador = *t.UsuarioID
+			}
+			a.AvisarNuevo(creador, Aviso{Tipo: "turno_nuevo", ID: t.ID})
+		}
+	}
 	return t, err
 }
 

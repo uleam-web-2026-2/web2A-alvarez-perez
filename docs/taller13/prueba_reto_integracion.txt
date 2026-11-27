@@ -1,0 +1,5 @@
+Turno creado: 7
+Luis: [{"tipo":"turno_nuevo","id":7}]
+Mario: [{"tipo":"turno_nuevo","id":7}]
+Eva: []
+PASS: dos profesionales recibieron el aviso, la clienta no.

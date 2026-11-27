@@ -331,3 +331,15 @@ no reemplaza la sesión: un cliente no navegador puede elegir sus cabeceras.
 registros podrían guardar el token de la URL. No se suben tokens a Git. La
 sesión se valida al conectar; si vence después, la conexión actual no se cierra
 automáticamente. Para producción habría que definir su cierre o renovación.
+
+## Semana 13 · reto: lo nuevo, al negocio
+
+### D4 · Cómo sabe a quién avisar
+
+Cada conexión se registra con el ID y el rol del JWT verificado. Cuando se
+guarda un turno, el servicio emite un evento de negocio con el ID del creador,
+sin decidir qué rol lo recibe. El adaptador `Avisos` elige las conexiones del
+rol profesional y excluye todas las del creador, incluso si este es profesional;
+no envía el aviso al rol cliente para que lo filtre. Como el rol queda asociado
+al conectar, un cambio de rol no se refleja en esa conexión hasta volver a
+conectar; en producción se necesitaría invalidación o revalidación explícita.

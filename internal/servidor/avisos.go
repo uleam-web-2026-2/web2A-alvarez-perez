@@ -17,21 +17,21 @@ type Avisos struct {
 	tokens  *sesion.Tokens
 	origen  string
 	mu      sync.Mutex
-	canales map[uint]map[chan turnos.Aviso]struct{}
+	canales map[uint]map[chan turnos.Aviso]string
 }
 
 func NuevosAvisos(tokens *sesion.Tokens, origen string) *Avisos {
-	return &Avisos{tokens: tokens, origen: origen, canales: make(map[uint]map[chan turnos.Aviso]struct{})}
+	return &Avisos{tokens: tokens, origen: origen, canales: make(map[uint]map[chan turnos.Aviso]string)}
 }
 
-func (a *Avisos) suscribir(id uint) chan turnos.Aviso {
+func (a *Avisos) suscribir(id uint, rol string) chan turnos.Aviso {
 	c := make(chan turnos.Aviso, 8)
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.canales[id] == nil {
-		a.canales[id] = make(map[chan turnos.Aviso]struct{})
+		a.canales[id] = make(map[chan turnos.Aviso]string)
 	}
-	a.canales[id][c] = struct{}{}
+	a.canales[id][c] = rol
 	return c
 }
 
@@ -55,6 +55,25 @@ func (a *Avisos) Enviar(id uint, aviso turnos.Aviso) {
 	}
 }
 
+// AvisarNuevo decide el destinatario aquí, sin filtrar en el navegador.
+func (a *Avisos) AvisarNuevo(creador uint, aviso turnos.Aviso) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for id, conexiones := range a.canales {
+		if id == creador {
+			continue
+		}
+		for c, rol := range conexiones {
+			if rol == sesion.RolProfesional {
+				select {
+				case c <- aviso:
+				default:
+				}
+			}
+		}
+	}
+}
+
 func (a *Avisos) Conectar(w http.ResponseWriter, r *http.Request) {
 	s, err := a.tokens.Leer(r.URL.Query().Get("token"))
 	if err != nil || s.UsuarioID == 0 {
@@ -65,7 +84,7 @@ func (a *Avisos) Conectar(w http.ResponseWriter, r *http.Request) {
 		respuesta.Error(w, http.StatusForbidden, "origen_no_permitido", "Origen no permitido")
 		return
 	}
-	canal := a.suscribir(s.UsuarioID)
+	canal := a.suscribir(s.UsuarioID, s.Rol)
 	defer a.quitar(s.UsuarioID, canal)
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: []string{a.origen}})
 	if err != nil {

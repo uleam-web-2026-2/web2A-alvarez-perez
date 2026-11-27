@@ -10,3 +10,8 @@ type Aviso struct {
 type Avisador interface {
 	Enviar(usuarioID uint, aviso Aviso)
 }
+
+// AvisadorNuevos expresa un evento del negocio sin conocer roles ni transporte.
+type AvisadorNuevos interface {
+	AvisarNuevo(creador uint, aviso Aviso)
+}

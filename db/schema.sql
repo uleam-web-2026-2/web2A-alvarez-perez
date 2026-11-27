@@ -1,6 +1,7 @@
 -- Esquema para sqlc; las tablas las sigue creando GORM con AutoMigrate.
 CREATE TABLE turnos (
     id bigserial PRIMARY KEY,
+    usuario_id bigint,
     profesional_id bigint NOT NULL,
     cliente_id bigint,
     cliente text NOT NULL,

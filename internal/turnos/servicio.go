@@ -7,9 +7,15 @@ import (
 	"time"
 )
 
-type Servicio struct{ repo Repositorio }
+type Servicio struct {
+	repo   Repositorio
+	avisos Avisador
+}
 
 func NuevoServicio(repo Repositorio) *Servicio { return &Servicio{repo: repo} }
+
+// AvisarCon se configura antes de atender peticiones.
+func (s *Servicio) AvisarCon(a Avisador) { s.avisos = a }
 
 func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 	t.ID, t.AvisadoEn = 0, nil
@@ -99,7 +105,7 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 	if !estadoValido(estado) {
 		return Turno{}, regla("estado_invalido", "Estado no permitido: "+estado)
 	}
-	return s.repo.Modificar(ctx, id, func(t *Turno) error {
+	t, err := s.repo.Modificar(ctx, id, func(t *Turno) error {
 		if !transicionPermitida(t.Estado, estado) {
 			return regla("transicion_prohibida", "De "+t.Estado+" no se puede pasar a "+estado)
 		}
@@ -110,6 +116,10 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 		}
 		return nil
 	})
+	if err == nil && t.UsuarioID != nil && s.avisos != nil {
+		s.avisos.Enviar(*t.UsuarioID, Aviso{Tipo: "estado_cambiado", ID: t.ID, Estado: t.Estado})
+	}
+	return t, err
 }
 
 func (s *Servicio) Borrar(ctx context.Context, id uint) error {

@@ -5,6 +5,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"net/http"
 	"sistema-barberia/internal/respuesta"
+	"sistema-barberia/internal/sesion"
 	"strconv"
 )
 
@@ -35,7 +36,12 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 	if !respuesta.LeerJSONPermisivo(w, r, &datos) {
 		return
 	}
-	t, err := m.Servicio.Crear(r.Context(), datos.entidad())
+	nuevo := datos.entidad()
+	if s, ok := sesion.De(r); ok {
+		id := s.UsuarioID
+		nuevo.UsuarioID = &id
+	}
+	t, err := m.Servicio.Crear(r.Context(), nuevo)
 	if err != nil {
 		responderError(w, err)
 		return

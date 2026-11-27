@@ -28,6 +28,10 @@ func NuevoRepositorioSQLC(db *gorm.DB) (*RepositorioSQLC, error) {
 
 func turnoDeFila(f filas.Turno) Turno {
 	t := Turno{ID: uint(f.ID), ProfesionalID: uint(f.ProfesionalID), Cliente: f.Cliente, Servicio: f.Servicio, Estado: f.Estado, Canal: f.Canal, HoraSolicitud: f.HoraSolicitud}
+	if f.UsuarioID.Valid {
+		id := uint(f.UsuarioID.Int64)
+		t.UsuarioID = &id
+	}
 	if f.ClienteID.Valid {
 		id := uint(f.ClienteID.Int64)
 		t.ClienteID = &id

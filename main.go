@@ -26,7 +26,7 @@ func main() {
 	}
 	if *migrar {
 		_ = godotenv.Load()
-		err := migracion.Ejecutar(os.Getenv("DATABASE_URL"), os.Getenv("CLAVE_DEMO_ANA"), os.Getenv("CLAVE_DEMO_LUIS"), *reset, *permisos)
+		err := migracion.Ejecutar(os.Getenv("DATABASE_URL"), os.Getenv("CLAVE_DEMO_ANA"), os.Getenv("CLAVE_DEMO_LUIS"), os.Getenv("CLAVE_DEMO_EVA"), *reset, *permisos)
 		if err != nil {
 			log.Fatal("migración: ", err)
 		}

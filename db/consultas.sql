@@ -1,9 +1,9 @@
 -- name: BuscarTurno :one
-SELECT id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
+SELECT id, usuario_id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
 FROM turnos WHERE id = $1;
 
 -- name: BloquearTurno :one
-SELECT id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
+SELECT id, usuario_id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
 FROM turnos WHERE id = $1 FOR UPDATE;
 
 -- name: GuardarTurno :execrows

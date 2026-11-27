@@ -11,7 +11,7 @@ import (
 )
 
 const bloquearTurno = `-- name: BloquearTurno :one
-SELECT id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
+SELECT id, usuario_id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
 FROM turnos WHERE id = $1 FOR UPDATE
 `
 
@@ -20,6 +20,7 @@ func (q *Queries) BloquearTurno(ctx context.Context, id int64) (Turno, error) {
 	var i Turno
 	err := row.Scan(
 		&i.ID,
+		&i.UsuarioID,
 		&i.ProfesionalID,
 		&i.ClienteID,
 		&i.Cliente,
@@ -33,7 +34,7 @@ func (q *Queries) BloquearTurno(ctx context.Context, id int64) (Turno, error) {
 }
 
 const buscarTurno = `-- name: BuscarTurno :one
-SELECT id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
+SELECT id, usuario_id, profesional_id, cliente_id, cliente, servicio, estado, canal, hora_solicitud, avisado_en
 FROM turnos WHERE id = $1
 `
 
@@ -42,6 +43,7 @@ func (q *Queries) BuscarTurno(ctx context.Context, id int64) (Turno, error) {
 	var i Turno
 	err := row.Scan(
 		&i.ID,
+		&i.UsuarioID,
 		&i.ProfesionalID,
 		&i.ClienteID,
 		&i.Cliente,

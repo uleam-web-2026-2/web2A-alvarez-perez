@@ -57,7 +57,7 @@ func basePrueba(t *testing.T) *gorm.DB {
 	if err := turnos.Sembrar(db); err != nil {
 		t.Fatal(err)
 	}
-	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026"); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026", "eva"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	return db
@@ -117,9 +117,17 @@ func TestIntegracionPostgres(t *testing.T) {
 	comprobar("GET", "/turnos", ana, "", 200)
 	comprobar("GET", "/turnos", ana+"alterado", "", 401)
 	antes := time.Now().UTC()
-	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"estado":"finalizado","hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
+	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"usuario_id":999,"estado":"finalizado","hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
 	if nuevo.ID == 999 || nuevo.Estado != "solicitado" || nuevo.Cliente != "Ana" || nuevo.AvisadoEn != nil || nuevo.HoraSolicitud.Before(antes) {
 		t.Fatalf("alta incorrecta: %+v", nuevo)
+	}
+	var cuentaAna sesion.Usuario
+	if err := db.Where("nombre = ?", "ana").First(&cuentaAna).Error; err != nil {
+		t.Fatal(err)
+	}
+	guardado, err := repo.Obtener(context.Background(), nuevo.ID)
+	if err != nil || guardado.UsuarioID == nil || *guardado.UsuarioID != cuentaAna.ID {
+		t.Fatalf("el dueño debe venir de la sesión: %+v, %v", guardado, err)
 	}
 	ruta := fmt.Sprintf("/turnos/%d", nuevo.ID)
 	comprobar("PATCH", ruta, ana, `{"estado":"en_cola"}`, 403)
@@ -189,7 +197,7 @@ func TestIntegracionPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	hash := u.ClaveHash
-	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026"); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026", "eva"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.First(&u, u.ID).Error; err != nil {

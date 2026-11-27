@@ -22,7 +22,7 @@ type Usuario struct {
 	ClaveHash string `json:"-"`
 }
 
-func Sembrar(db *gorm.DB, claveAna, claveLuis string) error {
+func Sembrar(db *gorm.DB, claveAna, claveLuis, claveEva string) error {
 	ejemplos := []struct {
 		nombre string
 		rol    string
@@ -30,6 +30,7 @@ func Sembrar(db *gorm.DB, claveAna, claveLuis string) error {
 	}{
 		{"ana", RolCliente, claveAna},
 		{"luis", RolProfesional, claveLuis},
+		{"eva", RolCliente, claveEva},
 	}
 	for _, e := range ejemplos {
 		var existente Usuario

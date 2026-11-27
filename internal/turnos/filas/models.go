@@ -11,6 +11,7 @@ import (
 
 type Turno struct {
 	ID            int64
+	UsuarioID     sql.NullInt64
 	ProfesionalID int64
 	ClienteID     sql.NullInt64
 	Cliente       string

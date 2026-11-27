@@ -29,6 +29,7 @@ type Cliente struct {
 
 type Turno struct {
 	ID            uint       `gorm:"primaryKey"`
+	UsuarioID     *uint      `gorm:"index"`
 	ProfesionalID uint       `gorm:"not null;index"`
 	ClienteID     *uint      `gorm:"index"`
 	Cliente       string     `gorm:"not null"`

@@ -18,6 +18,8 @@ info:
 security:
   - sesion: []
 servers:
+  - url: /
+    description: Servidor que publica este contrato
   - url: http://localhost:8083
     description: Servidor local de demostración
 paths:

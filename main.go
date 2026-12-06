@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"flag"
 	"log"
 	"net/http"
@@ -16,17 +17,21 @@ import (
 	"sistema-barberia/internal/turnos"
 )
 
+//go:embed docs/api.html
+var contratoHTML []byte
+
 func main() {
 	migrar := flag.Bool("migrar", false, "crea/actualiza las tablas y siembra; no inicia la API")
 	reset := flag.Bool("reset", false, "con -migrar: borra las tablas antes de crearlas")
 	permisos := flag.Bool("permisos-api", false, "con -migrar: aplica los permisos del rol barbershift_api")
+	sinTurnosDemo := flag.Bool("sin-turnos-demo", false, "con -migrar: carga profesionales y horarios sin clientes ni turnos ficticios")
 	flag.Parse()
-	if (*reset || *permisos) && !*migrar {
-		log.Fatal("-reset y -permisos-api requieren -migrar; la API no administra tablas")
+	if (*reset || *permisos || *sinTurnosDemo) && !*migrar {
+		log.Fatal("las opciones de migración requieren -migrar; la API no administra tablas")
 	}
 	if *migrar {
 		_ = godotenv.Load()
-		err := migracion.Ejecutar(os.Getenv("DATABASE_URL"), os.Getenv("CLAVE_DEMO_ANA"), os.Getenv("CLAVE_DEMO_LUIS"), os.Getenv("CLAVE_DEMO_EVA"), *reset, *permisos)
+		err := migracion.Ejecutar(os.Getenv("DATABASE_URL"), os.Getenv("CLAVE_DEMO_ANA"), os.Getenv("CLAVE_DEMO_LUIS"), os.Getenv("CLAVE_DEMO_EVA"), *reset, *permisos, *sinTurnosDemo)
 		if err != nil {
 			log.Fatal("migración: ", err)
 		}
@@ -47,7 +52,13 @@ func main() {
 	if err != nil {
 		log.Fatal("conexión sqlc: ", err)
 	}
-	r := servidor.NuevoConRepositorio(db, cfg.ClaveFirma, repo)
+	r := servidor.NuevoConOpciones(db, cfg.ClaveFirma, repo, servidor.Opciones{
+		OrigenesPermitidos: cfg.OrigenesPermitidos,
+		HostPublicoMCP:     cfg.HostPublicoMCP,
+		CabeceraIP:         cfg.CabeceraIP,
+		ProxiesConfiables:  cfg.ProxiesConfiables,
+		ContratoHTML:       contratoHTML,
+	})
 	servidor := &http.Server{
 		Addr:         ":" + cfg.Puerto,
 		Handler:      r,

@@ -14,7 +14,7 @@ import (
 //go:embed permisos_api.sql
 var permisosAPI string
 
-func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) error {
+func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos, sinTurnosDemo bool) error {
 	if dsn == "" {
 		return fmt.Errorf("falta DATABASE_URL para el usuario migrador")
 	}
@@ -37,7 +37,11 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) e
 		if err := tx.AutoMigrate(&turnos.Profesional{}, &turnos.Cliente{}, &turnos.Horario{}, &turnos.Turno{}, &sesion.Usuario{}); err != nil {
 			return err
 		}
-		if err := turnos.Sembrar(tx); err != nil {
+		sembrar := turnos.Sembrar
+		if sinTurnosDemo {
+			sembrar = turnos.SembrarCatalogo
+		}
+		if err := sembrar(tx); err != nil {
 			return err
 		}
 		if err := sesion.Sembrar(tx, claveAna, claveLuis, claveEva); err != nil {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -14,6 +15,12 @@ import (
 // Manejador es la ruta /mcp: el guardia del SDK (RequireBearerToken) con
 // el mismo token de la API, y el transporte Streamable HTTP.
 func Manejador(srv *mcp.Server, tokens *sesion.Tokens) http.Handler {
+	return ManejadorConHost(srv, tokens, "")
+}
+
+// ManejadorConHost permite un nombre público fijo detrás de un proxy local.
+// Cuando se configura, ese nombre reemplaza la comprobación de host del SDK.
+func ManejadorConHost(srv *mcp.Server, tokens *sesion.Tokens, host string) http.Handler {
 	verificar := func(_ context.Context, token string, _ *http.Request) (*auth.TokenInfo, error) {
 		s, err := tokens.Leer(token) // la misma firma y el mismo vencimiento que la API
 		if err != nil || s.UsuarioID == 0 || (s.Rol != sesion.RolCliente && s.Rol != sesion.RolProfesional) {
@@ -33,10 +40,22 @@ func Manejador(srv *mcp.Server, tokens *sesion.Tokens) http.Handler {
 			// y se atiende sola. Si Render reinicia el servicio, nada se pierde.
 			Stateless: true,
 			// Respuesta JSON dentro del transporte Streamable HTTP, sin SSE persistente.
-			JSONResponse:        true,
-			MaxRequestBodyBytes: 64 << 10,
+			JSONResponse:               true,
+			MaxRequestBodyBytes:        64 << 10,
+			DisableLocalhostProtection: host != "",
 		})
-	return http.NewCrossOriginProtection().Handler(tokenEnLaDireccion(guardia(transporte)))
+	siguiente := http.NewCrossOriginProtection().Handler(tokenEnLaDireccion(guardia(transporte)))
+	if host == "" {
+		return siguiente
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Se evalúa Host, sin leer X-Forwarded-Host de la petición.
+		if !strings.EqualFold(r.Host, host) {
+			http.Error(w, "Host MCP no permitido", http.StatusForbidden)
+			return
+		}
+		siguiente.ServeHTTP(w, r)
+	})
 }
 
 // tokenEnLaDireccion acepta también …/mcp?token=<token>, porque el plan

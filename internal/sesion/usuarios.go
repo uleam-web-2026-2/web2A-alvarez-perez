@@ -16,10 +16,12 @@ const (
 )
 
 type Usuario struct {
-	ID        uint   `json:"id"`
-	Nombre    string `json:"nombre" gorm:"uniqueIndex"`
-	Rol       string `json:"rol"`
-	ClaveHash string `json:"-"`
+	Origen         string `json:"-"`
+	AceptaContacto bool   `json:"-"`
+	ID             uint   `json:"id"`
+	Nombre         string `json:"nombre" gorm:"uniqueIndex"`
+	Rol            string `json:"rol"`
+	ClaveHash      string `json:"-"`
 }
 
 func Sembrar(db *gorm.DB, claveAna, claveLuis, claveEva string) error {

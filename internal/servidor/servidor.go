@@ -43,6 +43,8 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	login := &sesion.Manejador{DB: db, Tokens: tokens}
 	// Cuenta también los accesos correctos; no limita las demás rutas.
 	r.With(httprate.LimitBy(5, time.Minute, porIP)).Post("/login", login.Login)
+	r.With(httprate.LimitBy(5, time.Minute, porIP)).Post("/registro", login.Registro)
+	r.With(tokens.Autenticar).Get("/sesion", login.Actual)
 	servicio := turnos.NuevoServicio(repo)
 	avisos := NuevosAvisos(tokens, origenFront)
 	servicio.AvisarCon(avisos)

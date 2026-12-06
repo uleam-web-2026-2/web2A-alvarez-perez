@@ -3,19 +3,18 @@ info:
   title: Barbershift
   version: 2.0.0
   description: >-
-    API de Barbershift, Hito 2. Una instalación por barbería; orden por hora de
+    API de Barbershift, base del Hito 3. Una instalación por barbería; orden por hora de
     solicitud e id.
 
     Los turnos requieren JWT y PATCH exige rol profesional. Los perfiles y el login son públicos.
 
     PUT corrige nombre y servicio antes de iniciar atención; solo PATCH cambia estados.
 
-    Los permisos actuales son por rol, sin restringir la propiedad de cada turno.
+    Los clientes solo consultan y gestionan sus turnos; el profesional gestiona todos.
 
-    Las operaciones marcadas (plan) describen consultas futuras: no están implementadas y hoy responden 404.
+    Las rutas de clientes y horarios están implementadas.
 
-    Usuario es una cuenta interna de acceso con id, nombre y rol; su hash de clave
-    nunca se expone. No existe una ruta pública de consulta o modificación de usuarios.
+    Usuario es una cuenta interna de acceso con id, nombre y rol; su hash de clave nunca se expone. El registro público solo crea clientes y la consulta de sesión exige JWT.
 security:
   - sesion: []
 servers:
@@ -58,7 +57,9 @@ paths:
     get:
       operationId: listarTurnos
       summary: Lista los turnos
-      description: Devuelve los turnos ordenados por hora_solicitud e id, ambos ascendentes.
+      description: Devuelve los turnos ordenados por hora_solicitud e id, ambos
+        ascendentes. El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos.
       parameters:
         - name: profesional_id
           in: query
@@ -96,6 +97,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "422":
           $ref: "#/components/responses/Error422"
         "500":
@@ -165,10 +168,14 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
           $ref: "#/components/responses/Error500"
+      description: " El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos."
     patch:
       operationId: cambiarEstadoTurno
       summary: Cambia el estado de un turno (solo profesional)
@@ -242,7 +249,8 @@ paths:
       summary: Corrige nombre y servicio antes de la atención
       description: "Solo admite cliente y servicio. No requiere estado: si se envía,
         responde 400. No cambia profesional, cliente_id, canal ni fechas.
-        Rechaza turnos en atención o cerrados con 422."
+        Rechaza turnos en atención o cerrados con 422. El cliente solo accede a
+        sus turnos; el profesional puede gestionar todos."
       requestBody:
         required: true
         content:
@@ -260,6 +268,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "422":
@@ -270,7 +280,8 @@ paths:
       operationId: borrarTurno
       summary: Borra una solicitud o un turno cancelado
       description: Requiere sesión de cliente o profesional. Solo permite solicitado o
-        cancelado.
+        cancelado. El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos.
       responses:
         "200":
           description: Turno eliminado.
@@ -296,6 +307,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "422":
@@ -348,7 +361,8 @@ paths:
         "401":
           $ref: "#/components/responses/Error401"
         "429":
-          description: Se superaron cinco solicitudes de login por minuto por IP de conexión.
+          description: Se superaron cinco solicitudes de login por minuto por IP de
+            conexión.
           headers:
             Retry-After:
               description: Segundos que debe esperar antes de reintentar.
@@ -376,14 +390,12 @@ paths:
                 $ref: "#/components/schemas/ErrorSesion"
   /clientes:
     get:
-      operationId: listarClientesPlan
-      summary: Lista clientes registrados (plan)
-      description: "Consulta de catálogo prevista después del Hito 2. No implementada:
-        el servidor actual responde 404 ruta_no_encontrada. Las respuestas
-        siguientes son el contrato futuro."
+      operationId: listarClientes
+      summary: Lista clientes registrados
+      description: Catálogo accesible solo al profesional.
       responses:
         "200":
-          description: Lista futura del catálogo.
+          description: Consulta completada.
           content:
             application/json:
               schema:
@@ -401,20 +413,20 @@ paths:
                       $ref: "#/components/schemas/Cliente"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
           $ref: "#/components/responses/Error500"
   /profesionales/{id}/horarios:
     get:
-      operationId: listarHorariosPlan
-      summary: Lista franjas de un profesional (plan)
-      description: "Consulta de catálogo prevista después del Hito 2. No implementada:
-        el servidor actual responde 404 ruta_no_encontrada. Las respuestas
-        siguientes son el contrato futuro."
+      operationId: listarHorarios
+      summary: Lista franjas de un profesional
+      description: Franjas semanales del profesional para usuarios autenticados.
       responses:
         "200":
-          description: Lista futura del catálogo.
+          description: Consulta completada.
           content:
             application/json:
               schema:
@@ -432,6 +444,8 @@ paths:
                       $ref: "#/components/schemas/Horario"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
@@ -443,6 +457,98 @@ paths:
         schema:
           type: integer
           minimum: 1
+  /registro:
+    post:
+      operationId: registrarCliente
+      summary: Crea una cuenta de cliente
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - usuario
+                - clave
+              properties:
+                usuario:
+                  type: string
+                  pattern: ^[a-z0-9_]{3,40}$
+                clave:
+                  type: string
+                  format: password
+                  minLength: 8
+                  maxLength: 72
+                  description: Entre 8 y 72 bytes UTF-8.
+                origen:
+                  type: string
+                  maxLength: 50
+                acepta_contacto:
+                  type: boolean
+                  default: false
+            example:
+              usuario: visitante
+              clave: ejemplo-local-2026
+              origen: instagram
+              acepta_contacto: false
+      responses:
+        "201":
+          description: Cuenta creada. Inicie sesión mediante POST /login.
+          content:
+            application/json:
+              schema: &a1
+                type: object
+                required:
+                  - ok
+                  - datos
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  datos:
+                    type: object
+                    required:
+                      - id
+                      - usuario
+                      - rol
+                    properties:
+                      id:
+                        type: integer
+                      usuario:
+                        type: string
+                      rol:
+                        type: string
+                        enum:
+                          - cliente
+                          - profesional
+        "400":
+          $ref: "#/components/responses/Error400"
+        "409":
+          description: El usuario ya existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          description: Demasiados intentos de registro.
+        "500":
+          description: No se pudo crear la cuenta.
+  /sesion:
+    get:
+      operationId: consultarSesion
+      summary: Identidad de la sesión autenticada
+      responses:
+        "200":
+          description: Identidad del usuario.
+          content:
+            application/json:
+              schema: *a1
+        "401":
+          $ref: "#/components/responses/Error401"
 components:
   securitySchemes:
     sesion:
@@ -532,8 +638,8 @@ components:
         - profesional_id
         - cliente
         - servicio
-      description: Profesional, nombre y servicio obligatorios. El servidor ignora
-        las propiedades ajenas a este DTO, incluidos id, estado y fechas.
+      description: Profesional, nombre y servicio obligatorios. El servidor ignora las
+        propiedades ajenas a este DTO, incluidos id, estado y fechas.
       properties:
         profesional_id:
           type: integer

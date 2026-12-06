@@ -5,11 +5,13 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net"
 	"net/http/httptrace"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"time"
 )
 
@@ -62,6 +64,23 @@ func motivoTransporteGemini(err error) string {
 	var ne net.Error
 	if errors.As(err, &ne) && ne.Timeout() {
 		return "tiempo_agotado"
+	}
+	detalle := strings.ToLower(err.Error())
+	switch {
+	case strings.Contains(detalle, "malformed http response") || strings.Contains(detalle, "malformed http status"):
+		return "respuesta_http_malformada"
+	case strings.Contains(detalle, "malformed http version"):
+		return "version_http_malformada"
+	case strings.Contains(detalle, "server gave http response to https client"):
+		return "respuesta_sin_tls"
+	case strings.Contains(detalle, "malformed mime header") || strings.Contains(detalle, "invalid header"):
+		return "encabezado_http_invalido"
+	case errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF):
+		return "respuesta_interrumpida"
+	case errors.Is(err, syscall.ECONNRESET):
+		return "conexion_reiniciada"
+	case strings.Contains(detalle, "http2"):
+		return "protocolo_http2"
 	}
 	return "transporte"
 }

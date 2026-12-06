@@ -9,10 +9,25 @@ import (
 	"io"
 	"net/http"
 	"strings"
- "time"
+	"time"
 )
 
 const geminiURL = "https://generativelanguage.googleapis.com/v1beta/models/"
+
+// Usa un transporte propio para que la configuración de Gemini no afecte otras rutas.
+var clienteGemini = nuevoClienteGemini()
+
+func nuevoClienteGemini() *http.Client {
+	transporte := http.DefaultTransport.(*http.Transport).Clone()
+	// Render agotaba el tiempo después de enviar la solicitud. Conserva TLS
+	// y fuerza HTTP/1.1 solo en el tráfico saliente hacia Gemini.
+	transporte.Protocols = new(http.Protocols)
+	transporte.Protocols.SetHTTP1(true)
+	return &http.Client{Transport: transporte, CheckRedirect: func(*http.Request, []*http.Request) error {
+		// Una redirección no debe reenviar x-goog-api-key a otro destino.
+		return http.ErrUseLastResponse
+	}}
+}
 
 type Gemini struct {
 	Clave  string
@@ -54,8 +69,8 @@ func (g Gemini) Completar(ctx context.Context, instrucciones, texto string) (str
 		return "", err
 	}
 	inicio := time.Now()
- ctx, fase := trazarGemini(ctx)
- req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+modelo+":generateContent", bytes.NewReader(cuerpo))
+	ctx, fase := trazarGemini(ctx)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+modelo+":generateContent", bytes.NewReader(cuerpo))
 	if err != nil {
 		return "", err
 	}
@@ -63,23 +78,23 @@ func (g Gemini) Completar(ctx context.Context, instrucciones, texto string) (str
 	req.Header.Set("x-goog-api-key", g.Clave)
 	cliente := g.HTTP
 	if cliente == nil {
-		cliente = http.DefaultClient
+		cliente = clienteGemini
 	}
 	resp, err := cliente.Do(req)
 	if err != nil {
- registrarFalloGemini(inicio,fase,motivoTransporteGemini(err))
+		registrarFalloGemini(inicio, fase, motivoTransporteGemini(err))
 		return "", err
 	}
 	defer resp.Body.Close()
 	contenido, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
- registrarFalloGemini(inicio,fase,motivoTransporteGemini(err),"http_proveedor",resp.StatusCode)
+		registrarFalloGemini(inicio, fase, motivoTransporteGemini(err), "http_proveedor", resp.StatusCode)
 		return "", err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		estado,motivo := errorHTTPGemini(contenido)
- registrarFalloGemini(inicio,fase,motivo,"http_proveedor",resp.StatusCode,"estado_google",estado)
- return "", fmt.Errorf("Gemini respondió HTTP %d", resp.StatusCode)
+		estado, motivo := errorHTTPGemini(contenido)
+		registrarFalloGemini(inicio, fase, motivo, "http_proveedor", resp.StatusCode, "estado_google", estado)
+		return "", fmt.Errorf("Gemini respondió HTTP %d", resp.StatusCode)
 	}
 	var salida struct {
 		Candidates []struct {
@@ -91,8 +106,8 @@ func (g Gemini) Completar(ctx context.Context, instrucciones, texto string) (str
 		} `json:"candidates"`
 	}
 	if err := json.Unmarshal(contenido, &salida); err != nil || len(salida.Candidates) == 0 || len(salida.Candidates[0].Content.Parts) == 0 {
-		registrarFalloGemini(inicio,fase,"respuesta_invalida","http_proveedor",resp.StatusCode)
- return "", fmt.Errorf("respuesta Gemini inválida")
+		registrarFalloGemini(inicio, fase, "respuesta_invalida", "http_proveedor", resp.StatusCode)
+		return "", fmt.Errorf("respuesta Gemini inválida")
 	}
 	return salida.Candidates[0].Content.Parts[0].Text, nil
 }

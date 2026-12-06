@@ -29,6 +29,7 @@ type Opciones struct {
 	CabeceraIP         string
 	ProxiesConfiables  []string
 	ContratoHTML       []byte
+	TiempoEsperaIA     time.Duration
 }
 
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
@@ -79,7 +80,7 @@ func NuevoConOpciones(db *gorm.DB, secreto string, repo turnos.Repositorio, opci
 		slog.Info("IA sin configurar", "motivo", err.Error())
 		modelo = nil
 	}
-	transporte.NuevoAsistente(asistente.Nuevo(modelo, catalogoIA{servicio}, 4*time.Second)).Rutas(r, tokens)
+	transporte.NuevoAsistente(asistente.Nuevo(modelo, catalogoIA{servicio}, opciones.TiempoEsperaIA)).Rutas(r, tokens)
 	r.With(tokens.Autenticar).Method(http.MethodPost, "/graphql", reportes.Nuevo(servicio))
 	r.Get("/ws", avisos.Conectar)
 	r.Handle("/mcp", herramientas.ManejadorConHost(herramientas.Nuevo(servicio), tokens, opciones.HostPublicoMCP))

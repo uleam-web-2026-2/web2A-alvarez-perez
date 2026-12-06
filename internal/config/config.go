@@ -17,6 +17,7 @@ type Config struct {
 	DatabaseURL        string
 	Puerto             string
 	TiempoEspera       time.Duration
+	TiempoEsperaIA     time.Duration
 	ClaveFirma         string
 	OrigenesPermitidos []string
 	HostPublicoMCP     string
@@ -71,6 +72,16 @@ func Cargar() (Config, error) {
 	}
 
 	config.TiempoEspera = time.Duration(numero) * time.Second
+	if espera := os.Getenv("TIEMPO_IA_SEGUNDOS"); espera != "" {
+		segundosIA, err := strconv.Atoi(espera)
+		if err != nil || segundosIA < 1 || segundosIA > 10 {
+			return config, fmt.Errorf("TIEMPO_IA_SEGUNDOS debe estar entre 1 y 10")
+		}
+		config.TiempoEsperaIA = time.Duration(segundosIA) * time.Second
+		if config.TiempoEsperaIA+time.Second > config.TiempoEspera {
+			return config, fmt.Errorf("TIEMPO_ESPERA_SEGUNDOS debe dejar al menos un segundo después de TIEMPO_IA_SEGUNDOS")
+		}
+	}
 	return config, nil
 }
 

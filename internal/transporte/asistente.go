@@ -2,6 +2,7 @@
 package transporte
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -69,7 +70,14 @@ func (a *Asistente) interpretar(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, asistente.ErrFraseInvalida), errors.Is(err, asistente.ErrNoEntendio):
 		respuesta.Error(w, http.StatusUnprocessableEntity, "eleccion_no_interpretada", "No pude identificar una elección. Puedes elegir profesional y servicio manualmente")
 	case errors.Is(err, asistente.ErrNoDisponible):
-		slog.Warn("sugerencia IA no disponible", "usuario_id", s.UsuarioID, "resultado", "error")
+		motivo := "proveedor"
+		if errors.Is(err, context.DeadlineExceeded) {
+			motivo = "tiempo_agotado"
+		}
+		if errors.Is(err, context.Canceled) {
+			motivo = "cancelado"
+		}
+		slog.Warn("sugerencia IA no disponible", "usuario_id", s.UsuarioID, "resultado", "error", "motivo", motivo)
 		respuesta.Error(w, http.StatusServiceUnavailable, "ia_no_disponible", "La sugerencia no está disponible ahora. Puedes continuar con la selección manual")
 	case err != nil:
 		slog.Error("falló la sugerencia", "usuario_id", s.UsuarioID, "resultado", "error")

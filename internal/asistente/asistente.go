@@ -50,9 +50,10 @@ type Servicio struct {
 }
 
 func Nuevo(modelo Modelo, catalogo Catalogo, espera time.Duration) *Servicio {
-	if espera <= 0 || espera > 4*time.Second {
+	if espera <= 0 {
 		espera = 4 * time.Second
 	}
+	espera = min(espera, 10*time.Second)
 	return &Servicio{modelo: modelo, catalogo: catalogo, espera: espera, reloj: time.Now}
 }
 
@@ -83,7 +84,7 @@ func (s *Servicio) Interpretar(ctx context.Context, frase string) (Sugerencia, e
 	}
 	texto, err := s.modelo.Completar(ctx, inst, frase)
 	if err != nil {
-		return Sugerencia{}, fmt.Errorf("%w: %v", ErrNoDisponible, err)
+		return Sugerencia{}, fmt.Errorf("%w: %w", ErrNoDisponible, err)
 	}
 	var r Sugerencia
 	dec := json.NewDecoder(strings.NewReader(texto))

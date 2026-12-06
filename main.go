@@ -58,6 +58,7 @@ func main() {
 		CabeceraIP:         cfg.CabeceraIP,
 		ProxiesConfiables:  cfg.ProxiesConfiables,
 		ContratoHTML:       contratoHTML,
+		TiempoEsperaIA:     cfg.TiempoEsperaIA,
 	})
 	servidor := &http.Server{
 		Addr:         ":" + cfg.Puerto,

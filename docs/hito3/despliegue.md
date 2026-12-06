@@ -32,6 +32,8 @@ Publica primero `hito3-despliegue-erick`. En Render, selecciona esa rama del rep
 
 Render asigna `PORT`. `PUERTO` se conserva para ejecuciones locales. La API nunca usa el primer valor de `X-Forwarded-For` como identidad. Sin un proxy configurado el límite de acceso se aplica a la IP de conexión. Si el servicio recibe todo desde un mismo proxy, ese límite puede agrupar usuarios. Comprueba el comportamiento en el despliegue antes de la evaluación.
 
+Para dar más margen al modelo en Render configura `TIEMPO_IA_SEGUNDOS=9` y `TIEMPO_ESPERA_SEGUNDOS=12`. Sin `TIEMPO_IA_SEGUNDOS`, la integración conserva los cuatro segundos del entorno local. El registro `motivo=tiempo_agotado` distingue ese caso de un error genérico del proveedor.
+
 ## Verificar la versión publicada
 
 1. Abre `https://<dominio>/salud` y `https://<dominio>/api.html`. Deben devolver 200 con certificado válido. Comprueba que el deploy corresponde al commit elegido.

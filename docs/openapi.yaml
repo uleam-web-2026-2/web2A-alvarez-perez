@@ -53,6 +53,43 @@ paths:
                 $ref: "#/components/schemas/Error"
         "500":
           $ref: "#/components/responses/Error500"
+  /servicios:
+    get:
+      operationId: listarServicios
+      summary: Lista los servicios y sus precios de demostración
+      security: []
+      responses:
+        "200":
+          description: Catálogo público de servicios. Los importes se expresan en centavos de USD.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - datos
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  datos:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ServicioCatalogo"
+              example:
+                ok: true
+                datos:
+                  - codigo: corte
+                    nombre: Corte
+                    monto_centavos: 1000
+                  - codigo: barba
+                    nombre: Barba
+                    monto_centavos: 500
+                  - codigo: corte_barba
+                    nombre: Corte y barba
+                    monto_centavos: 1400
+        "500":
+          $ref: "#/components/responses/Error500"
   /turnos:
     get:
       operationId: listarTurnos
@@ -755,6 +792,22 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Horario"
+    ServicioCatalogo:
+      type: object
+      additionalProperties: false
+      required:
+        - codigo
+        - nombre
+        - monto_centavos
+      properties:
+        codigo:
+          type: string
+          enum: [corte, barba, corte_barba]
+        nombre:
+          type: string
+        monto_centavos:
+          type: integer
+          minimum: 0
     Cliente:
       type: object
       required:

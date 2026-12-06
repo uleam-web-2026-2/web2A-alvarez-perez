@@ -11,6 +11,7 @@ func (m *Manejador) Rutas(r chi.Router, tokens *sesion.Tokens) {
 		panic("las rutas de turnos requieren Tokens")
 	}
 	r.Get("/profesionales", m.listarProfesionales)
+	r.Get("/servicios", m.listarServicios)
 	conSesion := r.With(tokens.Autenticar)
 	conSesion.Post("/turnos", m.crear)
 	conSesion.Get("/clientes", m.listarClientes)

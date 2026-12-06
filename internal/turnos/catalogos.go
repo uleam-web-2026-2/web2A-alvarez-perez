@@ -11,6 +11,27 @@ type RepositorioCatalogos interface {
 	Horarios(context.Context, uint) ([]Horario, error)
 }
 
+type ServicioCatalogo struct {
+	Codigo        string `json:"codigo"`
+	Nombre        string `json:"nombre"`
+	MontoCentavos int    `json:"monto_centavos"`
+}
+
+var serviciosCatalogo = []ServicioCatalogo{
+	{Codigo: "corte", Nombre: "Corte", MontoCentavos: 1000},
+	{Codigo: "barba", Nombre: "Barba", MontoCentavos: 500},
+	{Codigo: "corte_barba", Nombre: "Corte y barba", MontoCentavos: 1400},
+}
+
+// ServiciosPublicos devuelve una copia del catálogo compartido con IA.
+func ServiciosPublicos() []ServicioCatalogo {
+	return append([]ServicioCatalogo(nil), serviciosCatalogo...)
+}
+
+func (m *Manejador) listarServicios(w http.ResponseWriter, r *http.Request) {
+	respuesta.Exito(w, http.StatusOK, ServiciosPublicos())
+}
+
 func (s *Servicio) ClientesPara(ctx context.Context, q Quien) ([]Cliente, error) {
 	if q.UsuarioID == 0 || !q.Administra {
 		return nil, ErrSinPermiso

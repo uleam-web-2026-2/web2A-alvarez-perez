@@ -7,11 +7,15 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/go-chi/httprate"
 	"gorm.io/gorm"
+	"log/slog"
 	"net/http"
+	"sistema-barberia/internal/asistente"
 	"sistema-barberia/internal/herramientas"
 	"sistema-barberia/internal/middleware"
+	"sistema-barberia/internal/modelos"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
+	"sistema-barberia/internal/transporte"
 	"sistema-barberia/internal/turnos"
 	"time"
 )
@@ -50,6 +54,12 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	avisos := NuevosAvisos(tokens, origenFront)
 	servicio.AvisarCon(avisos)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
+	modelo, err := modelos.Elegir()
+	if err != nil {
+		slog.Info("IA sin configurar", "motivo", err.Error())
+		modelo = nil
+	}
+	transporte.NuevoAsistente(asistente.Nuevo(modelo, catalogoIA{servicio}, 4*time.Second)).Rutas(r, tokens)
 	r.Get("/ws", avisos.Conectar)
 	r.Handle("/mcp", herramientas.Manejador(herramientas.Nuevo(servicio), tokens))
 	r.Get("/salud", func(w http.ResponseWriter, r *http.Request) {

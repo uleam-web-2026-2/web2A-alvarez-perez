@@ -40,6 +40,13 @@ services:
         host=db port=5432 user=barbershift_api
         password=${API_DB_PASSWORD:?Define API_DB_PASSWORD en .env}
         dbname=${POSTGRES_DB:?Define POSTGRES_DB en .env} sslmode=disable
+      PROVEEDOR_IA: ${PROVEEDOR_IA:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-}
+      GEMINI_URL: ${GEMINI_URL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODELO: ${GROQ_MODELO:-}
+      GROQ_URL: ${GROQ_URL:-}
       PUERTO: ${PUERTO:-8083}
       TIEMPO_ESPERA_SEGUNDOS: ${TIEMPO_ESPERA_SEGUNDOS:-5}
       CLAVE_FIRMA: ${CLAVE_FIRMA:?Define CLAVE_FIRMA en .env}

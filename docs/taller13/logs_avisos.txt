@@ -1,0 +1,9 @@
+api-1  | 2026/11/27 01:26:09 Servidor ejecutándose en http://localhost:18086
+api-1  | 2026/11/27 01:29:39 POST /login -> 200 (50.398885ms)
+api-1  | 2026/11/27 03:12:18 POST /login -> 200 (67.942581ms)
+api-1  | 2026/11/27 03:13:06 POST /login -> 200 (47.208396ms)
+api-1  | 2026/11/27 03:13:08 POST /login -> 200 (45.0579ms)
+api-1  | 2026/11/27 03:13:10 GET /profesionales -> 200 (22.62205ms)
+api-1  | 2026/11/27 03:13:12 POST /turnos -> 201 (13.366475ms)
+api-1  | 2026/11/27 03:13:14 PATCH /turnos/3 -> 200 (5.49922ms)
+api-1  | 2026/11/27 03:13:16 PATCH /turnos/3 -> 200 (4.270542ms)

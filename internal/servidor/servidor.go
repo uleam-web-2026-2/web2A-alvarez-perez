@@ -3,16 +3,35 @@ package servidor
 
 import (
 	"github.com/go-chi/chi/v5"
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+	"github.com/go-chi/httprate"
 	"gorm.io/gorm"
 	"net/http"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
 	"sistema-barberia/internal/turnos"
+	"time"
 )
 
+const origenFront = "http://localhost:5173"
+
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
+	return NuevoConRepositorio(db, secreto, turnos.NuevoRepositorio(db))
+}
+
+// NuevoConRepositorio permite elegir el adaptador en la composición.
+func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) http.Handler {
 	r := chi.NewRouter()
+	// Primero: OPTIONS no exige token y no llega a los manejadores.
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins: []string{origenFront},
+		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+		AllowedHeaders: []string{"Authorization", "Content-Type"},
+		MaxAge:         300,
+	}))
+	r.Use(chimiddleware.ClientIPFromRemoteAddr)
 	r.Use(middleware.Registro, middleware.Recuperacion)
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		respuesta.Error(w, http.StatusNotFound, "ruta_no_encontrada", "La ruta no existe")
@@ -22,8 +41,17 @@ func Nuevo(db *gorm.DB, secreto string) http.Handler {
 	})
 	tokens := sesion.NuevosTokens(secreto)
 	login := &sesion.Manejador{DB: db, Tokens: tokens}
-	r.Post("/login", login.Login)
-	servicio := turnos.NuevoServicio(turnos.NuevoRepositorio(db))
+	// Cuenta también los accesos correctos; no limita las demás rutas.
+	r.With(httprate.LimitBy(5, time.Minute, porIP)).Post("/login", login.Login)
+	servicio := turnos.NuevoServicio(repo)
+	avisos := NuevosAvisos(tokens, origenFront)
+	servicio.AvisarCon(avisos)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
+	r.Get("/ws", avisos.Conectar)
 	return r
+}
+
+// La clave proviene de la conexión TCP, nunca de cabeceras escritas por el cliente.
+func porIP(r *http.Request) (string, error) {
+	return httprate.CanonicalizeIP(chimiddleware.GetClientIP(r.Context())), nil
 }

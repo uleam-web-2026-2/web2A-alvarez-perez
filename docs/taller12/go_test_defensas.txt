@@ -1,0 +1,171 @@
+?   	sistema-barberia	[no test files]
+=== RUN   TestCargarSinDatabaseURLFalla
+--- PASS: TestCargarSinDatabaseURLFalla (0.00s)
+PASS
+ok  	sistema-barberia/internal/config	0.479s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/migracion	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+=== RUN   TestCORSPreflightSinToken
+=== RUN   TestCORSPreflightSinToken/GET_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/GET_http://malo.example
+=== RUN   TestCORSPreflightSinToken/GET_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/POST_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/POST_http://malo.example
+=== RUN   TestCORSPreflightSinToken/POST_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/PUT_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/PUT_http://malo.example
+=== RUN   TestCORSPreflightSinToken/PUT_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/PATCH_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/PATCH_http://malo.example
+=== RUN   TestCORSPreflightSinToken/PATCH_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/DELETE_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/DELETE_http://malo.example
+=== RUN   TestCORSPreflightSinToken/DELETE_http://127.0.0.1:5173
+2026/11/19 21:33:19 GET /turnos -> 401 (0s)
+--- PASS: TestCORSPreflightSinToken (0.03s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://127.0.0.1:5173 (0.00s)
+=== RUN   TestLimiteLoginPorConexion
+2026/11/19 21:33:19 POST /login -> 401 (48.5483ms)
+2026/11/19 21:33:19 POST /login -> 401 (45.7658ms)
+2026/11/19 21:33:19 POST /login -> 401 (47.5821ms)
+2026/11/19 21:33:19 POST /login -> 401 (47.4662ms)
+2026/11/19 21:33:19 POST /login -> 401 (47.9705ms)
+2026/11/19 21:33:19 POST /login -> 429 (0s)
+2026/11/19 21:33:19 POST /login -> 429 (0s)
+2026/11/19 21:33:19 POST /login -> 401 (46.6591ms)
+2026/11/19 21:33:19 GET /turnos -> 401 (0s)
+--- PASS: TestLimiteLoginPorConexion (0.59s)
+=== RUN   TestIntegracionPostgres
+2026/11/19 21:33:19 GET /profesionales -> 200 (4.1803ms)
+2026/11/19 21:33:19 GET /profesionales -> 400 (0s)
+2026/11/19 21:33:19 GET /turnos -> 401 (0s)
+2026/11/19 21:33:20 POST /login -> 401 (46.9943ms)
+2026/11/19 21:33:20 POST /login -> 200 (51.1126ms)
+2026/11/19 21:33:20 POST /login -> 200 (45.9866ms)
+2026/11/19 21:33:20 GET /turnos -> 200 (3.1777ms)
+2026/11/19 21:33:20 GET /turnos -> 401 (0s)
+2026/11/19 21:33:20 POST /turnos -> 201 (6.8156ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 403 (0s)
+2026/11/19 21:33:20 GET /turnos/3 -> 200 (1.5505ms)
+2026/11/19 21:33:20 PUT /turnos/3 -> 200 (5.844ms)
+2026/11/19 21:33:20 PUT /turnos/3 -> 400 (0s)
+2026/11/19 21:33:20 POST /turnos -> 400 (0s)
+2026/11/19 21:33:20 POST /turnos -> 422 (1.0481ms)
+2026/11/19 21:33:20 GET /turnos -> 422 (0s)
+2026/11/19 21:33:20 GET /turnos/1 OR 1=1 -> 400 (0s)
+2026/11/19 21:33:20 GET /turnos -> 422 (0s)
+2026/11/19 21:33:20 GET /turnos -> 400 (0s)
+2026/11/19 21:33:20 GET /turnos/99999 -> 404 (1.0353ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 200 (4.1656ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 422 (9.3657ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 422 (2.5104ms)
+2026/11/19 21:33:20 GET /turnos/3 -> 200 (1.7197ms)
+2026/11/19 21:33:20 DELETE /turnos/3 -> 422 (2.8321ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 200 (5.2199ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 200 (5.2744ms)
+2026/11/19 21:33:20 PUT /turnos/3 -> 422 (2.0961ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 422 (1.0317ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 200 (4.6553ms)
+2026/11/19 21:33:20 PATCH /turnos/3 -> 422 (2.0894ms)
+2026/11/19 21:33:20 PUT /turnos/3 -> 422 (1.5737ms)
+2026/11/19 21:33:20 POST /turnos -> 201 (8.4749ms)
+2026/11/19 21:33:20 PATCH /turnos/4 -> 200 (5.1788ms)
+2026/11/19 21:33:20 DELETE /turnos/4 -> 200 (5.2964ms)
+2026/11/19 21:33:20 GET /turnos/4 -> 404 (516.9µs)
+2026/11/19 21:33:20 GET /no-existe -> 404 (0s)
+2026/11/19 21:33:20 POST /profesionales -> 405 (0s)
+--- PASS: TestIntegracionPostgres (0.51s)
+=== RUN   TestIntegracionRutasExigenToken
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos
+2026/11/19 21:33:20 GET /turnos -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/POST_/turnos
+2026/11/19 21:33:20 POST /turnos -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos/1
+2026/11/19 21:33:20 GET /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/PUT_/turnos/1
+2026/11/19 21:33:20 PUT /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/PATCH_/turnos/1
+2026/11/19 21:33:20 PATCH /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/DELETE_/turnos/1
+2026/11/19 21:33:20 DELETE /turnos/1 -> 401 (0s)
+--- PASS: TestIntegracionRutasExigenToken (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/POST_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PUT_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PATCH_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/DELETE_/turnos/1 (0.00s)
+PASS
+ok  	sistema-barberia/internal/servidor	1.294s
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/vencido
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo
+--- PASS: TestTokensFirmaCaducidadYAlgoritmo (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/vencido (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo (0.00s)
+PASS
+ok  	sistema-barberia/internal/sesion	0.560s
+=== RUN   TestTransiciones
+=== RUN   TestTransiciones/solicitud_aceptada
+=== RUN   TestTransiciones/aviso
+=== RUN   TestTransiciones/iniciar_atención
+=== RUN   TestTransiciones/finalizar
+=== RUN   TestTransiciones/cancelar_solicitud
+=== RUN   TestTransiciones/cancelar_cola
+=== RUN   TestTransiciones/cancelar_aviso
+=== RUN   TestTransiciones/prohibido_reabrir_finalizado
+=== RUN   TestTransiciones/prohibido_saltar_atención
+=== RUN   TestTransiciones/prohibido_reactivar_cancelado
+=== RUN   TestTransiciones/prohibido_cancelar_atención_iniciada
+=== RUN   TestTransiciones/no_repetir_transición
+=== RUN   TestTransiciones/no_repetir_estado_final
+=== RUN   TestTransiciones/estado_desconocido
+--- PASS: TestTransiciones (0.00s)
+    --- PASS: TestTransiciones/solicitud_aceptada (0.00s)
+    --- PASS: TestTransiciones/aviso (0.00s)
+    --- PASS: TestTransiciones/iniciar_atención (0.00s)
+    --- PASS: TestTransiciones/finalizar (0.00s)
+    --- PASS: TestTransiciones/cancelar_solicitud (0.00s)
+    --- PASS: TestTransiciones/cancelar_cola (0.00s)
+    --- PASS: TestTransiciones/cancelar_aviso (0.00s)
+    --- PASS: TestTransiciones/prohibido_reabrir_finalizado (0.00s)
+    --- PASS: TestTransiciones/prohibido_saltar_atención (0.00s)
+    --- PASS: TestTransiciones/prohibido_reactivar_cancelado (0.00s)
+    --- PASS: TestTransiciones/prohibido_cancelar_atención_iniciada (0.00s)
+    --- PASS: TestTransiciones/no_repetir_transición (0.00s)
+    --- PASS: TestTransiciones/no_repetir_estado_final (0.00s)
+    --- PASS: TestTransiciones/estado_desconocido (0.00s)
+=== RUN   TestCrear
+=== RUN   TestCrear/JSON_inválido
+=== RUN   TestCrear/profesional_obligatorio
+=== RUN   TestCrear/cliente_obligatorio
+=== RUN   TestCrear/servicio_obligatorio
+--- PASS: TestCrear (0.00s)
+    --- PASS: TestCrear/JSON_inválido (0.00s)
+    --- PASS: TestCrear/profesional_obligatorio (0.00s)
+    --- PASS: TestCrear/cliente_obligatorio (0.00s)
+    --- PASS: TestCrear/servicio_obligatorio (0.00s)
+=== RUN   TestVerUnoIDInvalido
+--- PASS: TestVerUnoIDInvalido (0.00s)
+=== RUN   TestRutasProtegidasExigenSesionYRol
+--- PASS: TestRutasProtegidasExigenSesionYRol (0.00s)
+PASS
+ok  	sistema-barberia/internal/turnos	0.641s
+?   	sistema-barberia/internal/turnos/filas	[no test files]

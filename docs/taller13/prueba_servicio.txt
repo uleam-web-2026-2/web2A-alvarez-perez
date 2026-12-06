@@ -1,0 +1,11 @@
+=== RUN   TestCambiarEstadoAvisaAlDueno
+--- PASS: TestCambiarEstadoAvisaAlDueno (0.00s)
+=== RUN   TestErrorNoAvisa
+=== RUN   TestErrorNoAvisa/transición_prohibida
+=== RUN   TestErrorNoAvisa/error_al_guardar
+--- PASS: TestErrorNoAvisa (0.00s)
+    --- PASS: TestErrorNoAvisa/transición_prohibida (0.00s)
+    --- PASS: TestErrorNoAvisa/error_al_guardar (0.00s)
+PASS
+ok  	sistema-barberia/internal/turnos	0.009s
+go: downloading github.com/go-chi/chi/v5 v5.5.0

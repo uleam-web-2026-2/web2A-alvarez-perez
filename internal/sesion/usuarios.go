@@ -3,6 +3,7 @@ package sesion
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 
 	"golang.org/x/crypto/bcrypt"
@@ -21,14 +22,15 @@ type Usuario struct {
 	ClaveHash string `json:"-"`
 }
 
-func Sembrar(db *gorm.DB) error {
+func Sembrar(db *gorm.DB, claveAna, claveLuis, claveEva string) error {
 	ejemplos := []struct {
 		nombre string
 		rol    string
 		clave  string
 	}{
-		{"ana", RolCliente, "ana-2026"},
-		{"luis", RolProfesional, "luis-2026"},
+		{"ana", RolCliente, claveAna},
+		{"luis", RolProfesional, claveLuis},
+		{"eva", RolCliente, claveEva},
 	}
 	for _, e := range ejemplos {
 		var existente Usuario
@@ -38,6 +40,9 @@ func Sembrar(db *gorm.DB) error {
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
+		}
+		if e.clave == "" {
+			return fmt.Errorf("falta la clave de demostración para %s", e.nombre)
 		}
 		resumen, err := bcrypt.GenerateFromPassword([]byte(e.clave), bcrypt.DefaultCost)
 		if err != nil {

@@ -1,9 +1,11 @@
 package servidor
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -55,7 +57,7 @@ func basePrueba(t *testing.T) *gorm.DB {
 	if err := turnos.Sembrar(db); err != nil {
 		t.Fatal(err)
 	}
-	if err := sesion.Sembrar(db); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026", "eva"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	return db
@@ -63,7 +65,11 @@ func basePrueba(t *testing.T) *gorm.DB {
 
 func TestIntegracionPostgres(t *testing.T) {
 	db := basePrueba(t)
-	r := Nuevo(db, "secreto-local-de-integracion")
+	repo, err := turnos.NuevoRepositorioSQLC(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := NuevoConRepositorio(db, "secreto-local-de-integracion", repo)
 	peticion := func(metodo, ruta, token, cuerpo string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(metodo, ruta, strings.NewReader(cuerpo))
 		req.Header.Set("Content-Type", "application/json")
@@ -93,10 +99,10 @@ func TestIntegracionPostgres(t *testing.T) {
 		}
 		return v.Token
 	}
-	turno := func(w *httptest.ResponseRecorder) turnos.Turno {
+	turno := func(w *httptest.ResponseRecorder) turnos.TurnoRespuesta {
 		t.Helper()
 		var v struct {
-			Datos turnos.Turno `json:"datos"`
+			Datos turnos.TurnoRespuesta `json:"datos"`
 		}
 		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
 			t.Fatal(err)
@@ -111,9 +117,17 @@ func TestIntegracionPostgres(t *testing.T) {
 	comprobar("GET", "/turnos", ana, "", 200)
 	comprobar("GET", "/turnos", ana+"alterado", "", 401)
 	antes := time.Now().UTC()
-	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
+	nuevo := turno(comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":" Ana ","servicio":" Corte ","id":999,"usuario_id":999,"estado":"finalizado","hora_solicitud":"2000-01-01T00:00:00Z"}`, 201))
 	if nuevo.ID == 999 || nuevo.Estado != "solicitado" || nuevo.Cliente != "Ana" || nuevo.AvisadoEn != nil || nuevo.HoraSolicitud.Before(antes) {
 		t.Fatalf("alta incorrecta: %+v", nuevo)
+	}
+	var cuentaAna sesion.Usuario
+	if err := db.Where("nombre = ?", "ana").First(&cuentaAna).Error; err != nil {
+		t.Fatal(err)
+	}
+	guardado, err := repo.Obtener(context.Background(), nuevo.ID)
+	if err != nil || guardado.UsuarioID == nil || *guardado.UsuarioID != cuentaAna.ID {
+		t.Fatalf("el dueño debe venir de la sesión: %+v, %v", guardado, err)
 	}
 	ruta := fmt.Sprintf("/turnos/%d", nuevo.ID)
 	comprobar("PATCH", ruta, ana, `{"estado":"en_cola"}`, 403)
@@ -124,6 +138,18 @@ func TestIntegracionPostgres(t *testing.T) {
 	comprobar("PUT", ruta, ana, `{"cliente":"Ana","servicio":"Barba","estado":"finalizado"}`, 400)
 	comprobar("POST", "/turnos", ana, `{"profesional_id":1,"cliente":"Ana","servicio":"Corte"} {}`, 400)
 	comprobar("POST", "/turnos", ana, `{"profesional_id":99999,"cliente":"Ana","servicio":"Corte"}`, 422)
+	// La validación HTTP rechaza el ataque y el repositorio también lo trata como dato.
+	ataque := "' OR 1=1 --"
+	comprobar("GET", "/turnos?estado="+url.QueryEscape(ataque), ana, "", 422)
+	comprobar("GET", "/turnos/1%20OR%201=1", ana, "", 400)
+	normales, err := repo.Listar(context.Background(), turnos.Filtro{Estado: "solicitado"})
+	if err != nil || len(normales) == 0 {
+		t.Fatalf("filtro de control sin registros: %v, %v", normales, err)
+	}
+	infiltrados, err := repo.Listar(context.Background(), turnos.Filtro{Estado: ataque})
+	if err != nil || len(infiltrados) != 0 {
+		t.Fatalf("el filtro debe tratar el ataque como un valor literal: %v, %v", infiltrados, err)
+	}
 	comprobar("GET", "/turnos?estado=inventado", ana, "", 422)
 	comprobar("GET", "/turnos?profesional_id=abc", ana, "", 400)
 	comprobar("GET", "/turnos/99999", ana, "", 404)
@@ -171,7 +197,7 @@ func TestIntegracionPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	hash := u.ClaveHash
-	if err := sesion.Sembrar(db); err != nil {
+	if err := sesion.Sembrar(db, "ana"+"-2026", "luis"+"-2026", "eva"+"-2026"); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.First(&u, u.ID).Error; err != nil {

@@ -6,7 +6,10 @@
 package middleware
 
 import (
+	"bufio"
+	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"time"
 
@@ -24,6 +27,15 @@ type grabador struct {
 func (g *grabador) WriteHeader(codigo int) {
 	g.codigo = codigo
 	g.ResponseWriter.WriteHeader(codigo)
+}
+
+// Hijack conserva la capacidad de actualizar una conexión a WebSocket.
+func (g *grabador) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	h, ok := g.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, fmt.Errorf("la conexión no admite hijack")
+	}
+	return h.Hijack()
 }
 
 // Registro escribe una línea por petición con el método, la ruta, el

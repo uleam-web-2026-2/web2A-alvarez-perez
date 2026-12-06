@@ -28,13 +28,15 @@ services:
       PUERTO: "8083"
       TIEMPO_ESPERA_SEGUNDOS: "5"
       CLAVE_FIRMA: ${CLAVE_FIRMA:?Define CLAVE_FIRMA en .env antes de iniciar}
+      CLAVE_DEMO_ANA: ${CLAVE_DEMO_ANA:-}
+      CLAVE_DEMO_LUIS: ${CLAVE_DEMO_LUIS:-}
       TZ: America/Guayaquil
     ports:
       - "127.0.0.1:8083:8083"
     depends_on:
       db:
         condition: service_healthy
-    command: ["go", "run", "."]
+    command: ["sh", "-c", "go run . -migrar && exec go run ."]
 volumes:
   datos_hito2:
   go_mod:

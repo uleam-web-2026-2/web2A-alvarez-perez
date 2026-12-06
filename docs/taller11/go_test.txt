@@ -1,0 +1,124 @@
+?   	sistema-barberia	[no test files]
+=== RUN   TestCargarSinDatabaseURLFalla
+--- PASS: TestCargarSinDatabaseURLFalla (0.00s)
+PASS
+ok  	sistema-barberia/internal/config	0.544s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+=== RUN   TestIntegracionPostgres
+2026/11/12 20:37:57 GET /profesionales -> 200 (3.6209ms)
+2026/11/12 20:37:57 GET /profesionales -> 400 (0s)
+2026/11/12 20:37:57 GET /turnos -> 401 (0s)
+2026/11/12 20:37:57 POST /login -> 401 (49.3658ms)
+2026/11/12 20:37:58 POST /login -> 200 (46.9106ms)
+2026/11/12 20:37:58 POST /login -> 200 (47.4371ms)
+2026/11/12 20:37:58 GET /turnos -> 200 (3.7394ms)
+2026/11/12 20:37:58 GET /turnos -> 401 (0s)
+2026/11/12 20:37:58 POST /turnos -> 201 (6.2659ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 403 (542.9µs)
+2026/11/12 20:37:58 GET /turnos/3 -> 200 (1.037ms)
+2026/11/12 20:37:58 PUT /turnos/3 -> 200 (5.351ms)
+2026/11/12 20:37:58 PUT /turnos/3 -> 400 (0s)
+2026/11/12 20:37:58 POST /turnos -> 400 (0s)
+2026/11/12 20:37:58 POST /turnos -> 422 (522.1µs)
+2026/11/12 20:37:58 GET /turnos -> 422 (0s)
+2026/11/12 20:37:58 GET /turnos -> 400 (0s)
+2026/11/12 20:37:58 GET /turnos/99999 -> 404 (520.6µs)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 200 (5.7483ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 422 (11.5682ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 422 (2.1999ms)
+2026/11/12 20:37:58 GET /turnos/3 -> 200 (1.554ms)
+2026/11/12 20:37:58 DELETE /turnos/3 -> 422 (3.1308ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 200 (5.2309ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 200 (4.7199ms)
+2026/11/12 20:37:58 PUT /turnos/3 -> 422 (2.0681ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 422 (1.5563ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 200 (4.5605ms)
+2026/11/12 20:37:58 PATCH /turnos/3 -> 422 (1.6499ms)
+2026/11/12 20:37:58 PUT /turnos/3 -> 422 (1.5581ms)
+2026/11/12 20:37:58 POST /turnos -> 201 (6.2668ms)
+2026/11/12 20:37:58 PATCH /turnos/4 -> 200 (4.692ms)
+2026/11/12 20:37:58 DELETE /turnos/4 -> 200 (5.2845ms)
+2026/11/12 20:37:58 GET /turnos/4 -> 404 (524µs)
+2026/11/12 20:37:58 GET /no-existe -> 404 (0s)
+2026/11/12 20:37:58 POST /profesionales -> 405 (0s)
+--- PASS: TestIntegracionPostgres (0.62s)
+=== RUN   TestIntegracionRutasExigenToken
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos
+2026/11/12 20:37:58 GET /turnos -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/POST_/turnos
+2026/11/12 20:37:58 POST /turnos -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos/1
+2026/11/12 20:37:58 GET /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/PUT_/turnos/1
+2026/11/12 20:37:58 PUT /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/PATCH_/turnos/1
+2026/11/12 20:37:58 PATCH /turnos/1 -> 401 (0s)
+=== RUN   TestIntegracionRutasExigenToken/DELETE_/turnos/1
+2026/11/12 20:37:58 DELETE /turnos/1 -> 401 (0s)
+--- PASS: TestIntegracionRutasExigenToken (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/POST_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PUT_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PATCH_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/DELETE_/turnos/1 (0.00s)
+PASS
+ok  	sistema-barberia/internal/servidor	0.810s
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/vencido
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo
+--- PASS: TestTokensFirmaCaducidadYAlgoritmo (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/vencido (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo (0.00s)
+PASS
+ok  	sistema-barberia/internal/sesion	0.811s
+=== RUN   TestTransiciones
+=== RUN   TestTransiciones/solicitud_aceptada
+=== RUN   TestTransiciones/aviso
+=== RUN   TestTransiciones/iniciar_atención
+=== RUN   TestTransiciones/finalizar
+=== RUN   TestTransiciones/cancelar_solicitud
+=== RUN   TestTransiciones/cancelar_cola
+=== RUN   TestTransiciones/cancelar_aviso
+=== RUN   TestTransiciones/prohibido_reabrir_finalizado
+=== RUN   TestTransiciones/prohibido_saltar_atención
+=== RUN   TestTransiciones/prohibido_reactivar_cancelado
+=== RUN   TestTransiciones/prohibido_cancelar_atención_iniciada
+=== RUN   TestTransiciones/no_repetir_transición
+=== RUN   TestTransiciones/no_repetir_estado_final
+=== RUN   TestTransiciones/estado_desconocido
+--- PASS: TestTransiciones (0.00s)
+    --- PASS: TestTransiciones/solicitud_aceptada (0.00s)
+    --- PASS: TestTransiciones/aviso (0.00s)
+    --- PASS: TestTransiciones/iniciar_atención (0.00s)
+    --- PASS: TestTransiciones/finalizar (0.00s)
+    --- PASS: TestTransiciones/cancelar_solicitud (0.00s)
+    --- PASS: TestTransiciones/cancelar_cola (0.00s)
+    --- PASS: TestTransiciones/cancelar_aviso (0.00s)
+    --- PASS: TestTransiciones/prohibido_reabrir_finalizado (0.00s)
+    --- PASS: TestTransiciones/prohibido_saltar_atención (0.00s)
+    --- PASS: TestTransiciones/prohibido_reactivar_cancelado (0.00s)
+    --- PASS: TestTransiciones/prohibido_cancelar_atención_iniciada (0.00s)
+    --- PASS: TestTransiciones/no_repetir_transición (0.00s)
+    --- PASS: TestTransiciones/no_repetir_estado_final (0.00s)
+    --- PASS: TestTransiciones/estado_desconocido (0.00s)
+=== RUN   TestCrear
+=== RUN   TestCrear/JSON_inválido
+=== RUN   TestCrear/profesional_obligatorio
+=== RUN   TestCrear/cliente_obligatorio
+=== RUN   TestCrear/servicio_obligatorio
+--- PASS: TestCrear (0.00s)
+    --- PASS: TestCrear/JSON_inválido (0.00s)
+    --- PASS: TestCrear/profesional_obligatorio (0.00s)
+    --- PASS: TestCrear/cliente_obligatorio (0.00s)
+    --- PASS: TestCrear/servicio_obligatorio (0.00s)
+=== RUN   TestVerUnoIDInvalido
+--- PASS: TestVerUnoIDInvalido (0.00s)
+=== RUN   TestRutasProtegidasExigenSesionYRol
+--- PASS: TestRutasProtegidasExigenSesionYRol (0.00s)
+PASS
+ok  	sistema-barberia/internal/turnos	0.863s
+?   	sistema-barberia/internal/turnos/filas	[no test files]

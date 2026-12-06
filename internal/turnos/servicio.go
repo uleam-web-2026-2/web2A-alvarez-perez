@@ -7,20 +7,21 @@ import (
 	"time"
 )
 
-type Servicio struct{ repo Repositorio }
+type Servicio struct {
+	repo   Repositorio
+	avisos Avisador
+}
 
 func NuevoServicio(repo Repositorio) *Servicio { return &Servicio{repo: repo} }
+
+// AvisarCon se configura antes de atender peticiones.
+func (s *Servicio) AvisarCon(a Avisador) { s.avisos = a }
 
 func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 	t.ID, t.AvisadoEn = 0, nil
 	t.HoraSolicitud = time.Now().UTC()
 	t.Cliente, t.Servicio = strings.TrimSpace(t.Cliente), strings.TrimSpace(t.Servicio)
-	if t.Estado == "" {
-		t.Estado = "solicitado"
-	}
-	if t.Estado != "solicitado" {
-		return Turno{}, regla("estado_invalido", "Un turno nuevo debe empezar en solicitado")
-	}
+	t.Estado = "solicitado"
 	if t.ProfesionalID == 0 {
 		return Turno{}, regla("profesional_obligatorio", "El profesional es obligatorio")
 	}
@@ -50,6 +51,15 @@ func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 		return Turno{}, err
 	}
 	err := s.repo.Crear(ctx, &t)
+	if err == nil && s.avisos != nil {
+		if a, ok := s.avisos.(AvisadorNuevos); ok {
+			var creador uint
+			if t.UsuarioID != nil {
+				creador = *t.UsuarioID
+			}
+			a.AvisarNuevo(creador, Aviso{Tipo: "turno_nuevo", ID: t.ID})
+		}
+	}
 	return t, err
 }
 
@@ -104,7 +114,7 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 	if !estadoValido(estado) {
 		return Turno{}, regla("estado_invalido", "Estado no permitido: "+estado)
 	}
-	return s.repo.Modificar(ctx, id, func(t *Turno) error {
+	t, err := s.repo.Modificar(ctx, id, func(t *Turno) error {
 		if !transicionPermitida(t.Estado, estado) {
 			return regla("transicion_prohibida", "De "+t.Estado+" no se puede pasar a "+estado)
 		}
@@ -115,6 +125,10 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 		}
 		return nil
 	})
+	if err == nil && t.UsuarioID != nil && s.avisos != nil {
+		s.avisos.Enviar(*t.UsuarioID, Aviso{Tipo: "estado_cambiado", ID: t.ID, Estado: t.Estado})
+	}
+	return t, err
 }
 
 func (s *Servicio) Borrar(ctx context.Context, id uint) error {

@@ -1,0 +1,10 @@
+=== RUN   TestWebSocketSesionOrigenYAviso
+--- PASS: TestWebSocketSesionOrigenYAviso (0.51s)
+PASS
+ok  	sistema-barberia/internal/servidor	0.522s
+go: downloading github.com/go-chi/chi/v5 v5.5.0
+go: downloading github.com/coder/websocket v1.8.15
+go: downloading github.com/go-chi/cors v1.2.2
+go: downloading github.com/go-chi/httprate v0.16.1
+go: downloading github.com/zeebo/xxh3 v1.0.2
+go: downloading github.com/klauspost/cpuid/v2 v2.2.10

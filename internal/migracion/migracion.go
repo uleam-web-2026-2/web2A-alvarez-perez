@@ -1,0 +1,52 @@
+// Package migracion administra el esquema en un proceso separado de la API.
+package migracion
+
+import (
+	_ "embed"
+	"fmt"
+
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	"sistema-barberia/internal/sesion"
+	"sistema-barberia/internal/turnos"
+)
+
+//go:embed permisos_api.sql
+var permisosAPI string
+
+func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) error {
+	if dsn == "" {
+		return fmt.Errorf("falta DATABASE_URL para el usuario migrador")
+	}
+	db, err := gorm.Open(postgres.Open(dsn))
+	if err != nil {
+		return err
+	}
+	conexion, err := db.DB()
+	if err != nil {
+		return err
+	}
+	defer conexion.Close()
+	// PostgreSQL revierte también el DDL si la siembra o los permisos fallan.
+	return db.Transaction(func(tx *gorm.DB) error {
+		if reset {
+			if err := tx.Migrator().DropTable(&sesion.Usuario{}, &turnos.Turno{}, &turnos.Horario{}, &turnos.Cliente{}, &turnos.Profesional{}); err != nil {
+				return err
+			}
+		}
+		if err := tx.AutoMigrate(&turnos.Profesional{}, &turnos.Cliente{}, &turnos.Horario{}, &turnos.Turno{}, &sesion.Usuario{}); err != nil {
+			return err
+		}
+		if err := turnos.Sembrar(tx); err != nil {
+			return err
+		}
+		if err := sesion.Sembrar(tx, claveAna, claveLuis, claveEva); err != nil {
+			return err
+		}
+		if permisos {
+			// SQL fijo incorporado al binario; no recibe texto de una petición HTTP.
+			return tx.Exec(permisosAPI).Error
+		}
+		return nil
+	})
+}

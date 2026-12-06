@@ -13,6 +13,9 @@ info:
     Los permisos actuales son por rol, sin restringir la propiedad de cada turno.
 
     Las operaciones marcadas (plan) describen consultas futuras: no están implementadas y hoy responden 404.
+
+    Usuario es una cuenta interna de acceso con id, nombre y rol; su hash de clave
+    nunca se expone. No existe una ruta pública de consulta o modificación de usuarios.
 security:
   - sesion: []
 servers:
@@ -106,7 +109,7 @@ paths:
 
         el id, el estado solicitado y la hora UTC de solicitud; avisado_en comienza en null.
 
-        Un estado inicial distinto de solicitado se rechaza con 422.
+        Las propiedades ajenas a la petición, como id o estado, se ignoran.
 
         El profesional debe existir. Si se envía cliente_id, el cliente registrado debe
 
@@ -344,6 +347,27 @@ paths:
                 $ref: "#/components/schemas/ErrorSesion"
         "401":
           $ref: "#/components/responses/Error401"
+        "429":
+          description: Se superaron cinco solicitudes de login por minuto por IP de conexión.
+          headers:
+            Retry-After:
+              description: Segundos que debe esperar antes de reintentar.
+              schema:
+                type: integer
+                minimum: 1
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+                example: 5
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+                example: 0
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Too Many Requests
         "500":
           description: No se pudo consultar la cuenta o emitir el token.
           content:
@@ -508,8 +532,8 @@ components:
         - profesional_id
         - cliente
         - servicio
-      description: Profesional, nombre y servicio obligatorios. El estado se omite o
-        es solicitado. ID y fechas recibidos no se conservan.
+      description: Profesional, nombre y servicio obligatorios. El servidor ignora
+        las propiedades ajenas a este DTO, incluidos id, estado y fechas.
       properties:
         profesional_id:
           type: integer
@@ -535,26 +559,7 @@ components:
             - app
             - presencial
           default: app
-        estado:
-          type: string
-          enum:
-            - solicitado
-          default: solicitado
-        id:
-          type: integer
-          minimum: 0
-          description: Se ignora; la base genera el identificador.
-        hora_solicitud:
-          type: string
-          format: date-time
-          description: Se ignora; se usa la hora UTC del servidor.
-        avisado_en:
-          type:
-            - string
-            - "null"
-          format: date-time
-          description: Se ignora; empieza en null.
-      additionalProperties: false
+      additionalProperties: true
     RespuestaTurno:
       type: object
       required:

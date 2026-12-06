@@ -1,0 +1,5 @@
+2026/11/19 21:32:07 Servidor ejecutándose en http://localhost:18083
+2026/11/19 21:32:08 GET /profesionales -> 200 (11.3895ms)
+2026/11/19 21:32:09 POST /login -> 200 (54.2767ms)
+2026/11/19 21:32:09 POST /turnos -> 201 (11.7334ms)
+2026/11/19 21:32:09 PATCH /turnos/5 -> 200 (8.8285ms)

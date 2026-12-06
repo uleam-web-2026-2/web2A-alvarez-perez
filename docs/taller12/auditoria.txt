@@ -1,0 +1,26 @@
+internal/sesion/guardia.go:45:				responder(w, http.StatusForbidden, "solo el rol "+rol+" puede hacer esto")
+internal/sesion/usuarios.go:36:		err := db.Where("nombre = ?", e.nombre).First(&existente).Error
+internal/sesion/usuarios.go:74:	if err := m.DB.Where("nombre = ?", pedido.Usuario).Limit(1).Find(&u).Error; err != nil {
+internal/turnos/filas/consultas.sql.go:19:	row := q.db.QueryRowContext(ctx, bloquearTurno, id)
+internal/turnos/filas/consultas.sql.go:41:	row := q.db.QueryRowContext(ctx, buscarTurno, id)
+internal/turnos/filas/consultas.sql.go:71:	result, err := q.db.ExecContext(ctx, guardarTurno,
+internal/turnos/filas/db.go:13:	ExecContext(context.Context, string, ...interface{}) (sql.Result, error)
+internal/turnos/filas/db.go:15:	QueryContext(context.Context, string, ...interface{}) (*sql.Rows, error)
+internal/turnos/filas/db.go:16:	QueryRowContext(context.Context, string, ...interface{}) *sql.Row
+internal/turnos/manejadores.go:46:	f := Filtro{Estado: r.URL.Query().Get("estado")}
+internal/turnos/manejadores.go:47:	if valor := r.URL.Query().Get("profesional_id"); valor != "" {
+internal/turnos/repositorio.go:41:		return db.Order("dia_semana, inicio_minuto, id")
+internal/turnos/repositorio.go:42:	}).Order("id").Find(&lista).Error
+internal/turnos/repositorio.go:48:	err := r.db.WithContext(ctx).First(&p, id).Error
+internal/turnos/repositorio.go:54:	err := r.db.WithContext(ctx).First(&c, id).Error
+internal/turnos/repositorio.go:64:	q := r.db.WithContext(ctx).Order("hora_solicitud ASC, id ASC")
+internal/turnos/repositorio.go:66:		q = q.Where("profesional_id = ?", f.ProfesionalID)
+internal/turnos/repositorio.go:69:		q = q.Where("estado = ?", f.Estado)
+internal/turnos/repositorio.go:71:	err := q.Find(&lista).Error
+internal/turnos/repositorio.go:77:	err := r.db.WithContext(ctx).First(&t, id).Error
+internal/turnos/repositorio.go:85:		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&t, id).Error; err != nil {
+internal/turnos/repositorio.go:99:		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&t, id).Error; err != nil {
+internal/turnos/servicio.go:100:		return Turno{}, regla("estado_invalido", "Estado no permitido: "+estado)
+internal/turnos/servicio.go:104:			return regla("transicion_prohibida", "De "+t.Estado+" no se puede pasar a "+estado)
+main.go:76:		Addr:         ":" + cfg.Puerto,
+main.go:82:	log.Println("Servidor ejecutándose en http://localhost:" + cfg.Puerto)

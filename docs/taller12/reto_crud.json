@@ -1,0 +1,63 @@
+[
+  {
+    "metodo": "POST",
+    "ruta": "/turnos",
+    "codigo": 201,
+    "respuesta": {
+      "datos": {
+        "id": 5,
+        "profesional_id": 1,
+        "cliente_id": null,
+        "cliente": "Validación S12",
+        "servicio": "CRUD con rol restringido",
+        "estado": "solicitado",
+        "canal": "app",
+        "hora_solicitud": "2026-11-20T02:28:24.868930649Z",
+        "avisado_en": null
+      },
+      "ok": true
+    }
+  },
+  {
+    "metodo": "PUT",
+    "ruta": "/turnos/5",
+    "codigo": 200,
+    "respuesta": {
+      "datos": {
+        "id": 5,
+        "profesional_id": 1,
+        "cliente_id": null,
+        "cliente": "Validación S12",
+        "servicio": "Editado",
+        "estado": "solicitado",
+        "canal": "app",
+        "hora_solicitud": "2026-11-20T02:28:24.86893Z",
+        "avisado_en": null
+      },
+      "ok": true
+    }
+  },
+  {
+    "metodo": "DELETE",
+    "ruta": "/turnos/5",
+    "codigo": 200,
+    "respuesta": {
+      "datos": {
+        "mensaje": "Turno eliminado correctamente"
+      },
+      "ok": true
+    }
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/turnos/5",
+    "codigo": 404,
+    "respuesta": {
+      "error": {
+        "codigo": "no_encontrado",
+        "mensaje": "No existe un turno con ese id"
+      },
+      "ok": false
+    }
+  }
+]

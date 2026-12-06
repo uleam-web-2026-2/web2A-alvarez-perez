@@ -1,0 +1,8 @@
+
+2026/11/13 01:39:21 /src/main.go:32
+[error] failed to initialize database, got error failed to connect to `user=barbershift database=barbershift_s11`:
+	127.0.0.1:5433 (localhost): dial error: dial tcp 127.0.0.1:5433: connect: connection refused
+	[::1]:5433 (localhost): dial error: dial tcp [::1]:5433: connect: connection refused
+2026/11/13 01:39:21 failed to connect to `user=barbershift database=barbershift_s11`:
+	127.0.0.1:5433 (localhost): dial error: dial tcp 127.0.0.1:5433: connect: connection refused
+	[::1]:5433 (localhost): dial error: dial tcp [::1]:5433: connect: connection refused

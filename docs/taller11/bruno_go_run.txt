@@ -1,0 +1,37 @@
+0 Preparar turno (201 Created) - 8 ms
+Tests
+   ✓ Preparación: 201 y solicitado
+1 Sin token (401 Unauthorized) - 2 ms
+Tests
+   ✓ Sin token responde 401
+2 Login Ana (200 OK) - 52 ms
+Tests
+   ✓ Login responde 200 y JWT
+3 Con token (200 OK) - 3 ms
+Tests
+   ✓ Con token responde 200 y lista
+4 Rol cliente (403 Forbidden) - 2 ms
+Tests
+   ✓ Cliente no puede aceptar: 403
+5 Rol profesional (200 OK) - 8 ms
+Tests
+   ✓ Profesional acepta: 200
+6 Transicion prohibida (422 Unprocessable Entity) - 4 ms
+Tests
+   ✓ No se reabre finalizado: 422
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 7 (7 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     7/7      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │     1002     │
+└───────────────┴──────────────┘
+Wrote json results to C:\Users\Erick\Documents\GitHub\web2A-alvarez-perez\docs\taller11\bruno_go_run.json

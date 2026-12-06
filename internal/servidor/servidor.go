@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/httprate"
 	"gorm.io/gorm"
 	"net/http"
+	"sistema-barberia/internal/herramientas"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
@@ -50,6 +51,11 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 	servicio.AvisarCon(avisos)
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
 	r.Get("/ws", avisos.Conectar)
+	r.Handle("/mcp", herramientas.Manejador(herramientas.Nuevo(servicio), tokens))
+	r.Get("/salud", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"ok":true}`))
+	})
 	return r
 }
 

@@ -13,6 +13,7 @@ import (
 	"sistema-barberia/internal/herramientas"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/modelos"
+	"sistema-barberia/internal/reportes"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
 	"sistema-barberia/internal/transporte"
@@ -60,6 +61,7 @@ func NuevoConRepositorio(db *gorm.DB, secreto string, repo turnos.Repositorio) h
 		modelo = nil
 	}
 	transporte.NuevoAsistente(asistente.Nuevo(modelo, catalogoIA{servicio}, 4*time.Second)).Rutas(r, tokens)
+	r.With(tokens.Autenticar).Method(http.MethodPost, "/graphql", reportes.Nuevo(servicio))
 	r.Get("/ws", avisos.Conectar)
 	r.Handle("/mcp", herramientas.Manejador(herramientas.Nuevo(servicio), tokens))
 	r.Get("/salud", func(w http.ResponseWriter, r *http.Request) {

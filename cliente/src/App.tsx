@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { api, cerrarSesion, guardarToken, sesionWS, tokenActual } from "./api";
 import type { Profesional, Servicio, Turno, Usuario } from "./api";
@@ -300,23 +300,80 @@ function Horarios({ profesionales }: { profesionales: number }) {
 
 function hora(minutos: number) { return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`; }
 
-type Resumen = { turnosPorEstado: { estado: string; cantidad: number }[]; ingresosPorFecha: { fecha: string; cantidad: number; montoCentavos: number }[] };
+type Resumen = {
+  turnosPorEstado: { estado: string; cantidad: number }[];
+  turnosPorFecha: { fecha: string; cantidad: number }[];
+};
+type Periodo = { desde: string; hasta: string };
+type ResultadoGraphQL<T> = { data?: T; errors?: { message: string }[] };
+
+const consultaEstados = `query TurnosPorEstado($desde: String!, $hasta: String!) {
+  turnosPorEstado(desde: $desde, hasta: $hasta) { estado cantidad }
+}`;
+const consultaFechas = `query TurnosPorFecha($desde: String!, $hasta: String!) {
+  turnosPorFecha(desde: $desde, hasta: $hasta) { fecha cantidad }
+}`;
+
+async function consultarReporte<T>(query: string, variables: Periodo, signal: AbortSignal): Promise<T> {
+  const resultado = await api<ResultadoGraphQL<T>>("/graphql", {
+    method: "POST", body: JSON.stringify({ query, variables }), signal,
+  });
+  if (resultado.errors?.length || !resultado.data) throw new Error("No pudimos cargar los reportes para este periodo.");
+  return resultado.data;
+}
+
+function hoyEnEcuador(): string {
+  const partes = new Intl.DateTimeFormat("es-EC", {
+    timeZone: "America/Guayaquil", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  return ["year", "month", "day"].map((tipo) => partes.find((p) => p.type === tipo)?.value).join("-");
+}
+
 function Reportes() {
-  const hoy = new Date().toISOString().slice(0, 10);
-  const mes = new Date(); mes.setDate(1);
-  const [desde, setDesde] = useState(mes.toISOString().slice(0, 10));
-  const [hasta, setHasta] = useState(hoy);
+  const [periodo, setPeriodo] = useState<Periodo>(() => {
+    const hasta = hoyEnEcuador();
+    return { desde: `${hasta.slice(0, 7)}-01`, hasta };
+  });
+  const [desde, setDesde] = useState(periodo.desde);
+  const [hasta, setHasta] = useState(periodo.hasta);
   const [data, setData] = useState<EstadoCarga<Resumen>>({ estado: "cargando" });
-  const [rango, setRango] = useState(0);
-  const consulta = useMemo(() => `query { turnosPorEstado(desde:"${desde}",hasta:"${hasta}") { estado cantidad } ingresosPorFecha(desde:"${desde}",hasta:"${hasta}") { fecha cantidad montoCentavos } }`, [desde, hasta, rango]);
-  const cargar = useCallback(() => {
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const control = new AbortController();
     setData({ estado: "cargando" });
-    api<{ data?: Resumen; errors?: { message: string }[] }>("/graphql", { method: "POST", body: JSON.stringify({ query: consulta }) })
-      .then((r) => { if (r.errors?.length || !r.data) throw new Error("No pudimos cargar los reportes para este periodo."); setData({ estado: "listo", datos: r.data }); })
-      .catch((e: Error) => setData({ estado: "error", mensaje: e.message }));
-  }, [consulta]);
-  useEffect(() => { cargar(); }, [cargar, rango]);
-  return <div className="report-area"><form className="date-filter" onSubmit={(e) => { e.preventDefault(); setRango((n) => n + 1); }}><label>Desde<input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} /></label><label>Hasta<input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label><button className="button button-small">Ver reporte</button></form>{data.estado === "cargando" ? <LoadingCard texto="Preparando reportes…" /> : data.estado === "error" ? <RetryState texto={data.mensaje} onRetry={cargar} /> : <div className="report-grid"><section className="panel-card"><p className="eyebrow">VOLUMEN DE TURNOS</p><h2>Turnos por estado</h2>{data.datos.turnosPorEstado.length === 0 ? <EmptyState titulo="No hay turnos en este periodo" detalle="Prueba con otras fechas." /> : data.datos.turnosPorEstado.map((r) => <div className="report-row" key={r.estado}><span>{nombreEstado[r.estado] || r.estado}</span><strong>{r.cantidad}</strong></div>)}</section><section className="panel-card"><p className="eyebrow">INGRESOS CONFIRMADOS</p><h2>Por fecha</h2>{data.datos.ingresosPorFecha.length === 0 ? <EmptyState titulo="No hay ingresos en este periodo" detalle="Los pagos aprobados aparecerán aquí." /> : data.datos.ingresosPorFecha.map((r) => <div className="report-row" key={r.fecha}><span>{new Date(`${r.fecha}T12:00:00`).toLocaleDateString("es-EC", { day: "numeric", month: "short" })} · {r.cantidad} pagos</span><strong>${(r.montoCentavos / 100).toFixed(2)}</strong></div>)}</section></div>}</div>;
+    Promise.all([
+      consultarReporte<Pick<Resumen, "turnosPorEstado">>(consultaEstados, periodo, control.signal),
+      consultarReporte<Pick<Resumen, "turnosPorFecha">>(consultaFechas, periodo, control.signal),
+    ]).then(([estados, fechas]) => {
+      if (!control.signal.aborted) setData({ estado: "listo", datos: { ...estados, ...fechas } });
+    }).catch((e: Error) => {
+      if (!control.signal.aborted) setData({ estado: "error", mensaje: e.message });
+    });
+    return () => control.abort();
+  }, [periodo, revision]);
+
+  return <div className="report-area">
+    <form className="date-filter" onSubmit={(e) => { e.preventDefault(); setPeriodo({ desde, hasta }); }}>
+      <label>Desde<input type="date" required value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} /></label>
+      <label>Hasta<input type="date" required value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} /></label>
+      <button className="button button-small">Ver reporte</button>
+    </form>
+    {data.estado === "cargando" ? <LoadingCard texto="Preparando reportes…" /> :
+      data.estado === "error" ? <RetryState texto={data.mensaje} onRetry={() => setRevision((n) => n + 1)} /> :
+      <div className="report-grid">
+        <section className="panel-card"><h2>Turnos por estado</h2>
+          {data.datos.turnosPorEstado.length === 0 ? <EmptyState titulo="No hay turnos en este periodo" detalle="Prueba con otras fechas." /> :
+            data.datos.turnosPorEstado.map((r) => <div className="report-row" key={r.estado}><span>{nombreEstado[r.estado] || r.estado}</span><strong>{r.cantidad}</strong></div>)}
+        </section>
+        <section className="panel-card"><h2>Turnos por fecha</h2>
+          {data.datos.turnosPorFecha.length === 0 ? <EmptyState titulo="No hay turnos en este periodo" detalle="Prueba con otras fechas." /> :
+            data.datos.turnosPorFecha.map((r) => <div className="report-row" key={r.fecha}>
+              <span>{new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(r.fecha))}</span>
+              <strong>{r.cantidad}</strong>
+            </div>)}
+        </section>
+      </div>}
+  </div>;
 }
 
 function Privacidad() {

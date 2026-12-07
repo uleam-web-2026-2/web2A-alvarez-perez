@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19241f"/><stop offset="1" stop-color="#273b31"/></linearGradient>
+    <linearGradient id="gold" x1="0" x2="1"><stop stop-color="#d9b478"/><stop offset="1" stop-color="#f0d8a5"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="32" fill="url(#bg)"/>
+  <circle cx="970" cy="170" r="180" fill="#d9b478" opacity=".08"/>
+  <path d="M860 115c-48 33-76 90-76 152v183h247V267c0-62-29-119-77-152l-47 66z" fill="none" stroke="url(#gold)" stroke-width="10" opacity=".75"/>
+  <path d="M840 297h135M840 340h135M840 383h135" stroke="#d9b478" stroke-width="8" opacity=".65"/>
+  <text x="98" y="194" fill="#f0d8a5" font-family="Arial, sans-serif" font-size="28" letter-spacing="8">BARBERSHIFT · MANTA</text>
+  <text x="92" y="310" fill="#fffaf0" font-family="Arial, sans-serif" font-size="76" font-weight="700">Tu próximo corte,</text>
+  <text x="92" y="402" fill="#fffaf0" font-family="Arial, sans-serif" font-size="76" font-weight="700">más sencillo.</text>
+  <text x="98" y="484" fill="#c9d3ca" font-family="Arial, sans-serif" font-size="29">Elige tu profesional. Sigue tu turno. Disfruta el momento.</text>
+  <rect x="98" y="535" width="190" height="7" rx="4" fill="#d9b478"/>
+</svg>

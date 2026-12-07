@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: barbershift-api
+    runtime: docker
+    branch: hito3-despliegue-erick
+    region: virginia
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: "off"
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CLAVE_FIRMA
+        generateValue: true
+      - key: ORIGENES_PERMITIDOS
+        sync: false
+      - key: HOST_PUBLICO_MCP
+        sync: false

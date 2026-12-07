@@ -14,7 +14,10 @@ import (
 //go:embed permisos_api.sql
 var permisosAPI string
 
-func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) error {
+//go:embed pagos.sql
+var esquemaPagos string
+
+func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos, sinTurnosDemo bool) error {
 	if dsn == "" {
 		return fmt.Errorf("falta DATABASE_URL para el usuario migrador")
 	}
@@ -30,6 +33,9 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) e
 	// PostgreSQL revierte también el DDL si la siembra o los permisos fallan.
 	return db.Transaction(func(tx *gorm.DB) error {
 		if reset {
+			if err := tx.Exec(`DROP TABLE IF EXISTS mensajeria.resultados_pago, mensajeria.solicitudes_pago, pagos.procesamientos, public.intentos_pago`).Error; err != nil {
+				return err
+			}
 			if err := tx.Migrator().DropTable(&sesion.Usuario{}, &turnos.Turno{}, &turnos.Horario{}, &turnos.Cliente{}, &turnos.Profesional{}); err != nil {
 				return err
 			}
@@ -37,7 +43,11 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) e
 		if err := tx.AutoMigrate(&turnos.Profesional{}, &turnos.Cliente{}, &turnos.Horario{}, &turnos.Turno{}, &sesion.Usuario{}); err != nil {
 			return err
 		}
-		if err := turnos.Sembrar(tx); err != nil {
+		sembrar := turnos.Sembrar
+		if sinTurnosDemo {
+			sembrar = turnos.SembrarCatalogo
+		}
+		if err := sembrar(tx); err != nil {
 			return err
 		}
 		if err := sesion.Sembrar(tx, claveAna, claveLuis, claveEva); err != nil {
@@ -45,8 +55,10 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos bool) e
 		}
 		if permisos {
 			// SQL fijo incorporado al binario; no recibe texto de una petición HTTP.
-			return tx.Exec(permisosAPI).Error
+			if err := tx.Exec(permisosAPI).Error; err != nil {
+				return err
+			}
 		}
-		return nil
+		return tx.Exec(esquemaPagos).Error
 	})
 }

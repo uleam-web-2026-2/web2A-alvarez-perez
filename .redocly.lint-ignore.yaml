@@ -1,0 +1,5 @@
+# Salud y el catálogo público de servicios no tienen respuestas 4xx en GET.
+docs/openapi.yaml:
+  operation-4xx-response:
+    - '#/paths/~1salud/get/responses'
+    - '#/paths/~1servicios/get/responses'

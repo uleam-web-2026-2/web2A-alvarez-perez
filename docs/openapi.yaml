@@ -3,25 +3,194 @@ info:
   title: Barbershift
   version: 2.0.0
   description: >-
-    API de Barbershift, Hito 2. Una instalación por barbería; orden por hora de
+    API de Barbershift, base del Hito 3. Una instalación por barbería; orden por hora de
     solicitud e id.
 
     Los turnos requieren JWT y PATCH exige rol profesional. Los perfiles y el login son públicos.
 
     PUT corrige nombre y servicio antes de iniciar atención; solo PATCH cambia estados.
 
-    Los permisos actuales son por rol, sin restringir la propiedad de cada turno.
+    Los clientes solo consultan y gestionan sus turnos; el profesional gestiona todos.
 
-    Las operaciones marcadas (plan) describen consultas futuras: no están implementadas y hoy responden 404.
+    Las rutas de clientes y horarios están implementadas.
 
-    Usuario es una cuenta interna de acceso con id, nombre y rol; su hash de clave
-    nunca se expone. No existe una ruta pública de consulta o modificación de usuarios.
+    Usuario es una cuenta interna de acceso con id, nombre y rol; su hash de clave nunca se expone. El registro público solo crea clientes y la consulta de sesión exige JWT.
 security:
   - sesion: []
 servers:
+  - url: /
+    description: Servidor que publica este contrato
   - url: http://localhost:8083
     description: Servidor local de demostración
 paths:
+  /salud:
+    get:
+      operationId: consultarSalud
+      summary: Comprueba que el servidor HTTP responde
+      security: []
+      responses:
+        '200':
+          description: Servidor disponible para recibir peticiones.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+  /turnos/interpretar:
+    post:
+      operationId: interpretarSolicitud
+      summary: Sugiere un servicio o profesional del catálogo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texto]
+              properties:
+                texto: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        '200':
+          description: Sugerencia con los campos identificados.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, datos]
+                properties:
+                  ok: { type: boolean, const: true }
+                  datos:
+                    type: object
+                    properties:
+                      profesional_id: { type: [integer, 'null'] }
+                      servicio_codigo: { type: [string, 'null'] }
+        '400':
+          description: Cuerpo JSON inválido.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          description: Frase inválida o sin una elección reconocida.
+        '429':
+          description: Se agotó el límite de diez sugerencias por usuario en una hora.
+        '503':
+          description: El proveedor de sugerencias está temporalmente indisponible.
+  /turnos/{id}/pago:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: consultarPagoTurno
+      summary: Consulta el resumen y el último intento de pago del turno propio
+      responses:
+        '200':
+          $ref: '#/components/responses/VistaPago'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          description: El servicio guardado no tiene un precio reconocido.
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      operationId: confirmarPagoTurno
+      summary: Confirma un intento simulado como cliente dueño de un turno finalizado
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+          description: Reutiliza la clave para repetir exactamente la misma confirmación.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [metodo_prueba]
+              properties:
+                metodo_prueba: { type: string, enum: [aprobacion, rechazo] }
+                cupon: { type: string, enum: ['', BIENVENIDA10] }
+      responses:
+        '200':
+          $ref: '#/components/responses/VistaPago'
+        '202':
+          $ref: '#/components/responses/VistaPago'
+        '400':
+          description: Solicitud o clave de idempotencia inválida.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Turno sin finalizar, ya pagado, pago pendiente o clave usada con datos distintos.
+        '422':
+          description: Cupón no aplicable o precio desconocido.
+        '500':
+          $ref: '#/components/responses/Error500'
+  /graphql:
+    post:
+      operationId: consultarReportesGraphQL
+      summary: Consulta reportes de turnos como profesional
+      description: >-
+        El esquema está en docs/esquema.graphql. Incluye turnosPorEstado y
+        turnosPorFecha. El rango es inclusivo en Ecuador continental y acepta
+        hasta 366 días. La profundidad máxima de la consulta es 6.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                operationName:
+                  type: string
+                variables:
+                  type: object
+                  additionalProperties: true
+            example:
+              query: 'query TurnosPorFecha($desde: String!, $hasta: String!) { turnosPorFecha(desde: $desde, hasta: $hasta) { fecha cantidad } }'
+              variables:
+                desde: '2026-12-01'
+                hasta: '2026-12-06'
+      responses:
+        '200':
+          description: Resultado GraphQL con data y, cuando corresponda, errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: [object, 'null']
+                    additionalProperties: true
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      required: [message]
+                      properties:
+                        message:
+                          type: string
+        '400':
+          description: El cuerpo no contiene una consulta GraphQL válida en JSON.
+        '401':
+          description: Token ausente o inválido.
+        '403':
+          description: El usuario no tiene rol profesional.
+        '413':
+          description: El cuerpo excede 16 KiB.
   /profesionales:
     get:
       operationId: listarProfesionales
@@ -54,11 +223,59 @@ paths:
                 $ref: "#/components/schemas/Error"
         "500":
           $ref: "#/components/responses/Error500"
+  /servicios:
+    get:
+      operationId: listarServicios
+      summary: Lista los servicios y sus precios de demostración
+      security: []
+      responses:
+        "200":
+          description: Catálogo público de servicios. Los importes se expresan en centavos de USD.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - datos
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  datos:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ServicioCatalogo"
+              example:
+                ok: true
+                datos:
+                  - codigo: corte
+                    nombre: Corte
+                    monto_centavos: 1000
+                  - codigo: barba
+                    nombre: Barba
+                    monto_centavos: 500
+                  - codigo: corte_barba
+                    nombre: Corte y barba
+                    monto_centavos: 1400
+                  - codigo: corte_tijera
+                    nombre: Corte a tijera (demostración)
+                    monto_centavos: 1000
+                  - codigo: flequillo
+                    nombre: Flequillo (demostración)
+                    monto_centavos: 500
+                  - codigo: tinte
+                    nombre: Tinte (demostración)
+                    monto_centavos: 1500
+        "500":
+          $ref: "#/components/responses/Error500"
   /turnos:
     get:
       operationId: listarTurnos
       summary: Lista los turnos
-      description: Devuelve los turnos ordenados por hora_solicitud e id, ambos ascendentes.
+      description: Devuelve los turnos ordenados por hora_solicitud e id, ambos
+        ascendentes. El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos.
       parameters:
         - name: profesional_id
           in: query
@@ -96,6 +313,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "422":
           $ref: "#/components/responses/Error422"
         "500":
@@ -165,10 +384,14 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
           $ref: "#/components/responses/Error500"
+      description: " El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos."
     patch:
       operationId: cambiarEstadoTurno
       summary: Cambia el estado de un turno (solo profesional)
@@ -242,7 +465,8 @@ paths:
       summary: Corrige nombre y servicio antes de la atención
       description: "Solo admite cliente y servicio. No requiere estado: si se envía,
         responde 400. No cambia profesional, cliente_id, canal ni fechas.
-        Rechaza turnos en atención o cerrados con 422."
+        Rechaza turnos en atención o cerrados con 422. El cliente solo accede a
+        sus turnos; el profesional puede gestionar todos."
       requestBody:
         required: true
         content:
@@ -260,6 +484,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "422":
@@ -270,7 +496,8 @@ paths:
       operationId: borrarTurno
       summary: Borra una solicitud o un turno cancelado
       description: Requiere sesión de cliente o profesional. Solo permite solicitado o
-        cancelado.
+        cancelado. El cliente solo accede a sus turnos; el profesional puede
+        gestionar todos.
       responses:
         "200":
           description: Turno eliminado.
@@ -296,6 +523,8 @@ paths:
           $ref: "#/components/responses/Error400"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "422":
@@ -348,7 +577,8 @@ paths:
         "401":
           $ref: "#/components/responses/Error401"
         "429":
-          description: Se superaron cinco solicitudes de login por minuto por IP de conexión.
+          description: Se superaron cinco solicitudes de login por minuto por IP de
+            conexión.
           headers:
             Retry-After:
               description: Segundos que debe esperar antes de reintentar.
@@ -376,14 +606,12 @@ paths:
                 $ref: "#/components/schemas/ErrorSesion"
   /clientes:
     get:
-      operationId: listarClientesPlan
-      summary: Lista clientes registrados (plan)
-      description: "Consulta de catálogo prevista después del Hito 2. No implementada:
-        el servidor actual responde 404 ruta_no_encontrada. Las respuestas
-        siguientes son el contrato futuro."
+      operationId: listarClientes
+      summary: Lista clientes registrados
+      description: Catálogo accesible solo al profesional.
       responses:
         "200":
-          description: Lista futura del catálogo.
+          description: Consulta completada.
           content:
             application/json:
               schema:
@@ -401,20 +629,20 @@ paths:
                       $ref: "#/components/schemas/Cliente"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
           $ref: "#/components/responses/Error500"
   /profesionales/{id}/horarios:
     get:
-      operationId: listarHorariosPlan
-      summary: Lista franjas de un profesional (plan)
-      description: "Consulta de catálogo prevista después del Hito 2. No implementada:
-        el servidor actual responde 404 ruta_no_encontrada. Las respuestas
-        siguientes son el contrato futuro."
+      operationId: listarHorarios
+      summary: Lista franjas de un profesional
+      description: Franjas semanales del profesional para usuarios autenticados.
       responses:
         "200":
-          description: Lista futura del catálogo.
+          description: Consulta completada.
           content:
             application/json:
               schema:
@@ -432,6 +660,8 @@ paths:
                       $ref: "#/components/schemas/Horario"
         "401":
           $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
         "404":
           $ref: "#/components/responses/Error404"
         "500":
@@ -443,6 +673,98 @@ paths:
         schema:
           type: integer
           minimum: 1
+  /registro:
+    post:
+      operationId: registrarCliente
+      summary: Crea una cuenta de cliente
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - usuario
+                - clave
+              properties:
+                usuario:
+                  type: string
+                  pattern: ^[a-z0-9_]{3,40}$
+                clave:
+                  type: string
+                  format: password
+                  minLength: 8
+                  maxLength: 72
+                  description: Entre 8 y 72 bytes UTF-8.
+                origen:
+                  type: string
+                  maxLength: 50
+                acepta_contacto:
+                  type: boolean
+                  default: false
+            example:
+              usuario: visitante
+              clave: ejemplo-local-2026
+              origen: instagram
+              acepta_contacto: false
+      responses:
+        "201":
+          description: Cuenta creada. Inicie sesión mediante POST /login.
+          content:
+            application/json:
+              schema: &a1
+                type: object
+                required:
+                  - ok
+                  - datos
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  datos:
+                    type: object
+                    required:
+                      - id
+                      - usuario
+                      - rol
+                    properties:
+                      id:
+                        type: integer
+                      usuario:
+                        type: string
+                      rol:
+                        type: string
+                        enum:
+                          - cliente
+                          - profesional
+        "400":
+          $ref: "#/components/responses/Error400"
+        "409":
+          description: El usuario ya existe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "429":
+          description: Demasiados intentos de registro.
+        "500":
+          description: No se pudo crear la cuenta.
+  /sesion:
+    get:
+      operationId: consultarSesion
+      summary: Identidad de la sesión autenticada
+      responses:
+        "200":
+          description: Identidad del usuario.
+          content:
+            application/json:
+              schema: *a1
+        "401":
+          $ref: "#/components/responses/Error401"
 components:
   securitySchemes:
     sesion:
@@ -452,13 +774,14 @@ components:
   schemas:
     EstadoTurno:
       type: string
-      description: Estado de la visita; finalizado y cancelado son terminales.
+      description: El pago simulado aprobado cambia un turno finalizado a pagado.
       enum:
         - solicitado
         - en_cola
         - avisado
         - en_atencion
         - finalizado
+        - pagado
         - cancelado
       example: solicitado
     Turno:
@@ -532,8 +855,8 @@ components:
         - profesional_id
         - cliente
         - servicio
-      description: Profesional, nombre y servicio obligatorios. El servidor ignora
-        las propiedades ajenas a este DTO, incluidos id, estado y fechas.
+      description: Profesional, nombre y servicio obligatorios. El servidor ignora las
+        propiedades ajenas a este DTO, incluidos id, estado y fechas.
       properties:
         profesional_id:
           type: integer
@@ -649,6 +972,22 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Horario"
+    ServicioCatalogo:
+      type: object
+      additionalProperties: false
+      required:
+        - codigo
+        - nombre
+        - monto_centavos
+      properties:
+        codigo:
+          type: string
+          enum: [corte, barba, corte_barba, corte_tijera, flequillo, tinte]
+        nombre:
+          type: string
+        monto_centavos:
+          type: integer
+          minimum: 0
     Cliente:
       type: object
       required:
@@ -677,6 +1016,42 @@ components:
           minLength: 1
       additionalProperties: false
   responses:
+    VistaPago:
+      description: Estado del turno, resumen disponible y último intento. El HTTP 202 indica un intento nuevo en cola.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok, datos]
+            properties:
+              ok: { type: boolean, const: true }
+              datos:
+                type: object
+                required: [turno_id, estado_turno, puede_confirmar, resumen, intento]
+                properties:
+                  turno_id: { type: integer }
+                  estado_turno:
+                    $ref: '#/components/schemas/EstadoTurno'
+                  puede_confirmar: { type: boolean }
+                  resumen:
+                    type: [object, 'null']
+                    properties:
+                      moneda: { type: string, const: USD }
+                      monto_centavos: { type: integer }
+                      cupon_aplicable: { type: [string, 'null'] }
+                      descuento_centavos: { type: integer }
+                      total_centavos: { type: integer }
+                  intento:
+                    type: [object, 'null']
+                    properties:
+                      intento_id: { type: string, format: uuid }
+                      estado: { type: string, enum: [pendiente, aprobado, rechazado] }
+                      moneda: { type: string, const: USD }
+                      monto_centavos: { type: integer }
+                      cupon: { type: [string, 'null'] }
+                      descuento_centavos: { type: integer }
+                      total_centavos: { type: integer }
+                      motivo: { type: [string, 'null'] }
     Error400:
       description: JSON mal formado o identificador que no es un entero positivo.
       content:

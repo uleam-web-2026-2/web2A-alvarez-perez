@@ -8,6 +8,7 @@ import (
 )
 
 type Filtro struct {
+	UsuarioID     *uint
 	ProfesionalID uint
 	Estado        string
 }
@@ -62,6 +63,9 @@ func (r *RepositorioGORM) Crear(ctx context.Context, t *Turno) error {
 func (r *RepositorioGORM) Listar(ctx context.Context, f Filtro) ([]Turno, error) {
 	lista := []Turno{}
 	q := r.db.WithContext(ctx).Order("hora_solicitud ASC, id ASC")
+	if f.UsuarioID != nil {
+		q = q.Where("usuario_id = ?", *f.UsuarioID)
+	}
 	if f.ProfesionalID != 0 {
 		q = q.Where("profesional_id = ?", f.ProfesionalID)
 	}
@@ -104,4 +108,18 @@ func (r *RepositorioGORM) Borrar(ctx context.Context, id uint, permitir func(Tur
 		}
 		return tx.Delete(&t).Error
 	})
+}
+
+func (r *RepositorioGORM) Clientes(ctx context.Context) ([]Cliente, error) {
+	lista := []Cliente{}
+	e := r.db.WithContext(ctx).Order("id").Find(&lista).Error
+	return lista, e
+}
+func (r *RepositorioGORM) Horarios(ctx context.Context, id uint) ([]Horario, error) {
+	if _, e := r.Profesional(ctx, id); e != nil {
+		return nil, e
+	}
+	lista := []Horario{}
+	e := r.db.WithContext(ctx).Where("profesional_id = ?", id).Order("dia_semana, inicio_minuto, id").Find(&lista).Error
+	return lista, e
 }

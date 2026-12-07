@@ -3,6 +3,7 @@ package servidor
 import (
 	"context"
 	"net/http"
+	"slices"
 	"sync"
 
 	"github.com/coder/websocket"
@@ -14,14 +15,14 @@ import (
 
 // Avisos conserva las conexiones de cada identidad en este proceso.
 type Avisos struct {
-	tokens  *sesion.Tokens
-	origen  string
-	mu      sync.Mutex
-	canales map[uint]map[chan turnos.Aviso]string
+	tokens   *sesion.Tokens
+	origenes []string
+	mu       sync.Mutex
+	canales  map[uint]map[chan turnos.Aviso]string
 }
 
-func NuevosAvisos(tokens *sesion.Tokens, origen string) *Avisos {
-	return &Avisos{tokens: tokens, origen: origen, canales: make(map[uint]map[chan turnos.Aviso]string)}
+func NuevosAvisos(tokens *sesion.Tokens, origenes ...string) *Avisos {
+	return &Avisos{tokens: tokens, origenes: origenes, canales: make(map[uint]map[chan turnos.Aviso]string)}
 }
 
 func (a *Avisos) suscribir(id uint, rol string) chan turnos.Aviso {
@@ -80,13 +81,13 @@ func (a *Avisos) Conectar(w http.ResponseWriter, r *http.Request) {
 		respuesta.Error(w, http.StatusUnauthorized, "sin_sesion", "Falta un token válido")
 		return
 	}
-	if r.Header.Get("Origin") != a.origen {
+	if !slices.Contains(a.origenes, r.Header.Get("Origin")) {
 		respuesta.Error(w, http.StatusForbidden, "origen_no_permitido", "Origen no permitido")
 		return
 	}
 	canal := a.suscribir(s.UsuarioID, s.Rol)
 	defer a.quitar(s.UsuarioID, canal)
-	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: []string{a.origen}})
+	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{OriginPatterns: a.origenes})
 	if err != nil {
 		return
 	}

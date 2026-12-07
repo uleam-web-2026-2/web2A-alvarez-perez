@@ -1,0 +1,203 @@
+?   	sistema-barberia	[no test files]
+?   	sistema-barberia/demo/avisos	[no test files]
+=== RUN   TestCargarSinDatabaseURLFalla
+--- PASS: TestCargarSinDatabaseURLFalla (0.00s)
+PASS
+ok  	sistema-barberia/internal/config	1.011s
+?   	sistema-barberia/internal/middleware	[no test files]
+?   	sistema-barberia/internal/migracion	[no test files]
+?   	sistema-barberia/internal/respuesta	[no test files]
+=== RUN   TestWebSocketSesionOrigenYAviso
+--- PASS: TestWebSocketSesionOrigenYAviso (0.51s)
+=== RUN   TestCORSPreflightSinToken
+=== RUN   TestCORSPreflightSinToken/GET_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/GET_http://malo.example
+=== RUN   TestCORSPreflightSinToken/GET_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/POST_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/POST_http://malo.example
+=== RUN   TestCORSPreflightSinToken/POST_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/PUT_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/PUT_http://malo.example
+=== RUN   TestCORSPreflightSinToken/PUT_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/PATCH_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/PATCH_http://malo.example
+=== RUN   TestCORSPreflightSinToken/PATCH_http://127.0.0.1:5173
+=== RUN   TestCORSPreflightSinToken/DELETE_http://localhost:5173
+=== RUN   TestCORSPreflightSinToken/DELETE_http://malo.example
+=== RUN   TestCORSPreflightSinToken/DELETE_http://127.0.0.1:5173
+2026/12/06 01:39:42 GET /turnos -> 401 (61.746µs)
+--- PASS: TestCORSPreflightSinToken (0.00s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/GET_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/POST_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PUT_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/PATCH_http://127.0.0.1:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://localhost:5173 (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://malo.example (0.00s)
+    --- PASS: TestCORSPreflightSinToken/DELETE_http://127.0.0.1:5173 (0.00s)
+=== RUN   TestRegistroSesionYCatalogos
+2026/12/06 01:39:44 POST /registro -> 400 (213.18µs)
+2026/12/06 01:39:44 POST /registro -> 201 (509.373429ms)
+2026/12/06 01:39:45 POST /registro -> 409 (513.531274ms)
+2026/12/06 01:39:45 POST /login -> 200 (512.396484ms)
+2026/12/06 01:39:45 GET /sesion -> 200 (171.277µs)
+2026/12/06 01:39:45 GET /clientes -> 403 (125.182µs)
+2026/12/06 01:39:45 GET /clientes -> 200 (944.374µs)
+2026/12/06 01:39:45 GET /profesionales/1/horarios -> 200 (1.199899ms)
+2026/12/06 01:39:45 GET /sesion -> 401 (17.441µs)
+--- PASS: TestRegistroSesionYCatalogos (3.26s)
+=== RUN   TestLimiteLoginPorConexion
+2026/12/06 01:39:48 POST /login -> 401 (502.85103ms)
+2026/12/06 01:39:48 POST /login -> 401 (507.412911ms)
+2026/12/06 01:39:49 POST /login -> 401 (502.932669ms)
+2026/12/06 01:39:49 POST /login -> 401 (507.820572ms)
+2026/12/06 01:39:50 POST /login -> 401 (504.444337ms)
+2026/12/06 01:39:50 POST /login -> 429 (31.773µs)
+2026/12/06 01:39:50 POST /login -> 429 (15.301µs)
+2026/12/06 01:39:50 POST /login -> 401 (498.528773ms)
+2026/12/06 01:39:50 GET /turnos -> 401 (36.013µs)
+--- PASS: TestLimiteLoginPorConexion (4.79s)
+=== RUN   TestIntegracionPostgres
+2026/12/06 01:39:52 GET /profesionales -> 200 (1.752733ms)
+2026/12/06 01:39:52 GET /profesionales -> 400 (31.223µs)
+2026/12/06 01:39:52 GET /turnos -> 401 (15.632µs)
+2026/12/06 01:39:52 POST /login -> 401 (500.252292ms)
+2026/12/06 01:39:53 POST /login -> 200 (504.061416ms)
+2026/12/06 01:39:53 POST /login -> 200 (509.421094ms)
+2026/12/06 01:39:53 GET /turnos -> 200 (2.562264ms)
+2026/12/06 01:39:53 GET /turnos -> 401 (166.464µs)
+2026/12/06 01:39:53 POST /turnos -> 201 (4.843705ms)
+2026/12/06 01:39:53 PATCH /turnos/3 -> 403 (147.892µs)
+2026/12/06 01:39:53 GET /turnos/3 -> 200 (420.626µs)
+2026/12/06 01:39:53 PUT /turnos/3 -> 200 (4.400757ms)
+2026/12/06 01:39:53 PUT /turnos/3 -> 400 (217.648µs)
+2026/12/06 01:39:53 POST /turnos -> 400 (178.435µs)
+2026/12/06 01:39:53 POST /turnos -> 422 (626.083µs)
+2026/12/06 01:39:53 GET /turnos -> 422 (163.103µs)
+2026/12/06 01:39:53 GET /turnos/1 OR 1=1 -> 400 (140.751µs)
+2026/12/06 01:39:53 GET /turnos -> 422 (216.288µs)
+2026/12/06 01:39:53 GET /turnos -> 400 (454.318µs)
+2026/12/06 01:39:53 GET /turnos/99999 -> 404 (336.298µs)
+2026/12/06 01:39:53 PATCH /turnos/3 -> 200 (7.952354ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 422 (12.552809ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 422 (1.233983ms)
+2026/12/06 01:39:54 GET /turnos/3 -> 200 (751.573µs)
+2026/12/06 01:39:54 DELETE /turnos/3 -> 422 (1.9231ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 200 (3.507214ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 200 (3.305656ms)
+2026/12/06 01:39:54 PUT /turnos/3 -> 422 (1.31488ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 422 (922.977µs)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 200 (3.183166ms)
+2026/12/06 01:39:54 PATCH /turnos/3 -> 422 (876.784µs)
+2026/12/06 01:39:54 PUT /turnos/3 -> 422 (788.226µs)
+2026/12/06 01:39:54 POST /turnos -> 201 (4.967215ms)
+2026/12/06 01:39:54 PATCH /turnos/4 -> 200 (3.284525ms)
+2026/12/06 01:39:54 DELETE /turnos/4 -> 200 (3.982493ms)
+2026/12/06 01:39:54 GET /turnos/4 -> 404 (501.222µs)
+2026/12/06 01:39:54 GET /no-existe -> 404 (56.075µs)
+2026/12/06 01:39:54 POST /profesionales -> 405 (51.054µs)
+--- PASS: TestIntegracionPostgres (3.34s)
+=== RUN   TestRetoAvisaALosProfesionales
+--- PASS: TestRetoAvisaALosProfesionales (0.50s)
+=== RUN   TestRetoNoAvisaAlCreadorProfesional
+--- PASS: TestRetoNoAvisaAlCreadorProfesional (0.00s)
+=== RUN   TestIntegracionRutasExigenToken
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos
+2026/12/06 01:39:54 GET /turnos -> 401 (38.483µs)
+=== RUN   TestIntegracionRutasExigenToken/POST_/turnos
+2026/12/06 01:39:54 POST /turnos -> 401 (14.991µs)
+=== RUN   TestIntegracionRutasExigenToken/GET_/turnos/1
+2026/12/06 01:39:54 GET /turnos/1 -> 401 (15.931µs)
+=== RUN   TestIntegracionRutasExigenToken/PUT_/turnos/1
+2026/12/06 01:39:54 PUT /turnos/1 -> 401 (16.201µs)
+=== RUN   TestIntegracionRutasExigenToken/PATCH_/turnos/1
+2026/12/06 01:39:54 PATCH /turnos/1 -> 401 (15.082µs)
+=== RUN   TestIntegracionRutasExigenToken/DELETE_/turnos/1
+2026/12/06 01:39:54 DELETE /turnos/1 -> 401 (15.862µs)
+--- PASS: TestIntegracionRutasExigenToken (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/POST_/turnos (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/GET_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PUT_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/PATCH_/turnos/1 (0.00s)
+    --- PASS: TestIntegracionRutasExigenToken/DELETE_/turnos/1 (0.00s)
+PASS
+ok  	sistema-barberia/internal/servidor	13.428s
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/vencido
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad
+=== RUN   TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo
+--- PASS: TestTokensFirmaCaducidadYAlgoritmo (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/vencido (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/sin_caducidad (0.00s)
+    --- PASS: TestTokensFirmaCaducidadYAlgoritmo/otro_algoritmo (0.00s)
+PASS
+ok  	sistema-barberia/internal/sesion	1.020s
+=== RUN   TestCambiarEstadoAvisaAlDueno
+--- PASS: TestCambiarEstadoAvisaAlDueno (0.00s)
+=== RUN   TestErrorNoAvisa
+=== RUN   TestErrorNoAvisa/transición_prohibida
+=== RUN   TestErrorNoAvisa/error_al_guardar
+--- PASS: TestErrorNoAvisa (0.00s)
+    --- PASS: TestErrorNoAvisa/transición_prohibida (0.00s)
+    --- PASS: TestErrorNoAvisa/error_al_guardar (0.00s)
+=== RUN   TestTransiciones
+=== RUN   TestTransiciones/solicitud_aceptada
+=== RUN   TestTransiciones/aviso
+=== RUN   TestTransiciones/iniciar_atención
+=== RUN   TestTransiciones/finalizar
+=== RUN   TestTransiciones/cancelar_solicitud
+=== RUN   TestTransiciones/cancelar_cola
+=== RUN   TestTransiciones/cancelar_aviso
+=== RUN   TestTransiciones/prohibido_reabrir_finalizado
+=== RUN   TestTransiciones/prohibido_saltar_atención
+=== RUN   TestTransiciones/prohibido_reactivar_cancelado
+=== RUN   TestTransiciones/prohibido_cancelar_atención_iniciada
+=== RUN   TestTransiciones/no_repetir_transición
+=== RUN   TestTransiciones/no_repetir_estado_final
+=== RUN   TestTransiciones/estado_desconocido
+--- PASS: TestTransiciones (0.00s)
+    --- PASS: TestTransiciones/solicitud_aceptada (0.00s)
+    --- PASS: TestTransiciones/aviso (0.00s)
+    --- PASS: TestTransiciones/iniciar_atención (0.00s)
+    --- PASS: TestTransiciones/finalizar (0.00s)
+    --- PASS: TestTransiciones/cancelar_solicitud (0.00s)
+    --- PASS: TestTransiciones/cancelar_cola (0.00s)
+    --- PASS: TestTransiciones/cancelar_aviso (0.00s)
+    --- PASS: TestTransiciones/prohibido_reabrir_finalizado (0.00s)
+    --- PASS: TestTransiciones/prohibido_saltar_atención (0.00s)
+    --- PASS: TestTransiciones/prohibido_reactivar_cancelado (0.00s)
+    --- PASS: TestTransiciones/prohibido_cancelar_atención_iniciada (0.00s)
+    --- PASS: TestTransiciones/no_repetir_transición (0.00s)
+    --- PASS: TestTransiciones/no_repetir_estado_final (0.00s)
+    --- PASS: TestTransiciones/estado_desconocido (0.00s)
+=== RUN   TestCrear
+=== RUN   TestCrear/JSON_inválido
+=== RUN   TestCrear/profesional_obligatorio
+=== RUN   TestCrear/cliente_obligatorio
+=== RUN   TestCrear/servicio_obligatorio
+--- PASS: TestCrear (0.00s)
+    --- PASS: TestCrear/JSON_inválido (0.00s)
+    --- PASS: TestCrear/profesional_obligatorio (0.00s)
+    --- PASS: TestCrear/cliente_obligatorio (0.00s)
+    --- PASS: TestCrear/servicio_obligatorio (0.00s)
+=== RUN   TestVerUnoIDInvalido
+--- PASS: TestVerUnoIDInvalido (0.00s)
+=== RUN   TestPropiedadSeCompruebaDentroDeLaEscritura
+--- PASS: TestPropiedadSeCompruebaDentroDeLaEscritura (0.00s)
+=== RUN   TestListadoFiltraPorIdentidad
+--- PASS: TestListadoFiltraPorIdentidad (0.00s)
+=== RUN   TestRetoAvisaSoloDespuesDeCrear
+--- PASS: TestRetoAvisaSoloDespuesDeCrear (0.00s)
+=== RUN   TestRutasProtegidasExigenSesionYRol
+--- PASS: TestRutasProtegidasExigenSesionYRol (0.00s)
+PASS
+ok  	sistema-barberia/internal/turnos	1.024s
+?   	sistema-barberia/internal/turnos/filas	[no test files]

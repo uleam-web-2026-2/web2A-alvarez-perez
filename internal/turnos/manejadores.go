@@ -23,6 +23,8 @@ func leerID(w http.ResponseWriter, r *http.Request) (uint, bool) {
 func responderError(w http.ResponseWriter, err error) {
 	var e *ErrorRegla
 	switch {
+	case errors.Is(err, ErrSinPermiso):
+		respuesta.Error(w, http.StatusForbidden, "sin_permiso", "No tiene permiso para esta operación")
 	case errors.Is(err, ErrNoEncontrado):
 		respuesta.Error(w, http.StatusNotFound, "no_encontrado", "No existe un turno con ese id")
 	case errors.As(err, &e):
@@ -41,7 +43,7 @@ func (m *Manejador) crear(w http.ResponseWriter, r *http.Request) {
 		id := s.UsuarioID
 		nuevo.UsuarioID = &id
 	}
-	t, err := m.Servicio.Crear(r.Context(), nuevo)
+	t, err := m.Servicio.CrearPor(r.Context(), quien(r), nuevo)
 	if err != nil {
 		responderError(w, err)
 		return
@@ -58,7 +60,7 @@ func (m *Manejador) listar(w http.ResponseWriter, r *http.Request) {
 		}
 		f.ProfesionalID = uint(id)
 	}
-	lista, err := m.Servicio.Listar(r.Context(), f)
+	lista, err := m.Servicio.ListarPara(r.Context(), quien(r), f)
 	if err != nil {
 		responderError(w, err)
 		return
@@ -82,7 +84,7 @@ func (m *Manejador) verUno(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	t, err := m.Servicio.Obtener(r.Context(), id)
+	t, err := m.Servicio.VerPara(r.Context(), quien(r), id)
 	if err != nil {
 		responderError(w, err)
 		return
@@ -98,7 +100,7 @@ func (m *Manejador) actualizar(w http.ResponseWriter, r *http.Request) {
 	if !respuesta.LeerJSON(w, r, &datos) {
 		return
 	}
-	t, err := m.Servicio.Actualizar(r.Context(), id, datos)
+	t, err := m.Servicio.ActualizarPor(r.Context(), quien(r), id, datos)
 	if err != nil {
 		responderError(w, err)
 		return
@@ -116,7 +118,7 @@ func (m *Manejador) cambiarEstado(w http.ResponseWriter, r *http.Request) {
 	if !respuesta.LeerJSON(w, r, &datos) {
 		return
 	}
-	t, err := m.Servicio.CambiarEstado(r.Context(), id, datos.Estado)
+	t, err := m.Servicio.CambiarEstadoPor(r.Context(), quien(r), id, datos.Estado)
 	if err != nil {
 		responderError(w, err)
 		return
@@ -128,9 +130,14 @@ func (m *Manejador) borrar(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := m.Servicio.Borrar(r.Context(), id); err != nil {
+	if err := m.Servicio.BorrarPor(r.Context(), quien(r), id); err != nil {
 		responderError(w, err)
 		return
 	}
 	respuesta.Exito(w, http.StatusOK, map[string]string{"mensaje": "Turno eliminado correctamente"})
+}
+
+func quien(r *http.Request) Quien {
+	s, _ := sesion.De(r)
+	return Quien{UsuarioID: s.UsuarioID, Administra: s.Rol == sesion.RolProfesional}
 }

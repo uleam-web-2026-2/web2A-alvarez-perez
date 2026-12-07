@@ -3,6 +3,8 @@
 *.exe
 .build/
 node_modules/
+cliente/dist/
+*.tsbuildinfo
 *.log
 /postman/
 .env.*

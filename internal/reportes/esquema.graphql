@@ -1,0 +1,17 @@
+type Query {
+  """Turnos agrupados por su estado actual, según la fecha de solicitud."""
+  turnosPorEstado(desde: String!, hasta: String!): [TotalPorEstado!]!
+  """Turnos solicitados por día en Ecuador continental."""
+  turnosPorFecha(desde: String!, hasta: String!): [TotalPorFecha!]!
+}
+
+type TotalPorEstado {
+  estado: String!
+  cantidad: Int!
+}
+
+type TotalPorFecha {
+  """Fecha local en formato AAAA-MM-DD."""
+  fecha: String!
+  cantidad: Int!
+}

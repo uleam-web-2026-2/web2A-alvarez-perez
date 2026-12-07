@@ -17,6 +17,9 @@ var permisosAPI string
 //go:embed pagos.sql
 var esquemaPagos string
 
+//go:embed pagos_presenciales.sql
+var esquemaPagosPresenciales string
+
 func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos, sinTurnosDemo bool) error {
 	if dsn == "" {
 		return fmt.Errorf("falta DATABASE_URL para el usuario migrador")
@@ -33,7 +36,7 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos, sinTur
 	// PostgreSQL revierte también el DDL si la siembra o los permisos fallan.
 	return db.Transaction(func(tx *gorm.DB) error {
 		if reset {
-			if err := tx.Exec(`DROP TABLE IF EXISTS mensajeria.resultados_pago, mensajeria.solicitudes_pago, pagos.procesamientos, public.intentos_pago`).Error; err != nil {
+			if err := tx.Exec(`DROP TABLE IF EXISTS public.pagos_presenciales, mensajeria.resultados_pago, mensajeria.solicitudes_pago, pagos.procesamientos, public.intentos_pago`).Error; err != nil {
 				return err
 			}
 			if err := tx.Migrator().DropTable(&sesion.Usuario{}, &turnos.Turno{}, &turnos.Horario{}, &turnos.Cliente{}, &turnos.Profesional{}); err != nil {
@@ -59,6 +62,9 @@ func Ejecutar(dsn, claveAna, claveLuis, claveEva string, reset, permisos, sinTur
 				return err
 			}
 		}
-		return tx.Exec(esquemaPagos).Error
+		if err := tx.Exec(esquemaPagos).Error; err != nil {
+			return err
+		}
+		return tx.Exec(esquemaPagosPresenciales).Error
 	})
 }

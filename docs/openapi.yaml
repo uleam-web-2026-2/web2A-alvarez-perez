@@ -136,6 +136,58 @@ paths:
           description: Cupón no aplicable o precio desconocido.
         '500':
           $ref: '#/components/responses/Error500'
+  /turnos/{id}/pago/efectivo:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: iniciarPagoEfectivo
+      summary: Abre un pago en efectivo pendiente por dos horas
+      description: >-
+        El cliente dueño del turno o el profesional abre el pago de un turno finalizado.
+        El turno conserva su estado hasta la confirmación.
+      responses:
+        '201':
+          $ref: '#/components/responses/PagoPresencial'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Turno no finalizado, ya pagado o con un intento activo.
+        '500':
+          $ref: '#/components/responses/Error500'
+  /turnos/{id}/pago/efectivo/{intento}/confirmar:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: intento
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: confirmarPagoEfectivo
+      summary: Confirma en efectivo y marca el turno como pagado
+      description: Solo el profesional puede confirmar. La solicitud no requiere comprobante ni cuerpo.
+      responses:
+        '200':
+          $ref: '#/components/responses/PagoPresencial'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Pago vencido, anulado, ya aprobado o turno cancelado.
+        '500':
+          $ref: '#/components/responses/Error500'
   /graphql:
     post:
       operationId: consultarReportesGraphQL
@@ -401,6 +453,8 @@ paths:
         Recibe únicamente el estado de destino.
 
         El recorrido es solicitado → en_cola → avisado → en_atencion → finalizado.
+        Un turno finalizado se puede cancelar si tiene un pago pendiente. La cancelación
+        anula ese intento en la misma transacción e impide confirmarlo después.
 
         Se puede pasar a cancelado desde solicitado, en_cola o avisado.
 
@@ -1016,6 +1070,23 @@ components:
           minLength: 1
       additionalProperties: false
   responses:
+    PagoPresencial:
+      description: Intento de pago en efectivo y momento de vencimiento.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok, datos]
+            properties:
+              ok: { type: boolean, const: true }
+              datos:
+                type: object
+                required: [intento_id, turno_id, estado, vence_en]
+                properties:
+                  intento_id: { type: string, format: uuid }
+                  turno_id: { type: integer, minimum: 1 }
+                  estado: { type: string, enum: [pendiente, aprobado, vencido, anulado] }
+                  vence_en: { type: string, format: date-time }
     VistaPago:
       description: Estado del turno, resumen disponible y último intento. El HTTP 202 indica un intento nuevo en cola.
       content:
@@ -1045,7 +1116,7 @@ components:
                     type: [object, 'null']
                     properties:
                       intento_id: { type: string, format: uuid }
-                      estado: { type: string, enum: [pendiente, aprobado, rechazado] }
+                      estado: { type: string, enum: [pendiente, aprobado, rechazado, anulado] }
                       moneda: { type: string, const: USD }
                       monto_centavos: { type: integer }
                       cupon: { type: [string, 'null'] }

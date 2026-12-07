@@ -17,14 +17,9 @@ export type Turno = {
   avisado_en: string | null;
   monto_centavos?: number | null;
 };
-export type Pago = {
-  turno_id: number;
-  estado: "pendiente" | "aprobado" | "rechazado";
-  monto: number;
-  cupon: string;
-  monto_cobrado: number;
-  motivo: string;
-};
+export class ErrorHTTP extends Error {
+  constructor(message: string, readonly estado: number) { super(message); }
+}
 
 const apiBase = (import.meta.env.VITE_API_URL || "http://localhost:8083").replace(/\/$/, "");
 const tokenKey = "barbershift.sesion";
@@ -62,12 +57,12 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     data = text ? JSON.parse(text) : null;
   } catch {
     if (response.ok) throw new Error("Recibimos una respuesta que no pudimos leer. Inténtalo otra vez.");
-    throw new Error(messageForStatus(response.status));
+    throw new ErrorHTTP(messageForStatus(response.status), response.status);
   }
   if (!response.ok) {
     const envelope = data as { error?: ApiError | string };
     const message = typeof envelope?.error === "string" ? envelope.error : envelope?.error?.mensaje;
-    throw new Error(message || (path === "/login" && response.status === 401 ? "Usuario o contraseña incorrectos." : messageForStatus(response.status)));
+    throw new ErrorHTTP(message || (path === "/login" && response.status === 401 ? "Usuario o contraseña incorrectos." : messageForStatus(response.status)), response.status);
   }
   if (data && typeof data === "object" && "ok" in data) {
     const envelope = data as Envelope<T>;

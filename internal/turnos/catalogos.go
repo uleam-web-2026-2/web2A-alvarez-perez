@@ -18,9 +18,9 @@ type ServicioCatalogo struct {
 }
 
 var serviciosCatalogo = []ServicioCatalogo{
-	{Codigo: "corte", Nombre: "Corte", MontoCentavos: 1000},
-	{Codigo: "barba", Nombre: "Barba", MontoCentavos: 500},
-	{Codigo: "corte_barba", Nombre: "Corte y barba", MontoCentavos: 1400},
+	{Codigo: "corte", Nombre: "Corte", MontoCentavos: 400},
+	{Codigo: "barba", Nombre: "Barba", MontoCentavos: 300},
+	{Codigo: "corte_barba", Nombre: "Corte y barba", MontoCentavos: 500},
 	{Codigo: "corte_tijera", Nombre: "Corte a tijera (demostración)", MontoCentavos: 1000},
 	{Codigo: "flequillo", Nombre: "Flequillo (demostración)", MontoCentavos: 500},
 	{Codigo: "tinte", Nombre: "Tinte (demostración)", MontoCentavos: 1500},

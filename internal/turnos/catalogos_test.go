@@ -31,7 +31,7 @@ func TestListarServicios(t *testing.T) {
 	if !respuesta.OK || len(respuesta.Datos) != 6 {
 		t.Fatalf("respuesta de catálogo inesperada: %+v", respuesta)
 	}
-	if respuesta.Datos[0] != (ServicioCatalogo{Codigo: "corte", Nombre: "Corte", MontoCentavos: 1000}) {
+	if respuesta.Datos[0] != (ServicioCatalogo{Codigo: "corte", Nombre: "Corte", MontoCentavos: 400}) {
 		t.Fatalf("primer servicio inesperado: %+v", respuesta.Datos[0])
 	}
 }

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { api, cerrarSesion, guardarToken, sesionWS, tokenActual } from "./api";
 import type { Profesional, Servicio, Turno, Usuario } from "./api";
+import { FormularioPago } from "./FormularioPago";
+
+const pagosHabilitados = import.meta.env.VITE_PAGOS_HABILITADOS === "true";
 
 type Pantalla = "turnos" | "cola" | "clientes" | "horarios" | "reportes" | "avisos";
 type AvisoRecibido = { id: number; tipo: string; estado?: string; recibidoEn: string };
@@ -183,7 +186,7 @@ function Panel({ sesion, navegar, setAviso, abrirSolicitudInicial }: { sesion: U
       socket.onmessage = (evento) => {
         try {
           const datos = JSON.parse(evento.data) as { tipo?: string; id?: number; estado?: string };
-          if (datos.tipo === "estado_cambiado" || datos.tipo === "turno_nuevo" || datos.tipo === "pago_aprobado" || datos.tipo === "pago_rechazado") {
+          if (datos.tipo === "estado_cambiado" || datos.tipo === "turno_nuevo" || datos.tipo === "pago_aprobado" || datos.tipo === "pago_rechazado" || datos.tipo === "pago_actualizado") {
             actualizar();
             if (typeof datos.id === "number") {
               const nuevo: AvisoRecibido = { id: datos.id, tipo: datos.tipo, estado: datos.estado, recibidoEn: new Date().toISOString() };
@@ -220,6 +223,7 @@ function Turnos({ sesion, refresh, setAviso, mostrarAlta, setMostrarAlta }: { se
   const [profesionales, setProfesionales] = useState<Profesional[]>([]);
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [edicion, setEdicion] = useState<Turno | null>(null);
+  const [pago, setPago] = useState<Turno | null>(null);
   const [error, setError] = useState("");
   const [filtro, setFiltro] = useState<"todos" | "activos" | "finalizados">("todos");
 
@@ -257,9 +261,10 @@ function Turnos({ sesion, refresh, setAviso, mostrarAlta, setMostrarAlta }: { se
     {error && <FriendlyError texto={error} />}
     {turnos.estado === "cargando" ? <LoadingCard texto="Cargando turnos…" /> : turnos.estado === "error" ? <RetryState texto={turnos.mensaje} onRetry={cargar} /> : turnos.datos.length === 0 ? <EmptyState titulo="Todavía no hay turnos" detalle="Cuando haya una solicitud, aparecerá aquí." action={sesion.rol === "cliente" ? <button className="button button-small" onClick={() => setMostrarAlta(true)}>Solicitar un turno</button> : undefined} /> :
       <div className="turn-list">{turnos.datos.filter((t) => filtro === "todos" || (filtro === "activos" ? !["finalizado", "pagado", "cancelado"].includes(t.estado) : ["finalizado", "pagado", "cancelado"].includes(t.estado))).map((t) => <article className="turn-card" key={t.id}><div className="turn-date"><strong>{new Date(t.hora_solicitud).toLocaleDateString("es-EC", { day: "2-digit" })}</strong><span>{new Date(t.hora_solicitud).toLocaleDateString("es-EC", { month: "short" })}</span></div><div className="turn-info"><div className="turn-title"><h3>{nombreVisible(t.servicio)}</h3><span className={`status status-${t.estado}`}>{nombreEstado[t.estado] || t.estado}</span></div><p>{sesion.rol === "profesional" ? t.cliente : `Profesional #${t.profesional_id}`} · {new Date(t.hora_solicitud).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })}</p><div className="turn-progress"><span className={t.estado !== "solicitado" ? "done" : ""} /><span className={["avisado", "en_atencion", "finalizado", "pagado"].includes(t.estado) ? "done" : ""} /><span className={["en_atencion", "finalizado", "pagado"].includes(t.estado) ? "done" : ""} /><span className={["finalizado", "pagado"].includes(t.estado) ? "done" : ""} /></div>
-          <div className="turn-actions">{sesion.rol === "profesional" && nextStates[t.estado]?.map((estado) => <button key={estado} className="action-link" onClick={() => cambiar(t.id, estado)}>{statusAction[estado]}</button>)}{sesion.rol === "cliente" && ["solicitado", "en_cola", "avisado"].includes(t.estado) && <button className="action-link" onClick={() => setEdicion(t)}>Editar</button>}{sesion.rol === "cliente" && ["solicitado", "cancelado"].includes(t.estado) && <button className="action-link danger-link" onClick={() => borrar(t.id)}>Retirar</button>}</div>
+          <div className="turn-actions">{pagosHabilitados && sesion.rol === "cliente" && (t.estado === "finalizado" || t.estado === "pagado") && <button className="action-link" onClick={() => setPago(t)}>{t.estado === "pagado" ? "Ver comprobante" : "Consultar pago"}</button>}{sesion.rol === "profesional" && nextStates[t.estado]?.map((estado) => <button key={estado} className="action-link" onClick={() => cambiar(t.id, estado)}>{statusAction[estado]}</button>)}{sesion.rol === "cliente" && ["solicitado", "en_cola", "avisado"].includes(t.estado) && <button className="action-link" onClick={() => setEdicion(t)}>Editar</button>}{sesion.rol === "cliente" && ["solicitado", "cancelado"].includes(t.estado) && <button className="action-link danger-link" onClick={() => borrar(t.id)}>Retirar</button>}</div>
         </div><div className="turn-more">•••</div></article>)}</div>}
     {mostrarAlta && <Modal title={sesion.rol === "profesional" ? "Registrar visita" : "Solicitar un turno"} close={() => setMostrarAlta(false)}><NuevaSolicitud rol={sesion.rol} profesionales={profesionales} servicios={servicios} onSave={crear} /></Modal>}
+    {pago && <Modal title="Pago del turno" cerrarConFondo={false} close={() => setPago(null)}><FormularioPago key={pago.id} turnoId={pago.id} usuarioId={sesion.id} revision={refresh} actualizarTurnos={cargar} /></Modal>}
     {edicion && <Modal title="Editar solicitud" close={() => setEdicion(null)}><EditarTurno turno={edicion} onSave={guardarEdicion} /></Modal>}
   </>;
 }
@@ -410,9 +415,9 @@ function Privacidad() {
   </div><p className="privacy-law">Tratamos tus datos de acuerdo con la Ley Orgánica de Protección de Datos Personales de Ecuador.</p></main>;
 }
 
-function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+function Modal({ title, close, children, cerrarConFondo = true }: { title: string; close: () => void; children: ReactNode; cerrarConFondo?: boolean }) {
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [close]);
-  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-heading"><h2 id="modal-title">{title}</h2><button aria-label="Cerrar ventana" onClick={close}>×</button></div>{children}</section></div>;
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (cerrarConFondo && e.target === e.currentTarget) close(); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div className="modal-heading"><h2 id="modal-title">{title}</h2><button aria-label="Cerrar ventana" onClick={close}>×</button></div>{children}</section></div>;
 }
 
 function LoadingCard({ texto }: { texto: string }) { return <div className="state-card"><span className="loader"/><p>{texto}</p></div>; }

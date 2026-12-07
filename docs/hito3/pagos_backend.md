@@ -21,3 +21,8 @@ El backend se activa con `PAGOS_HABILITADOS=true`. La API y el procesador se eje
 `TestPagosPostgresCuponReintentoYCobroUnico` usa una **base PostgreSQL desechable** y reinicia sus tablas. Define `TEST_PAGOS_DATABASE_URL` con el rol de administración y `TEST_PAGOS_API_URL` y `TEST_PAGOS_WORKER_URL` con los roles restringidos creados para esa misma base. Ejecuta `go test ./internal/servidor -run '^TestPagosPostgres' -count=1 -v`. La prueba cubre elegibilidad, expiración, rechazo, reintento, solicitudes simultáneas y entrega duplicada. El caso de recuperación real se comprobó arrancando el procesador después de guardar la solicitud pendiente.
 
 Quedan la pantalla de pagos, la demostración visual integrada y la publicación. La rama de pagos se mantiene separada de `main`.
+## Pantalla web integrada
+
+Para activar el botón de pago en la compilación de Vite define `VITE_PAGOS_HABILITADOS=true` junto con `VITE_API_URL`. La API también debe tener `PAGOS_HABILITADOS=true`. El cliente dueño abre **Consultar pago** en un turno finalizado o **Ver comprobante** tras la aprobación.
+
+Para reproducir la prueba local, usa un turno ficticio finalizado de Corte y barba de un cliente con el origen de campaña configurado. Marca `BIENVENIDA10` y selecciona rechazo. Confirma con el procesador detenido y verifica que el pago quede pendiente. Arranca el procesador y espera el aviso de rechazo. Vuelve a aplicar el cupón, selecciona aprobación y pulsa **Reintentar pago**. El comprobante debe mostrar USD 4,50. El turno debe quedar pagado y la base debe contener un intento rechazado y uno aprobado.

@@ -18,7 +18,7 @@ func sembrar(db *gorm.DB, datosDemo bool) error {
 			return err
 		}
 		if total > 0 {
-			return nil
+			return sembrarEspecialistaDemo(tx)
 		}
 		profesionales := []Profesional{
 			{Nombre: "Carlos", Especialidades: "Fade y barba", Horario: "Lunes a sábado, 10:00 a 18:00"},
@@ -38,6 +38,9 @@ func sembrar(db *gorm.DB, datosDemo bool) error {
 		if err := tx.Create(&horarios).Error; err != nil {
 			return err
 		}
+		if err := sembrarEspecialistaDemo(tx); err != nil {
+			return err
+		}
 		if !datosDemo {
 			return nil
 		}
@@ -52,4 +55,24 @@ func sembrar(db *gorm.DB, datosDemo bool) error {
 		}
 		return tx.Create(&turnos).Error
 	})
+}
+
+// Añade la especialista de demostración también a instalaciones existentes.
+func sembrarEspecialistaDemo(tx *gorm.DB) error {
+	var existentes int64
+	if err := tx.Model(&Profesional{}).Where("nombre = ?", "Valeria (demostración)").Count(&existentes).Error; err != nil {
+		return err
+	}
+	if existentes > 0 {
+		return nil
+	}
+	p := Profesional{Nombre: "Valeria (demostración)", Especialidades: "Corte a tijera, flequillo y tinte", Horario: "Lunes a sábado, 10:00 a 18:00"}
+	if err := tx.Create(&p).Error; err != nil {
+		return err
+	}
+	horarios := make([]Horario, 0, 6)
+	for dia := 1; dia <= 6; dia++ {
+		horarios = append(horarios, Horario{ProfesionalID: p.ID, DiaSemana: dia, InicioMinuto: 600, FinMinuto: 1080})
+	}
+	return tx.Create(&horarios).Error
 }

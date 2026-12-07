@@ -3,7 +3,8 @@ import type { FormEvent, ReactNode } from "react";
 import { api, cerrarSesion, guardarToken, sesionWS, tokenActual } from "./api";
 import type { Profesional, Servicio, Turno, Usuario } from "./api";
 
-type Pantalla = "turnos" | "cola" | "clientes" | "horarios" | "reportes";
+type Pantalla = "turnos" | "cola" | "clientes" | "horarios" | "reportes" | "avisos";
+type AvisoRecibido = { id: number; tipo: string; estado?: string; recibidoEn: string };
 type EstadoCarga<T> = { estado: "cargando" } | { estado: "error"; mensaje: string } | { estado: "listo"; datos: T };
 
 const nombreEstado: Record<string, string> = {
@@ -81,15 +82,15 @@ export function App() {
 
       {ruta === "/privacidad" ? <Privacidad /> : ruta === "/ingresar" ? <Acceso modo="ingresar" origen={origen} entrar={entrar} navegar={navegar} /> :
         ruta === "/registro" ? <Acceso modo="registro" origen={origen} entrar={entrar} navegar={navegar} /> :
-        sesion && ruta.startsWith("/panel") ? <Panel sesion={sesion} navegar={navegar} setAviso={setAviso} /> :
-          <Inicio navegar={navegar} />}
+        sesion && ruta.startsWith("/panel") ? <Panel sesion={sesion} navegar={navegar} setAviso={setAviso} abrirSolicitudInicial={ruta === "/panel/solicitar"} /> :
+          <Inicio navegar={navegar} sesion={sesion} />}
 
       <footer className="footer"><span>Barbershift · Manta</span><span>Una atención con tiempo para ti</span><a href="/privacidad" onClick={(e) => { e.preventDefault(); navegar("/privacidad"); }}>Aviso de privacidad</a></footer>
     </>
   );
 }
 
-function Inicio({ navegar }: { navegar: (ruta: string) => void }) {
+function Inicio({ navegar, sesion }: { navegar: (ruta: string) => void; sesion: Usuario | null }) {
   const [profesionales, setProfesionales] = useState<EstadoCarga<Profesional[]>>({ estado: "cargando" });
   const [servicios, setServicios] = useState<EstadoCarga<Servicio[]>>({ estado: "cargando" });
   useEffect(() => {
@@ -100,7 +101,7 @@ function Inicio({ navegar }: { navegar: (ruta: string) => void }) {
     <section className="hero wrap">
       <div className="hero-copy"><p className="eyebrow"><span className="dot" /> TU BARBERÍA, A TU RITMO</p><h1>Un buen corte<br />empieza con <em>tiempo.</em></h1>
         <p className="hero-lead">Elige a tu profesional, solicita tu turno y sigue cada momento de tu atención desde un solo lugar.</p>
-        <div className="hero-actions"><button className="button" onClick={() => navegar("/registro")}>Solicitar un turno <span>↗</span></button><button className="text-action" onClick={() => document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" })}>Conoce nuestros servicios <span>↓</span></button></div>
+        <div className="hero-actions"><button className="button" onClick={() => navegar(sesion ? "/panel/solicitar" : "/registro")}>Solicitar un turno <span>↗</span></button><button className="text-action" onClick={() => document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" })}>Conoce nuestros servicios <span>↓</span></button></div>
         <div className="hero-note"><span>✦</span> Atención personal en Manta</div>
       </div>
       <div className="hero-visual" aria-label="Sillón de barbería en un espacio cálido">
@@ -115,7 +116,7 @@ function Inicio({ navegar }: { navegar: (ruta: string) => void }) {
       {profesionales.estado === "listo" && profesionales.datos.length > 0 && <p className="availability-note">{profesionales.datos.length} profesionales te esperan en Manta.</p>}
     </div></section>
     <section className="steps-section wrap"><div className="steps-intro"><p className="eyebrow">ASÍ DE SIMPLE</p><h2>De la idea<br />al sillón.</h2></div><div className="steps"><article><span>01</span><h3>Elige tu servicio</h3><p>Explora el catálogo y encuentra lo que va contigo.</p></article><article><span>02</span><h3>Solicita tu turno</h3><p>Selecciona un profesional. Te avisaremos cuando sea tu momento.</p></article><article><span>03</span><h3>Disfruta la atención</h3><p>Sigue el avance de tu turno desde la aplicación.</p></article></div></section>
-    <section className="closing-cta"><div className="wrap closing-inner"><p className="eyebrow">TU PRÓXIMO CORTE TE ESPERA</p><h2>Haz espacio para ti.</h2><button className="button button-light" onClick={() => navegar("/registro")}>Empezar ahora <span>↗</span></button></div></section>
+    <section className="closing-cta"><div className="wrap closing-inner"><p className="eyebrow">TU PRÓXIMO CORTE TE ESPERA</p><h2>Haz espacio para ti.</h2><button className="button button-light" onClick={() => navegar(sesion ? "/panel/solicitar" : "/registro")}>Empezar ahora <span>↗</span></button></div></section>
   </main>;
 }
 
@@ -128,20 +129,23 @@ function Acceso({ modo, origen, entrar, navegar }: { modo: "ingresar" | "registr
   const [error, setError] = useState("");
   async function enviar(e: FormEvent) {
     e.preventDefault(); setError(""); setCarga(true);
+    let cuentaCreada = false;
+    const usuarioNormalizado = usuario.trim().toLowerCase();
     try {
       if (registro) {
-        await api<Usuario>("/registro", { method: "POST", body: JSON.stringify({ usuario: usuario.trim(), clave, origen: origen || undefined, acepta_contacto: aceptaContacto }) });
+        await api<Usuario>("/registro", { method: "POST", body: JSON.stringify({ usuario: usuarioNormalizado, clave, origen: origen || undefined, acepta_contacto: aceptaContacto }) });
+        cuentaCreada = true;
       }
-      const inicio = await api<{ token: string }>("/login", { method: "POST", body: JSON.stringify({ usuario: usuario.trim(), clave }) });
+      const inicio = await api<{ token: string }>("/login", { method: "POST", body: JSON.stringify({ usuario: usuarioNormalizado, clave }) });
       guardarToken(inicio.token);
       const cuenta = await api<Usuario>("/sesion");
       entrar(cuenta);
-    } catch (e) { setError(e instanceof Error ? e.message : "No pudimos continuar. Revisa tus datos e inténtalo de nuevo."); }
+    } catch (e) { setError(cuentaCreada ? "Tu cuenta fue creada, pero no pudimos iniciar sesión. Selecciona Ingresar y usa tus datos." : e instanceof Error ? e.message : "No pudimos continuar. Revisa tus datos e inténtalo de nuevo."); }
     finally { setCarga(false); }
   }
   return <main className="auth-page wrap"><div className="auth-aside"><p className="eyebrow">BARBERSHIFT · MANTA</p><h1>{registro ? <>Tu momento<br />empieza <em>aquí.</em></> : <>Qué gusto<br />tenerte <em>de vuelta.</em></>}</h1><p>Un espacio sencillo para elegir, solicitar y seguir tu turno.</p><div className="auth-decoration">✳</div></div>
     <section className="auth-card"><p className="eyebrow">{registro ? "CREA TU CUENTA" : "INGRESA A TU ESPACIO"}</p><h2>{registro ? "Empecemos." : "Hola de nuevo."}</h2><p className="muted">{registro ? "Solo necesitamos lo esencial para comenzar." : "Escribe los datos de tu cuenta."}</p>
-      <form onSubmit={enviar} className="form-stack"><label>Usuario<input autoComplete="username" required value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="Tu usuario" /></label><label>Contraseña<input type="password" autoComplete={registro ? "new-password" : "current-password"} required minLength={8} value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Al menos 8 caracteres" /></label>
+      <form onSubmit={enviar} className="form-stack"><label>Usuario<input autoComplete="username" required minLength={3} maxLength={40} pattern="[A-Za-z0-9_]{3,40}" title="Usa de 3 a 40 letras sin acentos, números o guion bajo." value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="Tu usuario" />{registro && <small>De 3 a 40 letras sin acentos, números o guion bajo.</small>}</label><label>Contraseña<input type="password" autoComplete={registro ? "new-password" : "current-password"} required minLength={8} value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Al menos 8 caracteres" /></label>
         {registro && <><label className="check-row"><input type="checkbox" checked={aceptaContacto} onChange={(e) => setAceptaContacto(e.target.checked)} />Acepto que me contacten para una consulta breve sobre mi experiencia. (Opcional)</label><p className="privacy-link">Al continuar aceptas consultar nuestro <a href="/privacidad" onClick={(e) => { e.preventDefault(); navegar("/privacidad"); }}>aviso de privacidad</a>.</p></>}
         {error && <FriendlyError texto={error} />}
         <button className="button button-wide" disabled={carga}>{carga ? "Un momento…" : registro ? "Crear cuenta" : "Ingresar"}<span>↗</span></button>
@@ -150,10 +154,14 @@ function Acceso({ modo, origen, entrar, navegar }: { modo: "ingresar" | "registr
     </section></main>;
 }
 
-function Panel({ sesion, navegar, setAviso }: { sesion: Usuario; navegar: (ruta: string) => void; setAviso: (s: string) => void }) {
+function Panel({ sesion, navegar, setAviso, abrirSolicitudInicial }: { sesion: Usuario; navegar: (ruta: string) => void; setAviso: (s: string) => void; abrirSolicitudInicial: boolean }) {
   const [pantalla, setPantalla] = useState<Pantalla>("turnos");
   const [revision, setRevision] = useState(0);
   const [ws, setWs] = useState("conectando");
+  const [mostrarAlta, setMostrarAlta] = useState(abrirSolicitudInicial);
+  const avisosKey = `barbershift.avisos.${sesion.id}`;
+  const [avisos, setAvisos] = useState<AvisoRecibido[]>(() => { try { const data = JSON.parse(localStorage.getItem(avisosKey) || "[]"); return Array.isArray(data) ? data : []; } catch { return []; } });
+  useEffect(() => { if (abrirSolicitudInicial) setMostrarAlta(true); }, [abrirSolicitudInicial]);
   const actualizar = useCallback(() => setRevision((n) => n + 1), []);
   useEffect(() => {
     let viva = true;
@@ -166,9 +174,13 @@ function Panel({ sesion, navegar, setAviso }: { sesion: Usuario; navegar: (ruta:
       socket.onopen = () => { espera = 1200; if (viva) { setWs("conectado"); actualizar(); } };
       socket.onmessage = (evento) => {
         try {
-          const datos = JSON.parse(evento.data) as { tipo?: string };
+          const datos = JSON.parse(evento.data) as { tipo?: string; id?: number; estado?: string };
           if (datos.tipo === "estado_cambiado" || datos.tipo === "turno_nuevo" || datos.tipo === "pago_aprobado" || datos.tipo === "pago_rechazado") {
             actualizar();
+            if (typeof datos.id === "number") {
+              const nuevo: AvisoRecibido = { id: datos.id, tipo: datos.tipo, estado: datos.estado, recibidoEn: new Date().toISOString() };
+              setAvisos((anteriores) => { const siguientes = [nuevo, ...anteriores].slice(0, 100); try { localStorage.setItem(avisosKey, JSON.stringify(siguientes)); } catch { /* El historial sigue disponible durante esta sesión. */ } return siguientes; });
+            }
             setAviso(datos.tipo.startsWith("pago_") ? "Tu pago se actualizó." : "Hay novedades en tu turno.");
           }
         } catch { /* Se ignora un aviso incompleto; la consulta REST recupera los datos. */ }
@@ -178,23 +190,27 @@ function Panel({ sesion, navegar, setAviso }: { sesion: Usuario; navegar: (ruta:
     };
     conectar();
     return () => { viva = false; if (temporizador) window.clearTimeout(temporizador); socket?.close(); };
-  }, [actualizar, setAviso]);
+  }, [actualizar, setAviso, avisosKey]);
 
   const nav: { id: Pantalla; nombre: string; icono: string }[] = [
     { id: "turnos", nombre: sesion.rol === "cliente" ? "Mis turnos" : "Cola de hoy", icono: "◷" },
+    { id: "avisos", nombre: "Avisos", icono: "♧" },
     ...(sesion.rol === "profesional" ? [{ id: "clientes" as Pantalla, nombre: "Clientes", icono: "◎" }, { id: "horarios" as Pantalla, nombre: "Horarios", icono: "▦" }, { id: "reportes" as Pantalla, nombre: "Reportes", icono: "↗" }] : []),
   ];
   return <main className="dashboard wrap"><aside className="side-nav"><p className="eyebrow">TU ESPACIO</p><div className="account-card"><div className="avatar">{sesion.usuario.slice(0, 1).toUpperCase()}</div><div><strong>{sesion.usuario}</strong><small>{sesion.rol === "profesional" ? "Profesional" : "Cliente"}</small></div></div><nav aria-label="Secciones de tu espacio">{nav.map((n) => <button key={n.id} className={pantalla === n.id ? "selected" : ""} onClick={() => setPantalla(n.id)}><span>{n.icono}</span>{n.nombre}<b>›</b></button>)}</nav><div className="live-status"><span className={ws === "conectado" ? "pulse online" : "pulse"} />{ws === "conectado" ? "Avisos en vivo activos" : "Recuperando conexión…"}</div><a className="side-privacy" href="/privacidad" onClick={(e) => { e.preventDefault(); navegar("/privacidad"); }}>Privacidad y datos</a></aside>
-    <section className="dashboard-main"><div className="dash-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p><h1>{pantalla === "turnos" ? sesion.rol === "cliente" ? "Tu visita" : "Tu equipo" : pantalla === "clientes" ? "Personas que vuelven" : pantalla === "horarios" ? "Tu disponibilidad" : "El ritmo del negocio"}</h1><p>{pantalla === "turnos" ? "Aquí tienes el avance de tus turnos." : "Información clara para organizar cada jornada."}</p></div><button className="button button-small" onClick={() => setPantalla("turnos")}>+ Solicitar turno</button></div>
-      {pantalla === "turnos" ? <Turnos sesion={sesion} refresh={revision} setAviso={setAviso} /> : pantalla === "clientes" ? <Clientes refresh={revision} /> : pantalla === "horarios" ? <Horarios profesionales={revision} /> : <Reportes />}
+    <section className="dashboard-main"><div className="dash-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p><h1>{pantalla === "turnos" ? sesion.rol === "cliente" ? "Tu visita" : "Tu equipo" : pantalla === "avisos" ? "Tus avisos" : pantalla === "clientes" ? "Personas que vuelven" : pantalla === "horarios" ? "Tu disponibilidad" : "El ritmo del negocio"}</h1><p>{pantalla === "turnos" ? "Aquí tienes el avance de tus turnos." : "Información clara para organizar cada jornada."}</p></div><button className="button button-small" onClick={() => { setPantalla("turnos"); setMostrarAlta(true); }}>+ Solicitar turno</button></div>
+      {pantalla === "turnos" ? <Turnos sesion={sesion} refresh={revision} setAviso={setAviso} mostrarAlta={mostrarAlta} setMostrarAlta={setMostrarAlta} /> : pantalla === "avisos" ? <BandejaAvisos avisos={avisos} /> : pantalla === "clientes" ? <Clientes refresh={revision} /> : pantalla === "horarios" ? <Horarios profesionales={revision} /> : <Reportes />}
     </section></main>;
 }
 
-function Turnos({ sesion, refresh, setAviso }: { sesion: Usuario; refresh: number; setAviso: (s: string) => void }) {
+function BandejaAvisos({ avisos }: { avisos: AvisoRecibido[] }) {
+  return <section className="panel-card"><h2>Avisos recibidos</h2><p className="small-muted">Aquí se guardan en este navegador los avisos que recibas mientras la aplicación está abierta. Los avisos anteriores o recibidos en otro dispositivo no aparecen.</p>{avisos.length === 0 ? <EmptyState titulo="Todavía no tienes avisos" detalle="Los cambios nuevos aparecerán aquí." /> : avisos.map((aviso, indice) => <div className="report-row" key={`${aviso.recibidoEn}-${indice}`}><span>{aviso.tipo === "estado_cambiado" ? `Turno #${aviso.id}: ${nombreEstado[aviso.estado || ""] || aviso.estado || "estado actualizado"}` : aviso.tipo === "turno_nuevo" ? `Nuevo turno #${aviso.id}` : `Pago actualizado del turno #${aviso.id}`}<br /><small>{new Date(aviso.recibidoEn).toLocaleString("es-EC")}</small></span></div>)}</section>;
+}
+
+function Turnos({ sesion, refresh, setAviso, mostrarAlta, setMostrarAlta }: { sesion: Usuario; refresh: number; setAviso: (s: string) => void; mostrarAlta: boolean; setMostrarAlta: (abierto: boolean) => void }) {
   const [turnos, setTurnos] = useState<EstadoCarga<Turno[]>>({ estado: "cargando" });
   const [profesionales, setProfesionales] = useState<Profesional[]>([]);
   const [servicios, setServicios] = useState<Servicio[]>([]);
-  const [mostrarAlta, setMostrarAlta] = useState(false);
   const [edicion, setEdicion] = useState<Turno | null>(null);
   const [error, setError] = useState("");
   const [filtro, setFiltro] = useState<"todos" | "activos" | "finalizados">("todos");
@@ -237,7 +253,6 @@ function Turnos({ sesion, refresh, setAviso }: { sesion: Usuario; refresh: numbe
         </div><div className="turn-more">•••</div></article>)}</div>}
     {mostrarAlta && <Modal title={sesion.rol === "profesional" ? "Registrar visita" : "Solicitar un turno"} close={() => setMostrarAlta(false)}><NuevaSolicitud rol={sesion.rol} profesionales={profesionales} servicios={servicios} onSave={crear} /></Modal>}
     {edicion && <Modal title="Editar solicitud" close={() => setEdicion(null)}><EditarTurno turno={edicion} onSave={guardarEdicion} /></Modal>}
-    {sesion.rol === "cliente" && <button className="floating-cta" onClick={() => setMostrarAlta(true)}>+ <span>Solicitar turno</span></button>}
   </>;
 }
 

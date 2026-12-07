@@ -28,7 +28,7 @@ func TestListarServicios(t *testing.T) {
 	if err := json.Unmarshal(grabadora.Body.Bytes(), &respuesta); err != nil {
 		t.Fatalf("respuesta JSON inválida: %v", err)
 	}
-	if !respuesta.OK || len(respuesta.Datos) != 3 {
+	if !respuesta.OK || len(respuesta.Datos) != 6 {
 		t.Fatalf("respuesta de catálogo inesperada: %+v", respuesta)
 	}
 	if respuesta.Datos[0] != (ServicioCatalogo{Codigo: "corte", Nombre: "Corte", MontoCentavos: 1000}) {

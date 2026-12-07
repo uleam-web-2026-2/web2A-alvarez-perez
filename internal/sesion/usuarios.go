@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -74,7 +75,7 @@ func (m *Manejador) Login(w http.ResponseWriter, r *http.Request) {
 	}
 	const noCoincide = "usuario o contraseña incorrectos"
 	var u Usuario
-	if err := m.DB.Where("nombre = ?", pedido.Usuario).Limit(1).Find(&u).Error; err != nil {
+	if err := m.DB.Where("nombre = ?", strings.ToLower(strings.TrimSpace(pedido.Usuario))).Limit(1).Find(&u).Error; err != nil {
 		responder(w, http.StatusInternalServerError, "no se pudo leer")
 		return
 	}

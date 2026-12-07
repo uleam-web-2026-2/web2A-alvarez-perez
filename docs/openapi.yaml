@@ -145,6 +145,15 @@ paths:
                   - codigo: corte_barba
                     nombre: Corte y barba
                     monto_centavos: 1400
+                  - codigo: corte_tijera
+                    nombre: Corte a tijera (demostración)
+                    monto_centavos: 1000
+                  - codigo: flequillo
+                    nombre: Flequillo (demostración)
+                    monto_centavos: 500
+                  - codigo: tinte
+                    nombre: Tinte (demostración)
+                    monto_centavos: 1500
         "500":
           $ref: "#/components/responses/Error500"
   /turnos:
@@ -859,7 +868,7 @@ components:
       properties:
         codigo:
           type: string
-          enum: [corte, barba, corte_barba]
+          enum: [corte, barba, corte_barba, corte_tijera, flequillo, tinte]
         nombre:
           type: string
         monto_centavos:

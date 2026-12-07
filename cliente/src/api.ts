@@ -65,9 +65,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error(messageForStatus(response.status));
   }
   if (!response.ok) {
-    const envelope = data as { error?: ApiError };
-    const message = envelope?.error?.mensaje;
-    throw new Error(message || messageForStatus(response.status));
+    const envelope = data as { error?: ApiError | string };
+    const message = typeof envelope?.error === "string" ? envelope.error : envelope?.error?.mensaje;
+    throw new Error(message || (path === "/login" && response.status === 401 ? "Usuario o contraseña incorrectos." : messageForStatus(response.status)));
   }
   if (data && typeof data === "object" && "ok" in data) {
     const envelope = data as Envelope<T>;

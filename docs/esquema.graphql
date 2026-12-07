@@ -3,6 +3,8 @@ type Query {
   turnosPorEstado(desde: String!, hasta: String!): [TotalPorEstado!]!
   """Turnos solicitados por día en Ecuador continental."""
   turnosPorFecha(desde: String!, hasta: String!): [TotalPorFecha!]!
+  """Turnos pagados agrupados por medio, según la fecha local de solicitud."""
+  turnosPorMedioPago(desde: String!, hasta: String!): [TotalPorMedioPago!]!
 }
 
 type TotalPorEstado {
@@ -13,5 +15,10 @@ type TotalPorEstado {
 type TotalPorFecha {
   """Fecha local en formato AAAA-MM-DD."""
   fecha: String!
+  cantidad: Int!
+}
+
+type TotalPorMedioPago {
+  medio: String!
   cantidad: Int!
 }

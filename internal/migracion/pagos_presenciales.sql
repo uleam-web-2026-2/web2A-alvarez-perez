@@ -5,6 +5,15 @@ CREATE TABLE IF NOT EXISTS public.pagos_presenciales (
     vence_en timestamptz NOT NULL
 );
 
+ALTER TABLE public.pagos_presenciales
+    ADD COLUMN IF NOT EXISTS medio text NOT NULL DEFAULT 'efectivo' CHECK (medio IN ('efectivo', 'deuna')),
+    ADD COLUMN IF NOT EXISTS comprobante text,
+    ADD COLUMN IF NOT EXISTS referencia text GENERATED ALWAYS AS
+        (CASE WHEN medio = 'deuna' THEN 'DEUNA-' || id::text END) STORED;
+
+CREATE UNIQUE INDEX IF NOT EXISTS pago_presencial_referencia
+    ON public.pagos_presenciales (referencia) WHERE referencia IS NOT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS pago_presencial_activo
     ON public.pagos_presenciales (turno_id) WHERE estado IN ('pendiente', 'aprobado');
 

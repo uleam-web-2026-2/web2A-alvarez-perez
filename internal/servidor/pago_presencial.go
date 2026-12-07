@@ -4,7 +4,9 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 	"gorm.io/gorm"
@@ -16,10 +18,12 @@ import (
 )
 
 type pagoPresencial struct {
-	ID      string    `json:"intento_id" gorm:"default:gen_random_uuid();primaryKey"`
-	TurnoID uint      `json:"turno_id"`
-	Estado  string    `json:"estado"`
-	VenceEn time.Time `json:"vence_en"`
+	ID         string    `json:"intento_id" gorm:"default:gen_random_uuid();primaryKey"`
+	TurnoID    uint      `json:"turno_id"`
+	Estado     string    `json:"estado"`
+	VenceEn    time.Time `json:"vence_en"`
+	Medio      string    `json:"medio"`
+	Referencia *string   `json:"referencia,omitempty"`
 }
 
 func (pagoPresencial) TableName() string { return "public.pagos_presenciales" }
@@ -29,19 +33,43 @@ type pagosPresenciales struct {
 	avisos turnos.Avisador
 }
 
-func (p pagosPresenciales) atender(w http.ResponseWriter, r *http.Request) {
+func (p pagosPresenciales) atender(medio string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) { p.gestionar(w, r, medio) }
+}
+
+func (p pagosPresenciales) gestionar(w http.ResponseWriter, r *http.Request, medio string) {
 	usuario, ok := sesion.De(r)
 	intentoID := chi.URLParam(r, "intento")
 	confirmar := intentoID != ""
 	if !ok || (usuario.Rol != sesion.RolCliente && usuario.Rol != sesion.RolProfesional) ||
 		(confirmar && usuario.Rol != sesion.RolProfesional) {
-		respuesta.Error(w, 403, "sin_permiso", "Solo el profesional confirma el pago en efectivo")
+		respuesta.Error(w, 403, "sin_permiso", "Solo el profesional confirma el pago presencial")
 		return
 	}
 	id, err := strconv.ParseUint(chi.URLParam(r, "id"), 10, 63)
 	if err != nil || id == 0 {
 		respuesta.Error(w, 404, "turno_no_encontrado", "El turno no existe")
 		return
+	}
+
+	horas := 2
+	var comprobante *string
+	if medio == "deuna" {
+		horas = 24
+		if confirmar {
+			var entrada struct {
+				Comprobante string `json:"comprobante"`
+			}
+			if !respuesta.LeerJSON(w, r, &entrada) {
+				return
+			}
+			valor := strings.TrimSpace(entrada.Comprobante)
+			if valor == "" || utf8.RuneCountInString(valor) > 80 {
+				respuesta.Error(w, 422, "comprobante_invalido", "Indica un número de comprobante de hasta 80 caracteres")
+				return
+			}
+			comprobante = &valor
+		}
 	}
 
 	var turno turnos.Turno
@@ -68,7 +96,7 @@ func (p pagosPresenciales) atender(w http.ResponseWriter, r *http.Request) {
 			return nil
 		}
 		if confirmar {
-			e = tx.Where("turno_id = ? AND id::text = ?", id, intentoID).Take(&intento).Error
+			e = tx.Where("turno_id = ? AND id::text = ? AND medio = ?", id, intentoID, medio).Take(&intento).Error
 			if errors.Is(e, gorm.ErrRecordNotFound) {
 				rechazo = 404
 				return nil
@@ -80,7 +108,7 @@ func (p pagosPresenciales) atender(w http.ResponseWriter, r *http.Request) {
 				rechazo = 409
 				return nil
 			}
-			resultado := tx.Model(&intento).Where("vence_en > clock_timestamp()").Update("estado", "aprobado")
+			resultado := tx.Model(&intento).Where("vence_en > clock_timestamp()").Updates(map[string]any{"estado": "aprobado", "comprobante": comprobante})
 			if resultado.Error != nil {
 				return resultado.Error
 			}
@@ -104,13 +132,13 @@ func (p pagosPresenciales) atender(w http.ResponseWriter, r *http.Request) {
 			rechazo = 409
 			return nil
 		}
-		return tx.Raw(`INSERT INTO public.pagos_presenciales (turno_id, estado, vence_en)
-			VALUES (?, 'pendiente', clock_timestamp() + interval '2 hours')
-			RETURNING id, turno_id, estado, vence_en`, id).Scan(&intento).Error
+		return tx.Raw(`INSERT INTO public.pagos_presenciales (turno_id, estado, medio, vence_en)
+			VALUES (?, 'pendiente', ?, clock_timestamp() + (? * interval '1 hour'))
+			RETURNING id, turno_id, estado, medio, referencia, vence_en`, id, medio, horas).Scan(&intento).Error
 	})
 	switch {
 	case err != nil:
-		respuesta.Error(w, 500, "pago_efectivo_error", "No se pudo procesar el pago en efectivo")
+		respuesta.Error(w, 500, "pago_presencial_error", "No se pudo procesar el pago presencial")
 	case rechazo == 403:
 		respuesta.Error(w, 403, "sin_permiso", "El turno pertenece a otro cliente")
 	case rechazo == 404:

@@ -10,6 +10,11 @@ type TotalPorEstado struct {
 	Cantidad int32
 }
 
+type TotalPorMedioPago struct {
+	Medio    string
+	Cantidad int32
+}
+
 type TotalPorFecha struct {
 	Fecha    string
 	Cantidad int32
@@ -35,6 +40,20 @@ func (s *Servicio) TurnosPorFecha(ctx context.Context, q Quien, desde, hasta str
 		return nil, err
 	}
 	return repo.ContarPorFecha(ctx, inicio, fin)
+}
+
+func (s *Servicio) TurnosPorMedioPago(ctx context.Context, q Quien, desde, hasta string) ([]TotalPorMedioPago, error) {
+	repo, inicio, fin, err := s.reporte(q, desde, hasta)
+	if err != nil {
+		return nil, err
+	}
+	pagos, ok := repo.(interface {
+		ContarPorMedioPago(context.Context, time.Time, time.Time) ([]TotalPorMedioPago, error)
+	})
+	if !ok {
+		return nil, ErrNoEncontrado
+	}
+	return pagos.ContarPorMedioPago(ctx, inicio, fin)
 }
 
 func (s *Servicio) reporte(q Quien, desde, hasta string) (RepositorioReportes, time.Time, time.Time, error) {

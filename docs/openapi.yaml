@@ -188,13 +188,79 @@ paths:
           description: Pago vencido, anulado, ya aprobado o turno cancelado.
         '500':
           $ref: '#/components/responses/Error500'
+  /turnos/{id}/pago/deuna:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: iniciarPagoDeUna
+      summary: Emite una referencia DeUna y abre un pago pendiente por 24 horas
+      description: >-
+        El cliente dueño o el profesional inicia un pago simulado para un turno finalizado.
+        El turno conserva su estado hasta la confirmación.
+      responses:
+        '201':
+          $ref: '#/components/responses/PagoPresencial'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Turno no finalizado, ya pagado o con un intento activo.
+        '500':
+          $ref: '#/components/responses/Error500'
+  /turnos/{id}/pago/deuna/{intento}/confirmar:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - name: intento
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: confirmarPagoDeUna
+      summary: Confirma el comprobante DeUna como profesional
+      description: Marca el turno como pagado y publica un aviso de pago por WebSocket.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comprobante]
+              additionalProperties: false
+              properties:
+                comprobante: { type: string, minLength: 1, maxLength: 80, example: SIM-1001 }
+      responses:
+        '200':
+          $ref: '#/components/responses/PagoPresencial'
+        '400':
+          description: Cuerpo JSON inválido.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Pago vencido, anulado, aprobado o turno cancelado.
+        '422':
+          description: Número de comprobante vacío o demasiado largo.
+        '500':
+          $ref: '#/components/responses/Error500'
   /graphql:
     post:
       operationId: consultarReportesGraphQL
       summary: Consulta reportes de turnos como profesional
       description: >-
         El esquema está en docs/esquema.graphql. Incluye turnosPorEstado y
-        turnosPorFecha. El rango es inclusivo en Ecuador continental y acepta
+        turnosPorFecha y turnosPorMedioPago. El rango es inclusivo en Ecuador continental y acepta
         hasta 366 días. La profundidad máxima de la consulta es 6.
       requestBody:
         required: true
@@ -1071,7 +1137,7 @@ components:
       additionalProperties: false
   responses:
     PagoPresencial:
-      description: Intento de pago en efectivo y momento de vencimiento.
+      description: Intento de pago presencial y momento de vencimiento. DeUna incluye una referencia única.
       content:
         application/json:
           schema:
@@ -1081,11 +1147,13 @@ components:
               ok: { type: boolean, const: true }
               datos:
                 type: object
-                required: [intento_id, turno_id, estado, vence_en]
+                required: [intento_id, turno_id, estado, medio, vence_en]
                 properties:
                   intento_id: { type: string, format: uuid }
                   turno_id: { type: integer, minimum: 1 }
                   estado: { type: string, enum: [pendiente, aprobado, vencido, anulado] }
+                  medio: { type: string, enum: [efectivo, deuna] }
+                  referencia: { type: string }
                   vence_en: { type: string, format: date-time }
     VistaPago:
       description: Estado del turno, resumen disponible y último intento. El HTTP 202 indica un intento nuevo en cola.

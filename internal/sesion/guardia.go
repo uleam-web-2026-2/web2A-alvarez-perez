@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+
+	"sistema-barberia/internal/respuesta"
 )
 
 type clave struct{}
@@ -16,20 +18,31 @@ func De(r *http.Request) (Sesion, bool) {
 }
 
 func (t *Tokens) Autenticar(siguiente http.Handler) http.Handler {
+	return t.autenticar(siguiente, responder)
+}
+
+// AutenticarJSON usa la misma sesión con la envoltura REST de las rutas nuevas.
+func (t *Tokens) AutenticarJSON(siguiente http.Handler) http.Handler {
+	return t.autenticar(siguiente, func(w http.ResponseWriter, codigo int, mensaje string) {
+		respuesta.Error(w, codigo, "sin_sesion", mensaje)
+	})
+}
+
+func (t *Tokens) autenticar(siguiente http.Handler, fallar func(http.ResponseWriter, int, string)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cabecera := r.Header.Get("Authorization")
 		texto, ok := strings.CutPrefix(cabecera, "Bearer ")
 		if !ok {
-			responder(w, http.StatusUnauthorized, "falta el token: inicie sesión en POST /login")
+			fallar(w, http.StatusUnauthorized, "falta el token: inicie sesión en POST /login")
 			return
 		}
 		s, err := t.Leer(texto)
 		if errors.Is(err, ErrVencido) {
-			responder(w, http.StatusUnauthorized, "el token está vencido: inicie sesión otra vez")
+			fallar(w, http.StatusUnauthorized, "el token está vencido: inicie sesión otra vez")
 			return
 		}
 		if err != nil {
-			responder(w, http.StatusUnauthorized, "el token no es válido")
+			fallar(w, http.StatusUnauthorized, "el token no es válido")
 			return
 		}
 		ctx := context.WithValue(r.Context(), clave{}, s)

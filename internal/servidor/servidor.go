@@ -2,6 +2,7 @@
 package servidor
 
 import (
+	"context"
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
@@ -13,6 +14,7 @@ import (
 	"sistema-barberia/internal/herramientas"
 	"sistema-barberia/internal/middleware"
 	"sistema-barberia/internal/modelos"
+	"sistema-barberia/internal/pagos"
 	"sistema-barberia/internal/reportes"
 	"sistema-barberia/internal/respuesta"
 	"sistema-barberia/internal/sesion"
@@ -30,6 +32,8 @@ type Opciones struct {
 	ProxiesConfiables  []string
 	ContratoHTML       []byte
 	TiempoEsperaIA     time.Duration
+	Pagos              *pagos.Servicio
+	ContextoPagos      context.Context
 }
 
 func Nuevo(db *gorm.DB, secreto string) http.Handler {
@@ -51,7 +55,7 @@ func NuevoConOpciones(db *gorm.DB, secreto string, repo turnos.Repositorio, opci
 	r.Use(cors.Handler(cors.Options{
 		AllowedOrigins: origenes,
 		AllowedMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
-		AllowedHeaders: []string{"Authorization", "Content-Type"},
+		AllowedHeaders: []string{"Authorization", "Content-Type", "Idempotency-Key"},
 		MaxAge:         300,
 	}))
 	r.Use(chimiddleware.ClientIPFromRemoteAddr)
@@ -74,6 +78,12 @@ func NuevoConOpciones(db *gorm.DB, secreto string, repo turnos.Repositorio, opci
 	servicio := turnos.NuevoServicio(repo)
 	avisos := NuevosAvisos(tokens, origenes...)
 	servicio.AvisarCon(avisos)
+	if opciones.Pagos != nil {
+		opciones.Pagos.Rutas(r, tokens)
+		if opciones.ContextoPagos != nil {
+			go pagos.Consumir(opciones.ContextoPagos, "resultados", func(ctx context.Context) (bool, error) { return opciones.Pagos.AplicarResultado(ctx, avisos) })
+		}
+	}
 	(&turnos.Manejador{Servicio: servicio}).Rutas(r, tokens)
 	modelo, err := modelos.Elegir()
 	if err != nil {

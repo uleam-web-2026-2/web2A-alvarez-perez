@@ -6,7 +6,7 @@ var siguientes = map[string][]string{
 	"en_cola":     {"avisado", "cancelado"},
 	"avisado":     {"en_atencion", "cancelado"},
 	"en_atencion": {"finalizado"},
-	"finalizado":  {}, "cancelado": {},
+	"finalizado":  {}, "cancelado": {}, "pagado": {},
 }
 
 func estadoValido(estado string) bool { _, existe := siguientes[estado]; return existe }

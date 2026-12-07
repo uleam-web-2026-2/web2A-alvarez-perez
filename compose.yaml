@@ -7,6 +7,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?Define API_DB_PASSWORD en .env}
+      PAGOS_DB_PASSWORD: ${PAGOS_DB_PASSWORD:-}
     volumes:
       - datos_taller12:/var/lib/postgresql/data
       - ./db/inicializar_api.sh:/docker-entrypoint-initdb.d/01-api.sh:ro
@@ -40,6 +41,9 @@ services:
         host=db port=5432 user=barbershift_api
         password=${API_DB_PASSWORD:?Define API_DB_PASSWORD en .env}
         dbname=${POSTGRES_DB:?Define POSTGRES_DB en .env} sslmode=disable
+      PAGOS_HABILITADOS: ${PAGOS_HABILITADOS:-false}
+      PAGOS_CAMPANA_ORIGEN: ${PAGOS_CAMPANA_ORIGEN:-}
+      PAGOS_CAMPANA_INICIO: ${PAGOS_CAMPANA_INICIO:-}
       PROVEEDOR_IA: ${PROVEEDOR_IA:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODELO: ${GEMINI_MODELO:-}
@@ -60,5 +64,17 @@ services:
         condition: service_completed_successfully
     ports:
       - "127.0.0.1:${PUERTO:-8083}:${PUERTO:-8083}"
+  pagos:
+    profiles: ["pagos"]
+    image: barbershift:s12
+    pull_policy: never
+    command: ["-procesar-pagos"]
+    environment:
+      PAGOS_DATABASE_URL: >-
+        host=db port=5432 user=barbershift_pagos
+        password=${PAGOS_DB_PASSWORD:-} dbname=${POSTGRES_DB:?Define POSTGRES_DB en .env} sslmode=disable
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
 volumes:
   datos_taller12:

@@ -13,7 +13,7 @@ import (
 )
 
 type FiltroTurnos struct {
-	Estado string `json:"estado,omitempty" jsonschema:"Filtro opcional: solicitado, en_cola, avisado, en_atencion, finalizado o cancelado"`
+	Estado string `json:"estado,omitempty" jsonschema:"Filtro opcional: solicitado, en_cola, avisado, en_atencion, finalizado, pagado o cancelado"`
 }
 type ConID struct {
 	ID uint `json:"id" jsonschema:"Identificador del turno"`

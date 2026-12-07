@@ -2,9 +2,10 @@ package turnos
 
 // Aviso describe un cambio persistido, independientemente del transporte.
 type Aviso struct {
-	Tipo   string `json:"tipo"`
-	ID     uint   `json:"id"`
-	Estado string `json:"estado,omitempty"`
+	Tipo      string `json:"tipo"`
+	ID        uint   `json:"id"`
+	Estado    string `json:"estado,omitempty"`
+	IntentoID string `json:"intento_id,omitempty"`
 }
 
 type Avisador interface {

@@ -4,6 +4,7 @@ package modelos
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -23,6 +24,8 @@ func nuevoClienteGemini() *http.Client {
 	// y fuerza HTTP/1.1 solo en el tráfico saliente hacia Gemini.
 	transporte.Protocols = new(http.Protocols)
 	transporte.Protocols.SetHTTP1(true)
+	transporte.ForceAttemptHTTP2 = false
+	transporte.TLSClientConfig = &tls.Config{NextProtos: []string{"http/1.1"}}
 	return &http.Client{Transport: transporte, CheckRedirect: func(*http.Request, []*http.Request) error {
 		// Una redirección no debe reenviar x-goog-api-key a otro destino.
 		return http.ErrUseLastResponse

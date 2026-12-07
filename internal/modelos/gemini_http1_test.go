@@ -20,7 +20,7 @@ func TestClienteGeminiPrefiereHTTP1YNoReenviaLaClave(t *testing.T) {
 	origen.StartTLS()
 	defer origen.Close()
 	cliente := nuevoClienteGemini()
-	cliente.Transport.(*http.Transport).TLSClientConfig = origen.Client().Transport.(*http.Transport).TLSClientConfig.Clone()
+	cliente.Transport.(*http.Transport).TLSClientConfig.RootCAs = origen.Client().Transport.(*http.Transport).TLSClientConfig.RootCAs
 	req, err := http.NewRequest(http.MethodPost, origen.URL, nil)
 	if err != nil {
 		t.Fatal(err)

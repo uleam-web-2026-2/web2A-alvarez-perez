@@ -46,6 +46,7 @@ func (s *Servicio) atender(w http.ResponseWriter, r *http.Request) {
 			responderError(w, e)
 			return
 		}
+		s.despertarSiPendiente(d)
 		respuesta.Exito(w, http.StatusOK, d)
 		return
 	}
@@ -75,5 +76,6 @@ func (s *Servicio) atender(w http.ResponseWriter, r *http.Request) {
 	if nueva {
 		status = http.StatusAccepted
 	}
+	s.despertarSiPendiente(d)
 	respuesta.Exito(w, status, d)
 }

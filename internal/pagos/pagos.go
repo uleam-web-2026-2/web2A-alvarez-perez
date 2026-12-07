@@ -64,9 +64,10 @@ func NuevaCampana(origen, fecha string) (Campana, error) {
 }
 
 type Servicio struct {
-	db      *gorm.DB
-	campana Campana
-	ahora   func() time.Time
+	db        *gorm.DB
+	campana   Campana
+	ahora     func() time.Time
+	despertar func()
 }
 
 func Nuevo(db *gorm.DB, campana Campana) *Servicio {

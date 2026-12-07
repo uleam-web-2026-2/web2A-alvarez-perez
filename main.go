@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
@@ -31,7 +33,7 @@ func main() {
 	sinTurnosDemo := flag.Bool("sin-turnos-demo", false, "con -migrar: carga profesionales y horarios sin clientes ni turnos ficticios")
 	procesarPagos := flag.Bool("procesar-pagos", false, "ejecuta solo el procesador simulado de pagos")
 	flag.Parse()
-	if *procesarPagos {
+	if *procesarPagos || os.Getenv("PAGOS_MODO") == "procesador-render" {
 		if *migrar || *reset || *permisos || *sinTurnosDemo {
 			log.Fatal("-procesar-pagos no se combina con migraciones")
 		}
@@ -72,6 +74,9 @@ func main() {
 			log.Fatal("pagos: ", err)
 		}
 		servicioPagos = pagos.Nuevo(db, campana)
+		if err := servicioPagos.ConfigurarDespertar(os.Getenv("PAGOS_DESPERTAR_URL")); err != nil {
+			log.Fatal("pagos: ", err)
+		}
 		ctx, cancelar := context.WithCancel(context.Background())
 		defer cancelar()
 		contextoPagos = ctx
@@ -113,5 +118,36 @@ func ejecutarProcesadorPagos() {
 	defer conexion.Close()
 	ctx, cancelar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancelar()
-	pagos.Consumir(ctx, "solicitudes", func(ctx context.Context) (bool, error) { return pagos.ProcesarSolicitud(ctx, db) })
+	consumir := func() {
+		pagos.Consumir(ctx, "solicitudes", func(ctx context.Context) (bool, error) {
+			return pagos.ProcesarSolicitud(ctx, db)
+		})
+	}
+	if os.Getenv("PAGOS_MODO") != "procesador-render" {
+		consumir()
+		return
+	}
+	puerto := os.Getenv("PORT")
+	numero, err := strconv.ParseUint(puerto, 10, 16)
+	if err != nil || numero == 0 {
+		log.Fatal("PORT inválido para el procesador")
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /salud", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
+	servidor := &http.Server{Addr: ":" + puerto, Handler: mux, ReadHeaderTimeout: 3 * time.Second}
+	terminado := make(chan struct{})
+	go func() { defer close(terminado); consumir() }()
+	go func() {
+		<-ctx.Done()
+		limite, cerrar := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cerrar()
+		_ = servidor.Shutdown(limite)
+	}()
+	if err := servidor.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Print(err)
+	}
+	cancelar()
+	<-terminado
 }

@@ -23,6 +23,119 @@ servers:
   - url: http://localhost:8083
     description: Servidor local de demostración
 paths:
+  /salud:
+    get:
+      operationId: consultarSalud
+      summary: Comprueba que el servidor HTTP responde
+      security: []
+      responses:
+        '200':
+          description: Servidor disponible para recibir peticiones.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+  /turnos/interpretar:
+    post:
+      operationId: interpretarSolicitud
+      summary: Sugiere un servicio o profesional del catálogo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texto]
+              properties:
+                texto: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        '200':
+          description: Sugerencia con los campos identificados.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, datos]
+                properties:
+                  ok: { type: boolean, const: true }
+                  datos:
+                    type: object
+                    properties:
+                      profesional_id: { type: [integer, 'null'] }
+                      servicio_codigo: { type: [string, 'null'] }
+        '400':
+          description: Cuerpo JSON inválido.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '422':
+          description: Frase inválida o sin una elección reconocida.
+        '429':
+          description: Se agotó el límite de diez sugerencias por usuario en una hora.
+        '503':
+          description: El proveedor de sugerencias está temporalmente indisponible.
+  /turnos/{id}/pago:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: consultarPagoTurno
+      summary: Consulta el resumen y el último intento de pago del turno propio
+      responses:
+        '200':
+          $ref: '#/components/responses/VistaPago'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          description: El servicio guardado no tiene un precio reconocido.
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      operationId: confirmarPagoTurno
+      summary: Confirma un intento simulado como cliente dueño de un turno finalizado
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+          description: Reutiliza la clave para repetir exactamente la misma confirmación.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [metodo_prueba]
+              properties:
+                metodo_prueba: { type: string, enum: [aprobacion, rechazo] }
+                cupon: { type: string, enum: ['', BIENVENIDA10] }
+      responses:
+        '200':
+          $ref: '#/components/responses/VistaPago'
+        '202':
+          $ref: '#/components/responses/VistaPago'
+        '400':
+          description: Solicitud o clave de idempotencia inválida.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          description: Turno sin finalizar, ya pagado, pago pendiente o clave usada con datos distintos.
+        '422':
+          description: Cupón no aplicable o precio desconocido.
+        '500':
+          $ref: '#/components/responses/Error500'
   /graphql:
     post:
       operationId: consultarReportesGraphQL
@@ -661,13 +774,14 @@ components:
   schemas:
     EstadoTurno:
       type: string
-      description: Estado de la visita; finalizado y cancelado son terminales.
+      description: El pago simulado aprobado cambia un turno finalizado a pagado.
       enum:
         - solicitado
         - en_cola
         - avisado
         - en_atencion
         - finalizado
+        - pagado
         - cancelado
       example: solicitado
     Turno:
@@ -902,6 +1016,42 @@ components:
           minLength: 1
       additionalProperties: false
   responses:
+    VistaPago:
+      description: Estado del turno, resumen disponible y último intento. El HTTP 202 indica un intento nuevo en cola.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok, datos]
+            properties:
+              ok: { type: boolean, const: true }
+              datos:
+                type: object
+                required: [turno_id, estado_turno, puede_confirmar, resumen, intento]
+                properties:
+                  turno_id: { type: integer }
+                  estado_turno:
+                    $ref: '#/components/schemas/EstadoTurno'
+                  puede_confirmar: { type: boolean }
+                  resumen:
+                    type: [object, 'null']
+                    properties:
+                      moneda: { type: string, const: USD }
+                      monto_centavos: { type: integer }
+                      cupon_aplicable: { type: [string, 'null'] }
+                      descuento_centavos: { type: integer }
+                      total_centavos: { type: integer }
+                  intento:
+                    type: [object, 'null']
+                    properties:
+                      intento_id: { type: string, format: uuid }
+                      estado: { type: string, enum: [pendiente, aprobado, rechazado] }
+                      moneda: { type: string, const: USD }
+                      monto_centavos: { type: integer }
+                      cupon: { type: [string, 'null'] }
+                      descuento_centavos: { type: integer }
+                      total_centavos: { type: integer }
+                      motivo: { type: [string, 'null'] }
     Error400:
       description: JSON mal formado o identificador que no es un entero positivo.
       content:

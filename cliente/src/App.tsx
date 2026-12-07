@@ -159,6 +159,10 @@ function Panel({ sesion, navegar, setAviso, abrirSolicitudInicial }: { sesion: U
   const [revision, setRevision] = useState(0);
   const [ws, setWs] = useState("conectando");
   const [mostrarAlta, setMostrarAlta] = useState(abrirSolicitudInicial);
+  const cambiarAlta = (abierto: boolean) => {
+    setMostrarAlta(abierto);
+    if (!abierto && abrirSolicitudInicial) navegar("/panel");
+  };
   const avisosKey = `barbershift.avisos.${sesion.id}`;
   const [avisos, setAvisos] = useState<AvisoRecibido[]>(() => { try { const data = JSON.parse(localStorage.getItem(avisosKey) || "[]"); return Array.isArray(data) ? data : []; } catch { return []; } });
   useEffect(() => { if (abrirSolicitudInicial) setMostrarAlta(true); }, [abrirSolicitudInicial]);
@@ -199,7 +203,7 @@ function Panel({ sesion, navegar, setAviso, abrirSolicitudInicial }: { sesion: U
   ];
   return <main className="dashboard wrap"><aside className="side-nav"><p className="eyebrow">TU ESPACIO</p><div className="account-card"><div className="avatar">{sesion.usuario.slice(0, 1).toUpperCase()}</div><div><strong>{sesion.usuario}</strong><small>{sesion.rol === "profesional" ? "Profesional" : "Cliente"}</small></div></div><nav aria-label="Secciones de tu espacio">{nav.map((n) => <button key={n.id} className={pantalla === n.id ? "selected" : ""} onClick={() => setPantalla(n.id)}><span>{n.icono}</span>{n.nombre}<b>›</b></button>)}</nav><div className="live-status"><span className={ws === "conectado" ? "pulse online" : "pulse"} />{ws === "conectado" ? "Avisos en vivo activos" : "Recuperando conexión…"}</div><a className="side-privacy" href="/privacidad" onClick={(e) => { e.preventDefault(); navegar("/privacidad"); }}>Privacidad y datos</a></aside>
     <section className="dashboard-main"><div className="dash-heading"><div><p className="eyebrow">{new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p><h1>{pantalla === "turnos" ? sesion.rol === "cliente" ? "Tu visita" : "Tu equipo" : pantalla === "avisos" ? "Tus avisos" : pantalla === "clientes" ? "Personas que vuelven" : pantalla === "horarios" ? "Tu disponibilidad" : "El ritmo del negocio"}</h1><p>{pantalla === "turnos" ? "Aquí tienes el avance de tus turnos." : "Información clara para organizar cada jornada."}</p></div><button className="button button-small" onClick={() => { setPantalla("turnos"); setMostrarAlta(true); }}>+ Solicitar turno</button></div>
-      {pantalla === "turnos" ? <Turnos sesion={sesion} refresh={revision} setAviso={setAviso} mostrarAlta={mostrarAlta} setMostrarAlta={setMostrarAlta} /> : pantalla === "avisos" ? <BandejaAvisos avisos={avisos} /> : pantalla === "clientes" ? <Clientes refresh={revision} /> : pantalla === "horarios" ? <Horarios profesionales={revision} /> : <Reportes />}
+      {pantalla === "turnos" ? <Turnos sesion={sesion} refresh={revision} setAviso={setAviso} mostrarAlta={mostrarAlta} setMostrarAlta={cambiarAlta} /> : pantalla === "avisos" ? <BandejaAvisos avisos={avisos} /> : pantalla === "clientes" ? <Clientes refresh={revision} /> : pantalla === "horarios" ? <Horarios profesionales={revision} /> : <Reportes />}
     </section></main>;
 }
 

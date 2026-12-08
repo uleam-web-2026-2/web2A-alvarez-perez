@@ -79,7 +79,13 @@ func NuevoConOpciones(db *gorm.DB, secreto string, repo turnos.Repositorio, opci
 	avisos := NuevosAvisos(tokens, origenes...)
 	servicio.AvisarCon(avisos)
 	if opciones.Pagos != nil {
-		opciones.Pagos.Rutas(r, tokens)
+		presencial := pagosPresenciales{db: db, avisos: avisos}
+		opciones.Pagos.Rutas(r.With(tokens.AutenticarJSON, presencial.validarTarjeta), tokens)
+		r.With(tokens.AutenticarJSON).Post("/turnos/{id}/pago/efectivo", presencial.atender("efectivo"))
+		r.With(tokens.AutenticarJSON).Post("/turnos/{id}/pago/efectivo/{intento}/confirmar", presencial.atender("efectivo"))
+		r.With(tokens.AutenticarJSON).Post("/turnos/{id}/pago/deuna", presencial.atender("deuna"))
+		r.With(tokens.AutenticarJSON).Post("/turnos/{id}/pago/deuna/{intento}/confirmar", presencial.atender("deuna"))
+		servicio.PermitirCancelarConPago()
 		if opciones.ContextoPagos != nil {
 			go pagos.Consumir(opciones.ContextoPagos, "resultados", func(ctx context.Context) (bool, error) { return opciones.Pagos.AplicarResultado(ctx, avisos) })
 		}

@@ -19,3 +19,5 @@ func transicionPermitida(de, a string) bool {
 	}
 	return false
 }
+
+func cancelacionTrasAtencion(de, a string) bool { return de == "finalizado" && a == "cancelado" }

@@ -8,14 +8,18 @@ import (
 )
 
 type Servicio struct {
-	repo   Repositorio
-	avisos Avisador
+	repo            Repositorio
+	avisos          Avisador
+	cancelarConPago bool
 }
 
 func NuevoServicio(repo Repositorio) *Servicio { return &Servicio{repo: repo} }
 
 // AvisarCon se configura antes de atender peticiones.
 func (s *Servicio) AvisarCon(a Avisador) { s.avisos = a }
+
+// PermitirCancelarConPago habilita la transición que protege la migración de pagos.
+func (s *Servicio) PermitirCancelarConPago() { s.cancelarConPago = true }
 
 func (s *Servicio) Crear(ctx context.Context, t Turno) (Turno, error) {
 	t.ID, t.AvisadoEn = 0, nil
@@ -115,7 +119,7 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 		return Turno{}, regla("estado_invalido", "Estado no permitido: "+estado)
 	}
 	t, err := s.repo.Modificar(ctx, id, func(t *Turno) error {
-		if !transicionPermitida(t.Estado, estado) {
+		if !transicionPermitida(t.Estado, estado) && !(s.cancelarConPago && cancelacionTrasAtencion(t.Estado, estado)) {
 			return regla("transicion_prohibida", "De "+t.Estado+" no se puede pasar a "+estado)
 		}
 		t.Estado = estado
@@ -125,6 +129,10 @@ func (s *Servicio) CambiarEstado(ctx context.Context, id uint, estado string) (T
 		}
 		return nil
 	})
+	var sqlError interface{ SQLState() string }
+	if errors.As(err, &sqlError) && sqlError.SQLState() == "P8909" {
+		return Turno{}, regla("transicion_prohibida", "El turno finalizado no tiene un pago pendiente")
+	}
 	if err == nil && t.UsuarioID != nil && s.avisos != nil {
 		s.avisos.Enviar(*t.UsuarioID, Aviso{Tipo: "estado_cambiado", ID: t.ID, Estado: t.Estado})
 	}

@@ -122,6 +122,15 @@ func (r *resolutor) TurnosPorFecha(ctx context.Context, p periodo) ([]turnos.Tot
 	return filas, errorReporte(err)
 }
 
+func (r *resolutor) TurnosPorMedioPago(ctx context.Context, p periodo) ([]turnos.TotalPorMedioPago, error) {
+	q, err := quienConsulta(ctx)
+	if err != nil {
+		return nil, err
+	}
+	filas, err := r.servicio.TurnosPorMedioPago(ctx, q, p.Desde, p.Hasta)
+	return filas, errorReporte(err)
+}
+
 func errorReporte(err error) error {
 	if err == nil {
 		return nil

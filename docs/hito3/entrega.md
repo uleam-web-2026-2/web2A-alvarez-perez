@@ -145,7 +145,26 @@ Las capturas acreditan verificaciones técnicas del equipo. Los formularios orig
 
 ## 9. El cambio anunciado
 
-Pendiente de completar con el pedido real del docente. Primero subir el commit separado de `docs/hito3/prediccion.md`. Después, implementar y preparar el PR **Cambio del cliente** desde `cambio-del-cliente`, con contrato y pruebas de los criterios correspondientes. Añadir aquí el enlace y la tabla de archivos predichos y tocados. El cierre de ese PR es el 7 de diciembre a las 23:59, aparte de la entrega general del 6 de diciembre a las 23:59.
+[PR #4 · Cambio del cliente](https://github.com/uleam-web-2026-2/web2A-alvarez-perez/pull/4), abierto desde `cambio-del-cliente` hacia `main` el **7 de diciembre de 2026 a las 13:48, hora de Ecuador**. El PR permanece abierto.
+
+La rama parte de `02ec95c`. La referencia de la rúbrica para las 08:00 del domingo 6 es `3e2f658`. El primer push publicó únicamente la predicción (`894674b`). Los criterios 8 y 9 se implementaron en `c762719`, con el marcador `docs/hito3/listos-8-9.md` en el commit separado `905c29f`. DeUna y el reporte por medio de pago se incorporaron después, en `da4e986`.
+
+### Archivos predichos y tocados en los criterios 8 y 9
+
+| Archivo predicho | Tocado de verdad hasta `905c29f` | Cambio |
+| --- | --- | --- |
+| `internal/servidor/pago_presencial.go` | Sí, nuevo | Inicio y confirmación de efectivo. Controla el vencimiento, el rol profesional y los conflictos de estado. |
+| `internal/servidor/servidor.go` | Sí, modificado | Registra las rutas de efectivo y conecta los avisos y la protección de pagos con la API. |
+| `internal/migracion/pagos_presenciales.sql` | Sí, nuevo | Guarda los intentos y sus vencimientos. Anula los pendientes al cancelar y coordina los medios de pago. |
+| `internal/migracion/migracion.go` | Sí, modificado | Ejecuta la migración de pagos presenciales. |
+| `internal/turnos/estado.go` | Sí, modificado | Identifica la transición de finalizado a cancelado para aplicar la regla de pago pendiente. |
+| `internal/turnos/servicio.go` | Sí, modificado | Aplica la regla de cancelación y conserva el aviso al cliente. |
+| `internal/servidor/criterios_8_9_test.go` | Sí, nuevo | Prueba el rol, el vencimiento, el reintento, el cobro único y el HTTP 409 después de cancelar. |
+| `docs/openapi.yaml` | Sí, modificado | Documenta las rutas y respuestas de efectivo. Se excluye del cálculo por estar en `docs/`. |
+
+En el tramo de implementación hasta el marcador coincidieron **7 de 7 archivos contables**. El marcador también se excluye del conteo. Para el ajuste de la rúbrica respecto a las 08:00, los archivos de ese tramo que ya tenían cambios entre `3e2f658` y `02ec95c` son `internal/migracion/migracion.go`, `internal/servidor/servidor.go` e `internal/turnos/estado.go`.
+
+Las pruebas locales con PostgreSQL pasaron. En el PR, `da4e986` pasó la integración continua. En el intento posterior sobre `b7f192d`, `govulncheck` v1.1.4 se interrumpió durante el análisis. La versión v1.10.0 completó el análisis local con Go 1.27.4 en Windows y Linux sin encontrar vulnerabilidades alcanzables. El workflow del PR ahora usa esa versión. [Ejecución anterior en verde](https://github.com/uleam-web-2026-2/web2A-alvarez-perez/actions/runs/47895040595/attempts/3) · [Ejecución posterior](https://github.com/uleam-web-2026-2/web2A-alvarez-perez/actions/runs/47973797439/attempts/2)
 
 ## 10. Recuadro de cumplimiento
 
@@ -165,7 +184,7 @@ Pendiente de completar con el pedido real del docente. Primero subir el commit s
 - [ ] Confirmar la ejecución remota de `govulncheck` en el PR.
 - [x] Sugerencia con Groq desde la web pública y consulta MCP de Copilot comprobada en local.
 - [x] Acción MCP autorizada desde Copilot y aviso en la web pública sin recargar, con capturas.
-- [ ] PR del cambio con predicción, en su plazo separado.
+- [x] PR #4 del cambio abierto con predicción, marcador de los criterios 8 y 9 y tabla de archivos.
 - [ ] Integración continua verde en el commit de entrega.
 
 Los checks locales no acreditan los requisitos de despliegue. Antes de subir la hoja, adjuntar solo evidencia real, sin claves ni datos de participantes.
